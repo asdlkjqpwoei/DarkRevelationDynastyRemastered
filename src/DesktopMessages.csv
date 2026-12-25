@@ -1,0 +1,42 @@
+Key,Text
+WindowTitle,暗黑启示录2－黑暗王朝
+InterfaceFont,Microsoft YaHei UI
+DesktopNotice,Controls.yaml 无法读取或配置有误，本次使用默认按键。
+DesktopNotice2,无法播放 MIDI，请检查曲目数据和系统软件合成器。
+DesktopNotice3,游戏遇到异常，请查看存档目录的 Runtime.log。
+DesktopNotice4,Display.yaml 格式有误，使用默认倍速。
+DesktopNotice5,Display.yaml 配置项有误，使用默认倍速。
+DesktopNotice6,Display.yaml 倍速无效，使用默认倍速。
+PauseTitle,游戏已暂停
+ResumeHint,确认或返回可继续
+PauseShortcuts,{GameSpeed}  倍速      {EditValues}  离线调整
+DesktopNotice7,无法保存 Display.yaml，本次倍速设置仍然生效。
+EnhancedMode,  ·  高清 60 Hz
+Muted,  ·  静音
+DesktopNotice8,  ·  自动复活已关
+EngineNotice,秘银强化
+ReviveCaption,原地复活
+EngineNotice2,Missing 
+GraphicsNotice,Invalid image
+GraphicsNotice2,PNG decode failed
+GraphicsNotice3,PNG read failed
+FallbackFont,宋体
+LibraryNotice,Handled 
+LibraryNotice2,Error
+LibraryNotice3,Failed
+DpadPrefix,十字
+DirectionNames,上下左右
+BindingMissing,未绑定
+LeftBracket,[
+RightBracket,]
+EditorTitle,离线调整
+EditorGold,金币
+EditorHealth,生命
+EditorMana,魔法
+EditorRevive,自动复活
+EditorOn,开
+EditorOff,关
+EditorHint,上下选择   左右调整或输入数字
+EditorUnavailable,进入城镇或战斗后可用
+EditorApply, 应用
+EditorCancel, 取消

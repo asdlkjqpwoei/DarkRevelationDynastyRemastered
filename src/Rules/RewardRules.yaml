@@ -1,0 +1,10 @@
+# 每行依次为当前值、允许的最小值、允许的最大值。修改第一项后重新生成。
+BreakablePercent: [200, 1, 1000]
+DropPercent: [200, 1, 1000]
+GoldPack: [100000, 0, 9999999]
+LevelPackGold: [30000, 0, 9999999]
+LevelPackLevels: [5, 1, 50]
+PackItems: [5, 0, 99]
+ReviveLevels: [2, 0, 10]
+RevivePotions: [10, 0, 99]
+StartingGold: [1000, 0, 9999999]

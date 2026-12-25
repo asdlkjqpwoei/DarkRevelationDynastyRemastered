@@ -1,0 +1,11 @@
+# 每行依次为当前值、允许的最小值、允许的最大值。修改第一项后重新生成。
+CombatActorAttackPercent: [100, 0, 100]
+CombatAwardDropsPercent: [25, 0, 100]
+CompanionEffectAttackPercent: [25, 0, 100]
+CurseHeroOnHitPercent: [30, 0, 100]
+EquipmentRollModifiersPercent: [90, 0, 100]
+HeroActorCalculateHitValuePercent: [5, 0, 100]
+MovementTargetLoadMapObjectPercent: [30, 0, 100]
+MovementTargetRemoveBreakablePercent: [80, 0, 100]
+SkillHeroOnFrameChangedPercent: [30, 0, 100]
+SkillHeroOnHitPercent: [30, 0, 100]

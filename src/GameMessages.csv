@@ -1,0 +1,266 @@
+Key,Text
+CombatActorDrawLabel,effect_GH01
+HeroActorDrawContentLabel,{Attack}
+HeroActorTakeDamageLabel,使用了生命药剂
+MovementTargetSetupAnimatedObjectLabel,CJ_men
+MovementTargetSetupAnimatedObjectLabel2,door_arrow
+MovementTargetDrawLabel,按 {Star} 打开小地图
+MovementTargetSelectRoomLabel,|cff0000注意！||r前方是领主房间!|r当前关卡剩余 |cff0000
+MovementTargetSelectRoomLabel2,| 只精英怪物，它们会出现在领主身边协助领主。|r是否继续前进？
+GameLoopSetupDiagnosticsLabel,
+GameLoopLoadBitmapResourceLabel2,>>>>create Image Error...
+GameLoopRunLabel,RunError
+AnimatedObjectDrawLabel,显示错误 
+EquipmentPreviewDrawLabel,空
+SkillActionsHandleActionLabel,详细
+SkillActionsHandleActionLabel2,学习
+SkillActionsHandleActionLabel3,技能点不足
+SkillActionsHandleActionLabel4,技能已达最高级
+SkillActionsHandleActionLabel5,人物等级不足
+SkillActionsHandleActionLabel6,前置技能等级不足
+SkillDefinitionDisplayNameLabel,-被动
+SkillDefinitionLevelRequirementLabel,学习等级:Lv
+SkillDefinitionPrerequisiteTextLabel,前置:
+SkillDefinitionPrerequisiteTextLabel2, Lv
+SkillDefinitionPrerequisiteTextLabel3,无
+SkillPanelDrawLabel,未学习
+SkillPanelDrawLabel2,Lv 
+SkillPanelDrawLabel3,+
+StatsPanelAllocatePointLabel,属性点已满
+StatsPanelAllocatePointLabel2,属性点不足
+StatsPanelDrawLabel,%
+CombatAuraSetupLabel,GJS_shayihuxi
+CombatTutorialSetupLabel5,0
+CombatTutorialSetupLabel6,向上移动   按住 {Up}
+CombatTutorialSetupLabel7,向下移动   按住 {Down}
+CombatTutorialSetupLabel8,向左移动   按住 {Left}
+CombatTutorialSetupLabel9,向右移动   按住 {Right}
+CombatTutorialSetupLabel10,攻击   按住 {Attack}
+CombatTutorialSetupLabel11,施放技能   按 {Digit0}
+CombatTutorialSetupLabel12,消灭怪物
+CombatTutorialSetupLabel13,战斗就要开始了，先熟悉一下基本操作吧。
+CombatTutorialSetupMapLabel,SL_1
+CombatTutorialDrawLabel,请根据教学提示操作！
+CombatTutorialDrawLabel2,打开菜单  {Back}
+CombatTutorialDrawLabel3,在人物属性中分配属性点
+CombatTutorialDrawLabel4,在天赋技能中学习技能
+CombatTutorialSetPhaseLabel,很好！升级了！每次升级都会获得2点属性点与1点技能点，属性点可以在“人物属性”菜单中分配，用来强化人物属性。技能点在“天赋技能”菜单里分配，可以学习新的技能或强化现有技能。
+CombatTutorialUpdateLessonLabel,下面就要进入实战了。消灭眼前的怪物！
+DataCodecParseHexLabel,Length Not Double Num
+HexCodecSetupLabel,0123456789abcdef
+MusicPlayerPlayLabel,audio/midi
+MusicPlayerPlayLabel2,VolumeControl
+AboutPanelSetupLabel,上海雷蝉为《暗黑启示录2黑暗王朝》游戏的软件著作权人。上海雷蝉公司授权掌趣科技公司在中国大陆从事本游戏的商业运营。掌趣科技公司同时负责处理本游戏运营的相关客户服务及技术支持。|r客服电话：010-65545236|r客服信箱：javaservice@ourpalm.com
+AboutPanelDrawLabel,游戏关于
+SoundPromptConfirm,确定
+ClassHelpInitializeLabel,职业:
+ClassHelpInitializeLabel2,武器
+ClassHelpInitializeLabel3,防具
+ClassHelpInitializeLabel4,巨剑
+ClassHelpInitializeLabel5,弩
+ClassHelpInitializeLabel6,杖
+ClassHelpInitializeLabel7,匕首
+ClassHelpInitializeLabel8,重甲
+ClassHelpInitializeLabel9,轻甲
+ClassHelpInitializeLabel10,布甲
+GameMenuHandleActionLabel,道具装备
+GameMenuHandleActionLabel2,人物属性
+GameMenuHandleActionLabel3,天赋技能
+GameMenuHandleActionLabel4,游戏帮助
+GameMenuHandleActionLabel5,离开城镇
+GameMenuHandleActionLabel6,返回城镇
+GameMenuHandleActionLabel7,音乐设置
+GameMenuHandleActionLabel8,返回主菜单
+GameMenuHandleActionLabel9,是否保存游戏并返回主菜单?
+GameMenuHandleActionLabel10,保存游戏
+GameMenuHandleActionLabel11,保存记录完成
+GameMenuHandleActionLabel12,Boss Rush
+GameMenuHandleActionLabel13,选择BOSS
+GameMenuHandleActionLabel14,系统菜单
+HelpPanelInitializeLabel,移动  {Up} / {Down} / {Left} / {Right}|r攻击  {Attack}|r技能  {Digit0} / {Hash} / {Digit9} / {Digit3}|r地图  {Star}|r血瓶  {Digit7}|r确认  {Confirm}|r返回或菜单  {Back}|r剧情快进  {FastForward}|r跳过  {Skip}|r暂停  {Pause}|r倍速  {GameSpeed}|r离线调整  {EditValues}
+HelpPanelInitializeLabel2,属性点数可根据自己的喜好分配到力量、敏捷、智力、耐力四项属性中。属性加成对各职业有所不同，可在人物属性界面中查看
+HelpPanelInitializeLabel3,装备品质：装备会有白色、绿色、蓝色、紫色、黄色和红色6种品质。
+HelpPanelInitializeLabel4,装备等级：装备分为普通、噩梦、地狱3个等级。随着等级的提高，装备能力值会大幅增强。
+HelpPanelInitializeLabel5,装备强化：在铁匠铺中可以对自己的装备进行强化，最高可以强化至20级，装备的能力值会大幅增强
+HelpPanelInitializeLabel6,道具屋：在道具屋中，玩家可以得到血瓶的补充。并且使用仓库功能，玩家可以将背包中的物品存放到仓库中。仓库对与玩家建立的4个角色是共通的
+HelpPanelInitializeLabel7,铁匠铺：铁匠铺中可以买到各种一般质量的武器装备，店主会帮助玩家强化武器装备。
+HelpPanelInitializeLabel8,藏宝屋：藏宝屋中有很多高品质的物品出售，当然价格也比较贵。也可以和店主进行博彩，有机会获得带有魔法属性的武器装备。
+HelpPanelInitializeLabel9,卫兵-奥文：玩家可以在这里接到战场任务，完成任务后会得到金币及勋章奖励
+LevelWarningDrawLabel,注意！
+LevelWarningDrawLabel2,主人公等级与关卡内敌人
+LevelWarningDrawLabel3,等级相差较大，会大大降低对
+LevelWarningDrawLabel4,敌人的命中机率，建议提高
+LevelWarningDrawLabel5,自身等级后再挑战本关卡。
+LevelWarningDrawLabel6,是否继续进入本关卡？
+AimingHeroOnAttachLabel,aim
+CurseCasterOnFrameChangedLabel,DarkCursor
+InterfaceImagesDrawLabel,x
+InterfaceSkinInitializeLabel,返回详细装备丢弃购买卖出强化秘银存放取博彩使用学习快捷键商店融合宝藏道具仓库战场人物属性天赋技能游戏设置帮助保存系统菜单主面普通噩梦地狱音乐
+ConsumableSetupMessagePanelLabel,消耗品
+ConsumableSetupMessagePanelLabel2,饰品
+ConsumableDisplayNameLabel, x
+EquipmentDraw6Label, 
+EquipmentDraw6Label2, -> 
+EquipmentDraw6Label3,强化费用 
+EquipmentDraw6Label4,无法再强化
+EquipmentLevelDescriptionLabel,装备等级:Lv
+EquipmentStatDescriptionLabel,:
+EquipmentTypeDescriptionLabel,装备类型:
+EquipmentUpgradeLabel,强化成功！|r获得|c
+EquipmentUpgradeLabel2,||r
+EquipmentUpgradeLabel3,游戏已自动保存
+EquipmentUpgradeLabel4,|cff0000强化失败！||r游戏已自动保存
+EquipmentUpgradeSuffixLabel, +
+ItemColoredNameLabel,|c
+ItemColoredNameLabel2,|
+ItemNameColorCodeLabel,ffffff
+ItemRewardsGrantRewardsLabel,获得:|r
+ItemRewardsGrantRewardsLabel2,x10|r
+ItemRewardsGrantRewardsLabel3,x3|r
+ItemRewardsGrantRewardsLabel4,获得 |c
+BuyActionConfirmLabel,购买了
+BuyActionConfirmLabel2,金钱不足
+EquipmentPanelDrawLabel,装备
+FusionOptionsHandleActionLabel,融合
+FusionOptionsHandleActionLabel2,融合失败|r|cff0000缺少以下材料:||r
+FusionOptionsHandleActionLabel3,融合成功！|r获得|c
+FusionPanelSetupLabel,装备融合
+InventoryActionsHandleItemActionLabel,使用
+InventoryActionsHandleItemActionLabel2,购买
+InventoryActionsHandleItemActionLabel3,输入购买数量
+InventoryActionsHandleItemActionLabel4,无法再购买
+InventoryActionsHandleItemActionLabel5,卖出
+InventoryActionsHandleItemActionLabel6,输入卖出数量
+InventoryActionsHandleItemActionLabel7,数量不足
+InventoryActionsHandleItemActionLabel8,生命值已满
+InventoryActionsHandleItemActionLabel9,使用恢复药剂
+InventoryActionsHandleItemActionLabel10,恢复药剂只有在战斗时才能使用
+InventoryActionsHandleItemActionLabel11,只有在战斗时才能使用
+InventoryActionsHandleItemActionLabel12,领主房间不能使用
+InventoryActionsHandleItemActionLabel13,战场无法使用
+PricePanelDrawLabel,购买价格:
+PricePanelDrawLabel2,卖出价格:
+SellActionConfirmLabel,出售了
+TownActionsOpenServiceLabel,装备商店
+TownActionsOpenServiceLabel2,装备强化
+TownActionsOpenServiceLabel3,宝藏商店
+TownActionsOpenServiceLabel4,使用仓库
+TownActionsOpenServiceLabel5,装备博彩
+TownActionsOpenServiceLabel6,在装备博彩中，您购买的装备都会附加随机的属性。运气好的话还能买到传奇的装备哦！
+TownActionsOpenServiceLabel7,道具商店
+TownActionsOpenServiceLabel8,战场
+BattlefieldPickerDrawLabel,洛丹尼斯的战场
+BattlefieldPickerDrawLabel2,开启等级:
+BattlefieldPickerHandleKeyLabel,等级不够，无法进入该战场
+DifficultyPickerHandleActionLabel,需要先通关
+DifficultyPickerHandleActionLabel2,|难度才能进入
+DifficultyPickerHandleActionLabel3,|难度
+FastTravelPanelHandleKeyLabel,无法传送到领主房间
+QuestPanelDrawLabel,-
+QuestPanelDrawLabel2,已完成
+QuestPanelDrawLabel3,奖励:
+QuestPanelDrawLabel4,金币:
+QuestPanelDrawLabel5,饰品:
+QuestPanelDrawLabel6,(
+QuestPanelDrawLabel7,)
+ShortcutPickerHandleActionLabel,快捷键
+StagePickerSetupLabel,UI_tanhao
+StagePickerDrawLabel,领主:
+StagePickerHandleKeyLabel,关卡未开启
+VictoryPanelSetupLabel,金币奖励:
+VictoryPanelSetupLabel2,勋章奖励:
+RewardDialogApplyRewardLabel,成功！
+RewardDialogHandleInputLabel,人物等级最高只能达到99级|r超过99级之后升级功能无效|r是否继续使用
+RewardDialogShowFailureLabel,失败！|r
+UpgradeOptionsHandleUpgradeActionLabel,|cff0000
+UpgradeOptionsHandleUpgradeActionLabel2,|不能装备
+UpgradeOptionsHandleUpgradeActionLabel3,需要Lv|cff0000
+UpgradeOptionsHandleUpgradeActionLabel4,|以上
+UpgradeOptionsHandleUpgradeActionLabel5,丢弃
+UpgradeOptionsHandleUpgradeActionLabel6,丢弃了|c
+UpgradeOptionsHandleUpgradeActionLabel7,购买了|c
+UpgradeOptionsHandleUpgradeActionLabel8,背包已满
+UpgradeOptionsHandleUpgradeActionLabel9,博彩
+UpgradeOptionsHandleUpgradeActionLabel10,卖出了|c
+UpgradeOptionsHandleUpgradeActionLabel11,强化
+UpgradeOptionsHandleUpgradeActionLabel12,秘银强化
+UpgradeOptionsHandleUpgradeActionLabel13,存放
+UpgradeOptionsHandleUpgradeActionLabel14,取出
+UpgradeRatesInitializeLabel,试玩关卡已结束，如需继续游戏请购买全部关卡。购买后为你的所有角色开启全部关卡。|r本地免费，确认后生效。
+UpgradeRatesInitializeLabel2,开启快速升级后，全部角色将获得三倍经验增长和三倍金钱获取。|r本地免费，确认后生效。
+UpgradeRatesInitializeLabel3,开启双倍掉宝后，全部角色获得稀有物品的几率提升至两倍|r本地免费，确认后生效。
+UpgradeRatesInitializeLabel4,领取金币礼包，你将获得100000金币，并附赠5个天使之羽。|r本地免费，确认后生效。
+UpgradeRatesInitializeLabel5,"确认后,当前角色立刻提升5级，并获得30000金币|r本地免费，确认后生效。"
+UpgradeRatesInitializeLabel6,"确认后,将重置当前英雄的属性点和技能点，并额外获得5点技能点。|r本地免费，确认后生效。"
+UpgradeRatesInitializeLabel7,确认后，就可以原地满状态复活并补满血瓶，同时使当前角色提升2级。|r本地免费，确认后生效。
+UpgradeRatesInitializeLabel8,"确认后,让你可以将选中装备直接强化到20级。|r本地免费，确认后生效。"
+ImagePanelSetupLabel,pBC
+PanelStackAddPanelLabel,adding container's parent to itself
+PanelStackAddPanelLabel2,adding a window to a container
+ResourceCacheGetImageLabel,>>>>Load Image Completed...
+ResourceCacheGetImageLabel2,>>>>Load Image Error...
+ResourceCacheGetMapLayerLabel,>>>>Load Background Error...
+ResourceCacheGetScriptResourceLabel,>>>>Load Stage Error...
+ResourceCacheLoadScriptsLabel,Load StageData Succeed
+ResourceCacheLoadSpritesLabel,Load AnimationData Succeed
+ResourceCacheLoadStoryDataLabel,Load InterludeData Succeed
+ResourceCacheLoadTilesLabel,Load TileData Succeed
+FractionRowDrawLabel,[
+FractionRowDrawLabel2,]
+SetupSlotPanelAddSlotActionLabel,当前位置已有存档，是否覆盖该存档？
+SetupSlotPanelAddStoryActionLabel,创建存档成功！
+SetupSlotPanelSetupLabel,创建存档
+SetupSlotPanelSlotTextLabel,等级:
+HeroPickerSetupLabel,选择英雄
+LoadSlotPanelSetupLabel,读取存档
+SoundPromptDrawLabel,是否确定返回主菜单
+SoundPromptDrawLabel2,返回
+StorySceneDraw2Label,{Skip} 跳过剧情
+StorySlidesSetupLabel,"创世之战中,大圣灵纳鲁维付出了极其惨痛的代价,将魔鬼之王萨格里斯驱赶至燃烧地狱。"
+StorySlidesSetupLabel2,然而圣灵与恶魔的争斗从未停止，随着时间的流逝，战火不断蔓延。最终恶魔将利爪伸向了年轻的洛丹尼斯。
+StorySlidesSetupLabel3,洛丹尼斯大陆被黑暗笼罩，世界无疑正在被那些混沌生物占领，而每一个黎明都带来更多的不幸，让人感到末日已为时不远。
+StorySlidesSetupLabel4,大天使牺牲了自己，关闭了地狱之门。拯救了洛丹尼斯和圣灵国度。
+StorySlidesSetupLabel5,阿萨斯和他的朋友们清剿了残余的恶魔势力，洛丹尼斯大陆迎来了繁荣与和平。
+StorySlidesSetupLabel6,风暴城依旧矗立在青翠的原野之上，风暴勇士们依旧默默的守护着洛丹尼斯。
+StorySlidesSetupLabel7,之后的几十年间，风暴勇士和大天使-衣卒尔的传说，传遍了洛丹尼斯大陆的每个角落。他们被人们永远铭记，世代相传。
+StorySlidesDrawLabel,跳过
+StorySlidesFinishStoryLabel,|难度已开启！|r游戏已自动保存
+SceneTransitionDrawLabel,载入中
+LogoSequenceRenderLabel,是否开启音乐？
+LogoSequenceRenderLabel2,{Confirm}  开启
+LogoSequenceRenderLabel3,{Back}  关闭
+TitleConfirmExit,是否确认退出？
+BleedStatusSetupLabel,Slit
+PoisonStatusSetupLabel,Poison
+ShadowCurseSetupLabel,FS_anyingzhuzou
+SaveGameCommitLabel,Save Pay OK
+SaveGameCommitLabel2,Save Pay Error
+SaveGameInitializeSlotsLabel,DKIII
+SaveGameInitializeSlotsLabel2,增加一个记录 
+SaveGameLoadHeroSlotsLabel,读取记录长度 
+SaveGameLoadHeroSlotsLabel2,Load Hero OK
+SaveGameLoadHeroSlotsLabel3,Load Hero Error
+SaveGameLoadInventoryLabel,Load Pack OK
+SaveGameLoadInventoryLabel2,Load Pack Error
+SaveGameLoadReserveInventoryLabel,Load Depot OK
+SaveGameLoadReserveInventoryLabel2,Load Depot Error
+SaveGameLoadRewardDataLabel,Load Pay OK
+SaveGameLoadRewardDataLabel2,Load Pay Error
+SaveGameSaveHeroSlotsLabel,保存记录长度 
+SaveGameSaveHeroSlotsLabel2,Save Hero OK
+SaveGameSaveHeroSlotsLabel3,Save Hero Error
+SaveGameSaveInventoryLabel,Save Pack OK
+SaveGameSaveInventoryLabel2,Save Pack Error
+SaveGameSaveReserveInventoryLabel,Save Depot OK
+SaveGameSaveReserveInventoryLabel2,Save Depot Error
+DialoguePanelSetPortraitLabel,face 
+GameTextReadResourceLabel,Unknow Access ID
+GoldPickupSetupLabel,JB
+GoldPickupTickLabel,获得
+GoldPickupTickLabel2,金
+ItemPickupSetupLabel,TX_guanghuan
+ItemPickupTickLabel,获得 
+ItemPickupTickLabel2,数量已到上限
+PortalSpriteSetupLabel,MAP_csm
+ChoiceConfirm,{Confirm}
+EmptySlot,空存档

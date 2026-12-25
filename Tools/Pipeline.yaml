@@ -1,0 +1,30 @@
+ConfigurePreset: vs2026
+CppStandard: 20
+SourceRoots:
+- src
+- Game
+ExcludeRoots: []
+VisualStudioEntry: build/DarkRevelationDynasty.slnx
+Configurations:
+  Debug:
+    BuildPreset: debug
+    TestPreset: debug
+  Release:
+    BuildPreset: release
+    TestPreset: release
+RequiredCTest:
+- NativeRuntime
+- OfflineGame
+- StoryControls
+- ModernRendering
+- OfflineMenus
+- HighResolutionArtwork
+- AdventureRegression
+Package: Manifest
+Name: DarkRevelationDynasty
+SchemaVersion: 1
+OutputRoot: bin
+RequiredFiles:
+- DarkRevelationDynasty.exe
+RuntimeGlobs: []
+NativeApp: bin/{config}/DarkRevelationDynasty.exe

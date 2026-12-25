@@ -1,0 +1,5 @@
+# 最大连续位移以原画布像素计。切换动作、朝向或场景始终断开插值。
+MaximumEffectTravel: [64, 1, 128]
+MaximumPartTravel: [6, 0, 16]
+MaximumSpriteTravel: [24, 1, 48]
+TextureCacheMiB: [48, 8, 256]

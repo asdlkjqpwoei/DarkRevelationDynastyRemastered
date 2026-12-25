@@ -1,0 +1,10 @@
+# 每行依次为当前值、允许的最小值、允许的最大值。修改第一项后重新生成。
+ActorFollowerSpawnX: [43, -4096, 4096]
+AttachedEnemySpawnX: [41, -4096, 4096]
+DamageActorSpawnX: [45, -4096, 4096]
+EffectTargetElevation: [-32, -4096, 4096]
+HeroActorCreateHeroSpawnY: [236, -4096, 4096]
+HitActorSpawnX: [42, -4096, 4096]
+MovingActorSpawnX: [44, -4096, 4096]
+StatusActorSpawnX: [39, -4096, 4096]
+TrackingActorSpawnX: [40, -4096, 4096]
