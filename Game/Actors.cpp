@@ -386,21 +386,25 @@ bool CombatActorLogic::CanStartAction(Engine& Runtime, GameValue Self, GameValue
 
 	switch (int(ActionIndex))
 	{
-	case 3:
-		if ((CombatActorLogic::HasSpecialName(Runtime, Self) == 0) &&
-			(Runtime.Field(Self, FieldId::CombatActorAlternateDefinition) == 0))
+		case 3:
 		{
+			if ((CombatActorLogic::HasSpecialName(Runtime, Self) == 0) &&
+				(Runtime.Field(Self, FieldId::CombatActorAlternateDefinition) == 0))
+			{
+				return AnimatedObjectLogic::GetAction(Runtime, Self) != 3;
+			}
+
+			if (AnimatedObjectLogic::GetAction(Runtime, Self) == 2)
+			{
+				return false;
+			}
+
 			return AnimatedObjectLogic::GetAction(Runtime, Self) != 3;
 		}
-
-		if (AnimatedObjectLogic::GetAction(Runtime, Self) == 2)
+		default:
 		{
-			return false;
+			return BattleUnitLogic::CanStartAction(Runtime, Self, ActionIndex);
 		}
-
-		return AnimatedObjectLogic::GetAction(Runtime, Self) != 3;
-	default:
-		return BattleUnitLogic::CanStartAction(Runtime, Self, ActionIndex);
 	}
 }
 
@@ -423,68 +427,71 @@ GameValue CombatActorLogic::CreateCombatActor(Engine& Runtime,
 
 	switch (int(Index))
 	{
-	case 39:
-	{
-		const GameValue StatusActor = Runtime.New(Kind::StatusActor);
-		StatusActorLogic::InitializeStatusActor(Runtime, StatusActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
-		return StatusActor;
-	}
-	case 40:
-	{
-		const GameValue TrackingActor = Runtime.New(Kind::TrackingActor);
-		TrackingActorLogic::InitializeTrackingActor(
-			Runtime, TrackingActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
-		return TrackingActor;
-	}
-	case 41:
-	{
-		const GameValue AttachedEnemy = Runtime.New(Kind::AttachedEnemy);
-		AttachedEnemyLogic::InitializeAttachedEnemy(
-			Runtime, AttachedEnemy, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
-		return AttachedEnemy;
-	}
-	case 42:
-	{
-		const GameValue HitActor = Runtime.New(Kind::HitActor);
-		HitActorLogic::InitializeHitActor(Runtime, HitActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
-		return HitActor;
-	}
-	case 43:
-	{
-		const GameValue ActorFollower = Runtime.New(Kind::ActorFollower);
-		ActorFollowerLogic::InitializeActorFollower(
-			Runtime, ActorFollower, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
-		return ActorFollower;
-	}
-	case 44:
-	{
-		const GameValue MovingActor = Runtime.New(Kind::MovingActor);
-		MovingActorLogic::InitializeMovingActor(Runtime, MovingActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
-		return MovingActor;
-	}
-	case 45:
-	{
-		const GameValue DamageActor = Runtime.New(Kind::DamageActor);
-		DamageActorLogic::InitializeDamageActor(Runtime, DamageActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
-		return DamageActor;
-	}
-	default:
-	{
-		if (Runtime.At(Runtime.Field(
-						   Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextActorDefinitions),
-				Index) == 2)
+		case 39:
 		{
-			const GameValue EnemyActor = Runtime.New(Kind::EnemyActor);
-			EnemyActorLogic::InitializeEnemyActor(
-				Runtime, EnemyActor, Combat, Index, EnemyIndex, SpawnX, Elevation, SpawnY);
-			return EnemyActor;
+			const GameValue StatusActor = Runtime.New(Kind::StatusActor);
+			StatusActorLogic::InitializeStatusActor(
+				Runtime, StatusActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
+			return StatusActor;
 		}
+		case 40:
+		{
+			const GameValue TrackingActor = Runtime.New(Kind::TrackingActor);
+			TrackingActorLogic::InitializeTrackingActor(
+				Runtime, TrackingActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
+			return TrackingActor;
+		}
+		case 41:
+		{
+			const GameValue AttachedEnemy = Runtime.New(Kind::AttachedEnemy);
+			AttachedEnemyLogic::InitializeAttachedEnemy(
+				Runtime, AttachedEnemy, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
+			return AttachedEnemy;
+		}
+		case 42:
+		{
+			const GameValue HitActor = Runtime.New(Kind::HitActor);
+			HitActorLogic::InitializeHitActor(Runtime, HitActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
+			return HitActor;
+		}
+		case 43:
+		{
+			const GameValue ActorFollower = Runtime.New(Kind::ActorFollower);
+			ActorFollowerLogic::InitializeActorFollower(
+				Runtime, ActorFollower, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
+			return ActorFollower;
+		}
+		case 44:
+		{
+			const GameValue MovingActor = Runtime.New(Kind::MovingActor);
+			MovingActorLogic::InitializeMovingActor(
+				Runtime, MovingActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
+			return MovingActor;
+		}
+		case 45:
+		{
+			const GameValue DamageActor = Runtime.New(Kind::DamageActor);
+			DamageActorLogic::InitializeDamageActor(
+				Runtime, DamageActor, Combat, EnemyIndex, SpawnX, Elevation, SpawnY);
+			return DamageActor;
+		}
+		default:
+		{
+			if (Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
+							   FieldId::GameTextActorDefinitions),
+					Index) == 2)
+			{
+				const GameValue EnemyActor = Runtime.New(Kind::EnemyActor);
+				EnemyActorLogic::InitializeEnemyActor(
+					Runtime, EnemyActor, Combat, Index, EnemyIndex, SpawnX, Elevation, SpawnY);
+				return EnemyActor;
+			}
 
-		const GameValue CombatActor = Runtime.New(Kind::CombatActor);
-		CombatActorLogic::InitializeCombatActor(
-			Runtime, CombatActor, Combat, Index, EnemyIndex, SpawnX, Elevation, SpawnY);
-		return CombatActor;
-	}
+			const GameValue CombatActor = Runtime.New(Kind::CombatActor);
+			CombatActorLogic::InitializeCombatActor(
+				Runtime, CombatActor, Combat, Index, EnemyIndex, SpawnX, Elevation, SpawnY);
+			return CombatActor;
+		}
 	}
 }
 
@@ -726,12 +733,22 @@ bool CombatActorLogic::IsBasicAction(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
 	{
-	case 0:
-	case 1:
-	case 2:
-		return true;
-	default:
-		return false;
+		case 0:
+		{
+			return true;
+		}
+		case 1:
+		{
+			return true;
+		}
+		case 2:
+		{
+			return true;
+		}
+		default:
+		{
+			return false;
+		}
 	}
 }
 
@@ -805,640 +822,632 @@ void CombatActorLogic::OnFrameChanged(Engine& Runtime, GameValue Self, GameValue
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Runtime.Field(Self, FieldId::CombatActorActorIndex)))
-	{
-	case 3:
-	case 4:
-	case 5:
-	case 23:
-	case 26:
+	const int ActorIndex = int(Runtime.Field(Self, FieldId::CombatActorActorIndex));
+
+	if (ActorIndex == 3 || ActorIndex == 4 || ActorIndex == 5 || ActorIndex == 23 || ActorIndex == 26)
 	{
 		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
 		{
-		case 3:
-		{
-			if (FrameIndex == 2)
+			case 3:
 			{
-				BattleUnitLogic::SetVelocity(Runtime,
-					Self,
-					CombatRules::CombatActorOnFrameChangedSpeedX,
-					BattleObjectLogic::FacingAngle(Runtime, Self));
-				return;
-			}
+				if (FrameIndex == 2)
+				{
+					BattleUnitLogic::SetVelocity(Runtime,
+						Self,
+						CombatRules::CombatActorOnFrameChangedSpeedX,
+						BattleObjectLogic::FacingAngle(Runtime, Self));
+					return;
+				}
 
-			if (FrameIndex != 3)
-			{
-				return;
-			}
-
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				-15,
-				-66,
-				-6,
-				CombatRules::CombatActorOnFrameChangedHitWidth,
-				CombatRules::CombatActorOnFrameChangedHitHeight,
-				12);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			return;
-		}
-		case 4:
-		{
-			if (FrameIndex == 1)
-			{
-				CombatActorLogic::SetTargetOffset(Runtime, Self, -11, -68);
-				Runtime.SetField(Self, FieldId::CombatActorAnimationStep, 3);
-				return;
-			}
-
-			if (FrameIndex == 2)
-			{
-				BattleUnitLogic::SetVelocity(Runtime,
-					Self,
-					CombatRules::CombatActorOnFrameChangedSpeedX,
-					BattleObjectLogic::FacingAngle(Runtime, Self));
-				return;
-			}
-
-			if (FrameIndex != 3)
-			{
-				if (FrameIndex != 7)
+				if (FrameIndex != 3)
 				{
 					return;
 				}
 
-				if (Runtime.Field(Self, FieldId::CombatActorAnimationStep) <= 0)
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					-15,
+					-66,
+					-6,
+					CombatRules::CombatActorOnFrameChangedHitWidth,
+					CombatRules::CombatActorOnFrameChangedHitHeight,
+					12);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
+				return;
+			}
+			case 4:
+			{
+				if (FrameIndex == 1)
 				{
+					CombatActorLogic::SetTargetOffset(Runtime, Self, -11, -68);
+					Runtime.SetField(Self, FieldId::CombatActorAnimationStep, 3);
 					return;
 				}
 
-				AnimatedObjectLogic::SetFrame(Runtime, Self, 2);
+				if (FrameIndex == 2)
+				{
+					BattleUnitLogic::SetVelocity(Runtime,
+						Self,
+						CombatRules::CombatActorOnFrameChangedSpeedX,
+						BattleObjectLogic::FacingAngle(Runtime, Self));
+					return;
+				}
+
+				if (FrameIndex != 3)
+				{
+					if (FrameIndex != 7)
+					{
+						return;
+					}
+
+					if (Runtime.Field(Self, FieldId::CombatActorAnimationStep) <= 0)
+					{
+						return;
+					}
+
+					AnimatedObjectLogic::SetFrame(Runtime, Self, 2);
+					return;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::CombatActorAnimationStep,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::CombatActorAnimationStep), 1));
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					-15,
+					-66,
+					-6,
+					CombatRules::CombatActorOnFrameChangedHitWidth,
+					CombatRules::CombatActorOnFrameChangedHitHeight,
+					12);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
 				return;
 			}
-
-			Runtime.SetField(Self,
-				FieldId::CombatActorAnimationStep,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::CombatActorAnimationStep), 1));
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				-15,
-				-66,
-				-6,
-				CombatRules::CombatActorOnFrameChangedHitWidth,
-				CombatRules::CombatActorOnFrameChangedHitHeight,
-				12);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			return;
-		}
-		default:
-			return;
+			default:
+			{
+				return;
+			}
 		}
 	}
-	case 6:
-	case 7:
-	case 8:
-	case 21:
-	case 25:
-	case 33:
+	else if (ActorIndex == 6 || ActorIndex == 7 || ActorIndex == 8 || ActorIndex == 21 || ActorIndex == 25 ||
+		ActorIndex == 33)
 	{
 		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
 		{
-		case 3:
-		{
-			if (FrameIndex != 2)
+			case 3:
 			{
-				return;
-			}
-
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				17,
-				-36,
-				-4,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep3,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep3,
-				8);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			const GameValue X = WorldObjectLogic::GetX2(Runtime, Self);
-			const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 2 ? -58 : 58;
-			const GameValue AdjustedX = IntMath::Add(X, FacingOffset);
-			const GameValue AdjustedX2 = IntMath::Add(AdjustedX,
-				TextLayoutLogic::RandomInRange(Runtime,
-					RandomRules::CombatActorOnFrameChangedMinimum,
-					RandomRules::CombatActorOnFrameChangedMaximum));
-			const GameValue Difference = IntMath::Subtract(WorldObjectLogic::GetVerticalOffset(Runtime, Self), 25);
-			const GameValue Y = WorldObjectLogic::GetY2(Runtime, Self);
-			const GameValue Index = IntMath::Add(Y,
-				TextLayoutLogic::RandomInRange(Runtime,
-					RandomRules::CombatActorOnFrameChangedMinimumStep2,
-					RandomRules::CombatActorOnFrameChangedMaximumStep2));
-			const GameValue LinkedModifier = Runtime.New(Kind::LinkedModifier);
-			LinkedModifierLogic::InitializeLinkedModifier(Runtime,
-				LinkedModifier,
-				Self,
-				AdjustedX2,
-				Difference,
-				Index,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower));
-			LinkedModifierLogic::StartEffect(Runtime, LinkedModifier, 8);
-			Behavior::BattleObjectSetFacing(Runtime, LinkedModifier, AnimatedObjectLogic::GetFacing(Runtime, Self));
-			CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), LinkedModifier);
-			return;
-		}
-		case 4:
-		{
-			if (FrameIndex == 1)
-			{
-				CombatActorLogic::SetTargetOffset(Runtime, Self, -34, -63);
-				Runtime.SetField(Self, FieldId::CombatActorAnimationStep, 3);
-				return;
-			}
-
-			if (FrameIndex != 3)
-			{
-				if (FrameIndex != 5)
+				if (FrameIndex != 2)
 				{
 					return;
 				}
 
-				if (Runtime.Field(Self, FieldId::CombatActorAnimationStep) <= 0)
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					17,
+					-36,
+					-4,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep3,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep3,
+					8);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
+				const GameValue X = WorldObjectLogic::GetX2(Runtime, Self);
+				const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 2 ? -58 : 58;
+				const GameValue AdjustedX = IntMath::Add(X, FacingOffset);
+				const GameValue AdjustedX2 = IntMath::Add(AdjustedX,
+					TextLayoutLogic::RandomInRange(Runtime,
+						RandomRules::CombatActorOnFrameChangedMinimum,
+						RandomRules::CombatActorOnFrameChangedMaximum));
+				const GameValue Difference = IntMath::Subtract(WorldObjectLogic::GetVerticalOffset(Runtime, Self), 25);
+				const GameValue Y = WorldObjectLogic::GetY2(Runtime, Self);
+				const GameValue Index = IntMath::Add(Y,
+					TextLayoutLogic::RandomInRange(Runtime,
+						RandomRules::CombatActorOnFrameChangedMinimumStep2,
+						RandomRules::CombatActorOnFrameChangedMaximumStep2));
+				const GameValue LinkedModifier = Runtime.New(Kind::LinkedModifier);
+				LinkedModifierLogic::InitializeLinkedModifier(Runtime,
+					LinkedModifier,
+					Self,
+					AdjustedX2,
+					Difference,
+					Index,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower));
+				LinkedModifierLogic::StartEffect(Runtime, LinkedModifier, 8);
+				Behavior::BattleObjectSetFacing(Runtime, LinkedModifier, AnimatedObjectLogic::GetFacing(Runtime, Self));
+				CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), LinkedModifier);
+				return;
+			}
+			case 4:
+			{
+				if (FrameIndex == 1)
 				{
+					CombatActorLogic::SetTargetOffset(Runtime, Self, -34, -63);
+					Runtime.SetField(Self, FieldId::CombatActorAnimationStep, 3);
 					return;
 				}
 
-				AnimatedObjectLogic::SetFrame(Runtime, Self, 2);
-				return;
-			}
-
-			Runtime.SetField(Self,
-				FieldId::CombatActorAnimationStep,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::CombatActorAnimationStep), 1));
-
-			if (ActorOwnerLogic::GetTarget(Runtime, Self) != 0 &&
-				Behavior::BattleObjectHealth(Runtime, ActorOwnerLogic::GetTarget(Runtime, Self)) > 0)
-			{
-				const GameValue X = WorldObjectLogic::GetX2(Runtime, ActorOwnerLogic::GetTarget(Runtime, Self));
-
-				if (WorldObjectLogic::GetX2(Runtime, Self) != X)
+				if (FrameIndex != 3)
 				{
-					if (WorldObjectLogic::GetX2(Runtime, Self) > X)
+					if (FrameIndex != 5)
 					{
-						BattleObjectLogic::ChangeFacing(Runtime, Self, 2);
+						return;
 					}
-					else
+
+					if (Runtime.Field(Self, FieldId::CombatActorAnimationStep) <= 0)
 					{
-						BattleObjectLogic::ChangeFacing(Runtime, Self, 0);
+						return;
+					}
+
+					AnimatedObjectLogic::SetFrame(Runtime, Self, 2);
+					return;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::CombatActorAnimationStep,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::CombatActorAnimationStep), 1));
+
+				if (ActorOwnerLogic::GetTarget(Runtime, Self) != 0 &&
+					Behavior::BattleObjectHealth(Runtime, ActorOwnerLogic::GetTarget(Runtime, Self)) > 0)
+				{
+					const GameValue X = WorldObjectLogic::GetX2(Runtime, ActorOwnerLogic::GetTarget(Runtime, Self));
+
+					if (WorldObjectLogic::GetX2(Runtime, Self) != X)
+					{
+						if (WorldObjectLogic::GetX2(Runtime, Self) > X)
+						{
+							BattleObjectLogic::ChangeFacing(Runtime, Self, 2);
+						}
+						else
+						{
+							BattleObjectLogic::ChangeFacing(Runtime, Self, 0);
+						}
 					}
 				}
-			}
 
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				17,
-				-36,
-				-4,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep3,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep3,
-				8);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			const GameValue X2 = WorldObjectLogic::GetX2(Runtime, Self);
-			const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 2 ? -58 : 58;
-			const GameValue AdjustedX = IntMath::Add(X2, FacingOffset);
-			const GameValue AdjustedX2 = IntMath::Add(AdjustedX,
-				TextLayoutLogic::RandomInRange(Runtime,
-					RandomRules::CombatActorOnFrameChangedMinimum,
-					RandomRules::CombatActorOnFrameChangedMaximum));
-			const GameValue Difference = IntMath::Subtract(WorldObjectLogic::GetVerticalOffset(Runtime, Self), 25);
-			const GameValue Y = WorldObjectLogic::GetY2(Runtime, Self);
-			const GameValue Index = IntMath::Add(Y,
-				TextLayoutLogic::RandomInRange(Runtime,
-					RandomRules::CombatActorOnFrameChangedMinimumStep2,
-					RandomRules::CombatActorOnFrameChangedMaximumStep2));
-			const GameValue LinkedModifier = Runtime.New(Kind::LinkedModifier);
-			LinkedModifierLogic::InitializeLinkedModifier(Runtime,
-				LinkedModifier,
-				Self,
-				AdjustedX2,
-				Difference,
-				Index,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower));
-			LinkedModifierLogic::StartEffect(Runtime, LinkedModifier, 8);
-			Behavior::BattleObjectSetFacing(Runtime, LinkedModifier, AnimatedObjectLogic::GetFacing(Runtime, Self));
-			CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), LinkedModifier);
-			return;
-		}
-		default:
-			return;
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					17,
+					-36,
+					-4,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep3,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep3,
+					8);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
+				const GameValue X2 = WorldObjectLogic::GetX2(Runtime, Self);
+				const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 2 ? -58 : 58;
+				const GameValue AdjustedX = IntMath::Add(X2, FacingOffset);
+				const GameValue AdjustedX2 = IntMath::Add(AdjustedX,
+					TextLayoutLogic::RandomInRange(Runtime,
+						RandomRules::CombatActorOnFrameChangedMinimum,
+						RandomRules::CombatActorOnFrameChangedMaximum));
+				const GameValue Difference = IntMath::Subtract(WorldObjectLogic::GetVerticalOffset(Runtime, Self), 25);
+				const GameValue Y = WorldObjectLogic::GetY2(Runtime, Self);
+				const GameValue Index = IntMath::Add(Y,
+					TextLayoutLogic::RandomInRange(Runtime,
+						RandomRules::CombatActorOnFrameChangedMinimumStep2,
+						RandomRules::CombatActorOnFrameChangedMaximumStep2));
+				const GameValue LinkedModifier = Runtime.New(Kind::LinkedModifier);
+				LinkedModifierLogic::InitializeLinkedModifier(Runtime,
+					LinkedModifier,
+					Self,
+					AdjustedX2,
+					Difference,
+					Index,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower));
+				LinkedModifierLogic::StartEffect(Runtime, LinkedModifier, 8);
+				Behavior::BattleObjectSetFacing(Runtime, LinkedModifier, AnimatedObjectLogic::GetFacing(Runtime, Self));
+				CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), LinkedModifier);
+				return;
+			}
+			default:
+			{
+				return;
+			}
 		}
 	}
-	case 9:
-	case 10:
-	case 11:
-	case 27:
-	case 30:
-	case 35:
+	else if (ActorIndex == 9 || ActorIndex == 10 || ActorIndex == 11 || ActorIndex == 27 || ActorIndex == 30 ||
+		ActorIndex == 35)
 	{
 		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
 		{
-		case 3:
-		{
-			if (FrameIndex != 4)
+			case 3:
 			{
-				return;
-			}
-
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				11,
-				-47,
-				-6,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep4,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep4,
-				12);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			return;
-		}
-		case 4:
-		{
-			if (FrameIndex == 1)
-			{
-				CombatActorLogic::SetTargetOffset(Runtime, Self, -16, -42);
-				Runtime.SetField(Self, FieldId::CombatActorAnimationStep, 3);
-				return;
-			}
-
-			if (FrameIndex != 8)
-			{
-				if (FrameIndex != 9)
+				if (FrameIndex != 4)
 				{
 					return;
 				}
 
-				if (Runtime.Field(Self, FieldId::CombatActorAnimationStep) <= 0)
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					11,
+					-47,
+					-6,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep4,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep4,
+					12);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
+				return;
+			}
+			case 4:
+			{
+				if (FrameIndex == 1)
+				{
+					CombatActorLogic::SetTargetOffset(Runtime, Self, -16, -42);
+					Runtime.SetField(Self, FieldId::CombatActorAnimationStep, 3);
+					return;
+				}
+
+				if (FrameIndex != 8)
+				{
+					if (FrameIndex != 9)
+					{
+						return;
+					}
+
+					if (Runtime.Field(Self, FieldId::CombatActorAnimationStep) <= 0)
+					{
+						return;
+					}
+
+					AnimatedObjectLogic::SetFrame(Runtime, Self, 4);
+					return;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::CombatActorAnimationStep,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::CombatActorAnimationStep), 1));
+				const GameValue Target = CombatActorLogic::FindTarget(Runtime, Self);
+
+				const GameValue X = WorldObjectLogic::GetX2(Runtime, Target);
+				const GameValue AdjustedX = IntMath::Add(X,
+					TextLayoutLogic::RandomInRange(Runtime,
+						RandomRules::CombatActorOnFrameChangedMinimum,
+						RandomRules::CombatActorOnFrameChangedMaximum));
+				const GameValue Y = WorldObjectLogic::GetY2(Runtime, Target);
+				const GameValue Index = IntMath::Add(Y,
+					TextLayoutLogic::RandomInRange(Runtime,
+						RandomRules::CombatActorOnFrameChangedMinimumStep2,
+						RandomRules::CombatActorOnFrameChangedMaximumStep2));
+				const GameValue EffectPulse = Runtime.New(Kind::EffectPulse);
+				EffectPulseLogic::InitializeEffectPulse(Runtime,
+					EffectPulse,
+					Self,
+					AdjustedX,
+					0,
+					Index,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower));
+				CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), EffectPulse);
+				return;
+			}
+			default:
+			{
+				return;
+			}
+		}
+	}
+	else if (ActorIndex == 12 || ActorIndex == 13 || ActorIndex == 14 || ActorIndex == 31 || ActorIndex == 36 ||
+		ActorIndex == 38)
+	{
+		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
+		{
+			case 3:
+			{
+				if (FrameIndex != 2)
 				{
 					return;
 				}
 
-				AnimatedObjectLogic::SetFrame(Runtime, Self, 4);
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					23,
+					-64,
+					-6,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep5,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep5,
+					12);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
 				return;
 			}
-
-			Runtime.SetField(Self,
-				FieldId::CombatActorAnimationStep,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::CombatActorAnimationStep), 1));
-			const GameValue Target = CombatActorLogic::FindTarget(Runtime, Self);
-
-			const GameValue X = WorldObjectLogic::GetX2(Runtime, Target);
-			const GameValue AdjustedX = IntMath::Add(X,
-				TextLayoutLogic::RandomInRange(Runtime,
-					RandomRules::CombatActorOnFrameChangedMinimum,
-					RandomRules::CombatActorOnFrameChangedMaximum));
-			const GameValue Y = WorldObjectLogic::GetY2(Runtime, Target);
-			const GameValue Index = IntMath::Add(Y,
-				TextLayoutLogic::RandomInRange(Runtime,
-					RandomRules::CombatActorOnFrameChangedMinimumStep2,
-					RandomRules::CombatActorOnFrameChangedMaximumStep2));
-			const GameValue EffectPulse = Runtime.New(Kind::EffectPulse);
-			EffectPulseLogic::InitializeEffectPulse(Runtime,
-				EffectPulse,
-				Self,
-				AdjustedX,
-				0,
-				Index,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower));
-			CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), EffectPulse);
-			return;
-		}
-		default:
-			return;
-		}
-	}
-	case 12:
-	case 13:
-	case 14:
-	case 31:
-	case 36:
-	case 38:
-	{
-		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
-		{
-		case 3:
-		{
-			if (FrameIndex != 2)
+			case 4:
 			{
-				return;
-			}
+				if (FrameIndex == 1)
+				{
+					CombatActorLogic::SetTargetOffset(Runtime, Self, -4, -70);
+					return;
+				}
 
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				23,
-				-64,
-				-6,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep5,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep5,
-				12);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			return;
-		}
-		case 4:
-		{
-			if (FrameIndex == 1)
-			{
-				CombatActorLogic::SetTargetOffset(Runtime, Self, -4, -70);
-				return;
-			}
-
-			if (FrameIndex != 2)
-			{
-				return;
-			}
-
-			GameValue X = WorldObjectLogic::GetX2(Runtime, Self);
-			const GameValue Y = WorldObjectLogic::GetY2(Runtime, Self);
-
-			for (GameValue Index = 0; Index < 4; Index = IntMath::Add(Index, 1))
-			{
-				const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 0 ? 32 : -32;
-				X = IntMath::Add(X, FacingOffset);
-				const GameValue ScaledIndex = IntMath::ShiftLeft(Index, 2);
-				const GameValue ScreenPulse = Runtime.New(Kind::ScreenPulse);
-				const GameValue AdjustedY = IntMath::Subtract(Y, 16);
-				ScreenPulseLogic::InitializeScreenPulse(
-					Runtime, ScreenPulse, Self, X, 0, AdjustedY, ActorOwnerLogic::AttackPower(Runtime, Self));
-				BattleObjectLogic::SetHeading(Runtime, ScreenPulse, ScaledIndex);
-				BattleObjectLogic::SetDelayTicks(Runtime, ScreenPulse, ScaledIndex);
-				CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), ScreenPulse);
-				const GameValue ScreenPulse2 = Runtime.New(Kind::ScreenPulse);
-				const GameValue AdjustedY2 = IntMath::Add(Y, 16);
-				ScreenPulseLogic::InitializeScreenPulse(
-					Runtime, ScreenPulse2, Self, X, 0, AdjustedY2, ActorOwnerLogic::AttackPower(Runtime, Self));
-				BattleObjectLogic::SetHeading(Runtime, ScreenPulse2, ScaledIndex);
-				BattleObjectLogic::SetDelayTicks(Runtime, ScreenPulse2, ScaledIndex);
-				CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), ScreenPulse2);
-			}
-
-			return;
-		}
-		default:
-			return;
-		}
-	}
-	case 15:
-	case 16:
-	case 17:
-	case 29:
-	case 34:
-	case 37:
-	{
-		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
-		{
-		case 3:
-		{
-			if (FrameIndex != 3)
-			{
-				return;
-			}
-
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				-11,
-				-124,
-				-6,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep6,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep6,
-				12);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			return;
-		}
-		case 4:
-		{
-			if (FrameIndex == 1)
-			{
-				CombatActorLogic::SetTargetOffset(Runtime, Self, -10, -86);
-				return;
-			}
-
-			if (FrameIndex != 3)
-			{
-				return;
-			}
-
-			const GameValue Combat = BattleObjectLogic::GetCombat(Runtime, Self);
-			const GameValue BattleEffect = Runtime.New(Kind::BattleEffect);
-			const GameValue Combat2 = BattleObjectLogic::GetCombat(Runtime, Self);
-			const GameValue X = WorldObjectLogic::GetX2(Runtime, Self);
-			BattleEffectLogic::InitializeBattleEffect(
-				Runtime, BattleEffect, Combat2, 31, X, 0, IntMath::Add(WorldObjectLogic::GetY2(Runtime, Self), 1));
-			CombatLogic::AddActor(Runtime, Combat, BattleEffect);
-			SceneLogic::StartShake(Runtime,
-				GameLoopLogic::CurrentScene(Runtime),
-				CombatRules::CombatActorOnFrameChangedAmplitude,
-				CombatRules::CombatActorOnFrameChangedDurationTicks);
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				-44,
-				-70,
-				-24,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep7,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep7,
-				48);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPowerStep2),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep8);
-			return;
-		}
-		default:
-			return;
-		}
-	}
-	case 18:
-	case 19:
-	case 20:
-	case 28:
-	case 32:
-	{
-		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
-		{
-		case 3:
-		{
-			if (FrameIndex != 2)
-			{
-				return;
-			}
-
-			const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 0 ? 40 : -40;
-			WorldObjectLogic::Translate(Runtime, Self, FacingOffset, 0, 0);
-			BattleUnitLogic::SetVelocity(Runtime,
-				Self,
-				CombatRules::CombatActorOnFrameChangedSpeedXStep2,
-				BattleObjectLogic::FacingAngle(Runtime, Self));
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				-32,
-				-47,
-				-6,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep8,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep9,
-				12);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			return;
-		}
-		case 4:
-		{
-			if (FrameIndex == 1)
-			{
-				CombatActorLogic::SetTargetOffset(Runtime, Self, 5, -16);
-				Runtime.SetField(Self, FieldId::CombatActorAnimationStep, 2);
-				return;
-			}
-
-			if (FrameIndex != 2)
-			{
-				if (FrameIndex != 7)
+				if (FrameIndex != 2)
 				{
 					return;
 				}
 
-				if (Runtime.Field(Self, FieldId::CombatActorAnimationStep) <= 0)
+				GameValue X = WorldObjectLogic::GetX2(Runtime, Self);
+				const GameValue Y = WorldObjectLogic::GetY2(Runtime, Self);
+
+				for (GameValue Index = 0; Index < 4; Index = IntMath::Add(Index, 1))
+				{
+					const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 0 ? 32 : -32;
+					X = IntMath::Add(X, FacingOffset);
+					const GameValue ScaledIndex = IntMath::ShiftLeft(Index, 2);
+					const GameValue ScreenPulse = Runtime.New(Kind::ScreenPulse);
+					const GameValue AdjustedY = IntMath::Subtract(Y, 16);
+					ScreenPulseLogic::InitializeScreenPulse(
+						Runtime, ScreenPulse, Self, X, 0, AdjustedY, ActorOwnerLogic::AttackPower(Runtime, Self));
+					BattleObjectLogic::SetHeading(Runtime, ScreenPulse, ScaledIndex);
+					BattleObjectLogic::SetDelayTicks(Runtime, ScreenPulse, ScaledIndex);
+					CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), ScreenPulse);
+					const GameValue ScreenPulse2 = Runtime.New(Kind::ScreenPulse);
+					const GameValue AdjustedY2 = IntMath::Add(Y, 16);
+					ScreenPulseLogic::InitializeScreenPulse(
+						Runtime, ScreenPulse2, Self, X, 0, AdjustedY2, ActorOwnerLogic::AttackPower(Runtime, Self));
+					BattleObjectLogic::SetHeading(Runtime, ScreenPulse2, ScaledIndex);
+					BattleObjectLogic::SetDelayTicks(Runtime, ScreenPulse2, ScaledIndex);
+					CombatLogic::AddActor(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), ScreenPulse2);
+				}
+
+				return;
+			}
+			default:
+			{
+				return;
+			}
+		}
+	}
+	else if (ActorIndex == 15 || ActorIndex == 16 || ActorIndex == 17 || ActorIndex == 29 || ActorIndex == 34 ||
+		ActorIndex == 37)
+	{
+		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
+		{
+			case 3:
+			{
+				if (FrameIndex != 3)
 				{
 					return;
 				}
 
-				const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 0 ? 2 : 0;
-				Behavior::BattleObjectSetFacing(Runtime, Self, FacingOffset);
-				AnimatedObjectLogic::SetFrame(Runtime, Self, 2);
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					-11,
+					-124,
+					-6,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep6,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep6,
+					12);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
 				return;
 			}
+			case 4:
+			{
+				if (FrameIndex == 1)
+				{
+					CombatActorLogic::SetTargetOffset(Runtime, Self, -10, -86);
+					return;
+				}
 
-			BattleUnitLogic::ClearHitState(Runtime, Self);
-			Runtime.SetField(Self,
-				FieldId::CombatActorAnimationStep,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::CombatActorAnimationStep), 1));
-			const GameValue Facing = AnimatedObjectLogic::GetFacing(Runtime, Self) == 0 ? 64 : -64;
-			WorldObjectLogic::Translate(Runtime, Self, Facing, 0, 0);
-			BattleUnitLogic::SetVelocity(Runtime,
-				Self,
-				CombatRules::CombatActorOnFrameChangedSpeedXStep3,
-				BattleObjectLogic::FacingAngle(Runtime, Self));
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				-32,
-				-48,
-				-8,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep9,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep10,
-				16);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			return;
-		}
-		default:
-			return;
+				if (FrameIndex != 3)
+				{
+					return;
+				}
+
+				const GameValue Combat = BattleObjectLogic::GetCombat(Runtime, Self);
+				const GameValue BattleEffect = Runtime.New(Kind::BattleEffect);
+				const GameValue Combat2 = BattleObjectLogic::GetCombat(Runtime, Self);
+				const GameValue X = WorldObjectLogic::GetX2(Runtime, Self);
+				BattleEffectLogic::InitializeBattleEffect(
+					Runtime, BattleEffect, Combat2, 31, X, 0, IntMath::Add(WorldObjectLogic::GetY2(Runtime, Self), 1));
+				CombatLogic::AddActor(Runtime, Combat, BattleEffect);
+				SceneLogic::StartShake(Runtime,
+					GameLoopLogic::CurrentScene(Runtime),
+					CombatRules::CombatActorOnFrameChangedAmplitude,
+					CombatRules::CombatActorOnFrameChangedDurationTicks);
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					-44,
+					-70,
+					-24,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep7,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep7,
+					48);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(
+						Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPowerStep2),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep8);
+				return;
+			}
+			default:
+			{
+				return;
+			}
 		}
 	}
-	default:
+	else if (ActorIndex == 18 || ActorIndex == 19 || ActorIndex == 20 || ActorIndex == 28 || ActorIndex == 32)
 	{
 		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
 		{
-		case 3:
-		{
-			if (FrameIndex != 4)
+			case 3:
+			{
+				if (FrameIndex != 2)
+				{
+					return;
+				}
+
+				const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 0 ? 40 : -40;
+				WorldObjectLogic::Translate(Runtime, Self, FacingOffset, 0, 0);
+				BattleUnitLogic::SetVelocity(Runtime,
+					Self,
+					CombatRules::CombatActorOnFrameChangedSpeedXStep2,
+					BattleObjectLogic::FacingAngle(Runtime, Self));
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					-32,
+					-47,
+					-6,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep8,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep9,
+					12);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
+				return;
+			}
+			case 4:
+			{
+				if (FrameIndex == 1)
+				{
+					CombatActorLogic::SetTargetOffset(Runtime, Self, 5, -16);
+					Runtime.SetField(Self, FieldId::CombatActorAnimationStep, 2);
+					return;
+				}
+
+				if (FrameIndex != 2)
+				{
+					if (FrameIndex != 7)
+					{
+						return;
+					}
+
+					if (Runtime.Field(Self, FieldId::CombatActorAnimationStep) <= 0)
+					{
+						return;
+					}
+
+					const GameValue FacingOffset = AnimatedObjectLogic::GetFacing(Runtime, Self) == 0 ? 2 : 0;
+					Behavior::BattleObjectSetFacing(Runtime, Self, FacingOffset);
+					AnimatedObjectLogic::SetFrame(Runtime, Self, 2);
+					return;
+				}
+
+				BattleUnitLogic::ClearHitState(Runtime, Self);
+				Runtime.SetField(Self,
+					FieldId::CombatActorAnimationStep,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::CombatActorAnimationStep), 1));
+				const GameValue Facing = AnimatedObjectLogic::GetFacing(Runtime, Self) == 0 ? 64 : -64;
+				WorldObjectLogic::Translate(Runtime, Self, Facing, 0, 0);
+				BattleUnitLogic::SetVelocity(Runtime,
+					Self,
+					CombatRules::CombatActorOnFrameChangedSpeedXStep3,
+					BattleObjectLogic::FacingAngle(Runtime, Self));
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					-32,
+					-48,
+					-8,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep9,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep10,
+					16);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
+				return;
+			}
+			default:
 			{
 				return;
 			}
-
-			const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
-				Self,
-				2,
-				-46,
-				-6,
-				CombatRules::CombatActorOnFrameChangedHitWidthStep10,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep11,
-				12);
-			BattleObjectLogic::AttackBounds(Runtime,
-				Self,
-				HitBounds,
-				0,
-				BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
-				CombatRules::CombatActorOnFrameChangedHitWidthStep2,
-				CombatRules::CombatActorOnFrameChangedHitHeightStep2);
-			return;
-		}
-		case 4:
-			if (FrameIndex == 1)
-			{
-				CombatActorLogic::SetTargetOffset(Runtime, Self, -16, -41);
-				return;
-			}
-
-			if (FrameIndex != 4)
-			{
-				return;
-			}
-
-			CombatActorLogic::AimAtPosition(Runtime, Self, 100, 0);
-			return;
-		default:
-			return;
 		}
 	}
+	else
+	{
+		switch (int(AnimatedObjectLogic::GetAction(Runtime, Self)))
+		{
+			case 3:
+			{
+				if (FrameIndex != 4)
+				{
+					return;
+				}
+
+				const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
+					Self,
+					2,
+					-46,
+					-6,
+					CombatRules::CombatActorOnFrameChangedHitWidthStep10,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep11,
+					12);
+				BattleObjectLogic::AttackBounds(Runtime,
+					Self,
+					HitBounds,
+					0,
+					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::CombatActorOnFrameChangedAttackPower),
+					CombatRules::CombatActorOnFrameChangedHitWidthStep2,
+					CombatRules::CombatActorOnFrameChangedHitHeightStep2);
+				return;
+			}
+			case 4:
+			{
+				if (FrameIndex == 1)
+				{
+					CombatActorLogic::SetTargetOffset(Runtime, Self, -16, -41);
+					return;
+				}
+
+				if (FrameIndex != 4)
+				{
+					return;
+				}
+
+				CombatActorLogic::AimAtPosition(Runtime, Self, 100, 0);
+				return;
+			}
+			default:
+			{
+				return;
+			}
+		}
 	}
 }
 
@@ -1446,13 +1455,10 @@ void CombatActorLogic::OnHit(Engine& Runtime, GameValue Self, GameValue Target, 
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Runtime.Field(Self, FieldId::CombatActorActorIndex)))
+	const int ActorIndex = int(Runtime.Field(Self, FieldId::CombatActorActorIndex));
+
+	if (ActorIndex == 3 || ActorIndex == 4 || ActorIndex == 5 || ActorIndex == 23 || ActorIndex == 26)
 	{
-	case 3:
-	case 4:
-	case 5:
-	case 23:
-	case 26:
 		if (AnimatedObjectLogic::GetAction(Runtime, Self) == 4)
 		{
 			BattleUnitLogic::StartMovement(Runtime,
@@ -1467,7 +1473,9 @@ void CombatActorLogic::OnHit(Engine& Runtime, GameValue Self, GameValue Target, 
 			4,
 			BattleObjectLogic::FacingToward(Runtime, Self, WorldObjectLogic::GetX2(Runtime, Target)));
 		return;
-	default:
+	}
+	else
+	{
 		BattleUnitLogic::StartMovement(Runtime,
 			Target,
 			4,
@@ -1818,26 +1826,28 @@ GameValue HeroActorLogic::ApplyDamageResistance(
 
 	switch (int(BattleObjectLogic::GetDamageType(Runtime, BattleObject)))
 	{
-	case 0:
-	{
-		if (IncomingBonus > 0)
+		case 0:
 		{
-			ApplyDamageResistanceSelection = IntMath::Subtract(100, IncomingBonus);
-		}
+			if (IncomingBonus > 0)
+			{
+				ApplyDamageResistanceSelection = IntMath::Subtract(100, IncomingBonus);
+			}
 
-		break;
-	}
-	case 1:
-	{
-		if (IncomingModifier > 0)
+			break;
+		}
+		case 1:
 		{
-			ApplyDamageResistanceSelection = IntMath::Subtract(100, IncomingModifier);
-		}
+			if (IncomingModifier > 0)
+			{
+				ApplyDamageResistanceSelection = IntMath::Subtract(100, IncomingModifier);
+			}
 
-		break;
-	}
-	default:
-		break;
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	if (ApplyDamageResistanceSelection != 100)
@@ -1987,15 +1997,17 @@ GameValue HeroActorLogic::CreateAnimatedObject(Engine& Runtime, GameValue Self, 
 
 	switch (int(SpawnX))
 	{
-	case 2:
-	{
-		const GameValue AnimatedObject = Runtime.New(Kind::AnimatedObject);
-		AnimatedObjectLogic::InitializeAnimatedObject(
-			Runtime, AnimatedObject, BattleEffectLogic::GetFrameTextAt(Runtime, 27), 0, 0, 0);
-		return AnimatedObject;
-	}
-	default:
-		return BattleUnitLogic::CreateAnimatedObject(Runtime, Self, SpawnX);
+		case 2:
+		{
+			const GameValue AnimatedObject = Runtime.New(Kind::AnimatedObject);
+			AnimatedObjectLogic::InitializeAnimatedObject(
+				Runtime, AnimatedObject, BattleEffectLogic::GetFrameTextAt(Runtime, 27), 0, 0, 0);
+			return AnimatedObject;
+		}
+		default:
+		{
+			return BattleUnitLogic::CreateAnimatedObject(Runtime, Self, SpawnX);
+		}
 	}
 }
 
@@ -2006,40 +2018,40 @@ GameValue HeroActorLogic::CreateHero(
 
 	switch (int(ClassIndex))
 	{
-	case 0:
-	{
-		const GameValue CurseHero = Runtime.New(Kind::CurseHero);
-		CurseHeroLogic::InitializeCurseHero(
-			Runtime, CurseHero, Combat, ClassIndex, SpawnX, 0, SpawnRules::HeroActorCreateHeroSpawnY);
-		return CurseHero;
-	}
-	case 1:
-	{
-		const GameValue AimingHero = Runtime.New(Kind::AimingHero);
-		AimingHeroLogic::InitializeAimingHero(
-			Runtime, AimingHero, Combat, ClassIndex, SpawnX, 0, SpawnRules::HeroActorCreateHeroSpawnY);
-		return AimingHero;
-	}
-	case 2:
-	{
-		const GameValue CurseCaster = Runtime.New(Kind::CurseCaster);
-		CurseCasterLogic::InitializeCurseCaster(Runtime, CurseCaster, Combat, ClassIndex, SpawnX, 0, 236);
-		return CurseCaster;
-	}
-	case 3:
-	{
-		const GameValue SkillHero = Runtime.New(Kind::SkillHero);
-		SkillHeroLogic::InitializeSkillHero(
-			Runtime, SkillHero, Combat, ClassIndex, SpawnX, 0, SpawnRules::HeroActorCreateHeroSpawnY);
-		return SkillHero;
-	}
-	default:
-	{
-		const GameValue HeroActor = Runtime.New(Kind::HeroActor);
-		HeroActorLogic::InitializeHeroActor(
-			Runtime, HeroActor, Combat, 0, SpawnX, 0, SpawnRules::HeroActorCreateHeroSpawnY);
-		return HeroActor;
-	}
+		case 0:
+		{
+			const GameValue CurseHero = Runtime.New(Kind::CurseHero);
+			CurseHeroLogic::InitializeCurseHero(
+				Runtime, CurseHero, Combat, ClassIndex, SpawnX, 0, SpawnRules::HeroActorCreateHeroSpawnY);
+			return CurseHero;
+		}
+		case 1:
+		{
+			const GameValue AimingHero = Runtime.New(Kind::AimingHero);
+			AimingHeroLogic::InitializeAimingHero(
+				Runtime, AimingHero, Combat, ClassIndex, SpawnX, 0, SpawnRules::HeroActorCreateHeroSpawnY);
+			return AimingHero;
+		}
+		case 2:
+		{
+			const GameValue CurseCaster = Runtime.New(Kind::CurseCaster);
+			CurseCasterLogic::InitializeCurseCaster(Runtime, CurseCaster, Combat, ClassIndex, SpawnX, 0, 236);
+			return CurseCaster;
+		}
+		case 3:
+		{
+			const GameValue SkillHero = Runtime.New(Kind::SkillHero);
+			SkillHeroLogic::InitializeSkillHero(
+				Runtime, SkillHero, Combat, ClassIndex, SpawnX, 0, SpawnRules::HeroActorCreateHeroSpawnY);
+			return SkillHero;
+		}
+		default:
+		{
+			const GameValue HeroActor = Runtime.New(Kind::HeroActor);
+			HeroActorLogic::InitializeHeroActor(
+				Runtime, HeroActor, Combat, 0, SpawnX, 0, SpawnRules::HeroActorCreateHeroSpawnY);
+			return HeroActor;
+		}
 	}
 }
 
@@ -2383,27 +2395,29 @@ GameValue HeroActorLogic::ModifyOutgoingDamage(
 
 	switch (int(BattleObjectLogic::GetDamageType(Runtime, BattleObject)))
 	{
-	case 0:
-	{
-		if (OutgoingBonus > 0)
+		case 0:
 		{
-			ModifyOutgoingDamageSelection =
-				IntMath::Add(OutgoingBonus, CombatRules::HeroActorModifyOutgoingDamageOutgoingBonusScale);
-		}
+			if (OutgoingBonus > 0)
+			{
+				ModifyOutgoingDamageSelection =
+					IntMath::Add(OutgoingBonus, CombatRules::HeroActorModifyOutgoingDamageOutgoingBonusScale);
+			}
 
-		break;
-	}
-	case 1:
-	{
-		if (OutgoingModifier > 0)
+			break;
+		}
+		case 1:
 		{
-			ModifyOutgoingDamageSelection = IntMath::Add(OutgoingModifier, 100);
-		}
+			if (OutgoingModifier > 0)
+			{
+				ModifyOutgoingDamageSelection = IntMath::Add(OutgoingModifier, 100);
+			}
 
-		break;
-	}
-	default:
-		break;
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	if (ModifyOutgoingDamageSelection != 100)
@@ -2533,29 +2547,36 @@ void HeroActorLogic::RefreshStats(Engine& Runtime, GameValue Self)
 
 			switch (int(Index))
 			{
-			case 0:
-			{
-				const GameValue ScaleAttack =
-					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::HeroActorRefreshStatsAttackPower);
-				HeroActorLogic::AimAtPosition(Runtime,
-					Self,
-					ScaleAttack,
-					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::HeroActorRefreshStatsAttackPower));
-				break;
-			}
-			case 1:
-				HeroActorLogic::SetTargetOffset(Runtime,
-					Self,
-					0,
-					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::HeroActorRefreshStatsAttackPower));
-				break;
-			case 2:
-				HeroActorLogic::SetTargetPosition(Runtime,
-					Self,
-					BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::HeroActorRefreshStatsAttackPowerStep2));
-				break;
-			default:
-				break;
+				case 0:
+				{
+					const GameValue ScaleAttack =
+						BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::HeroActorRefreshStatsAttackPower);
+					HeroActorLogic::AimAtPosition(Runtime,
+						Self,
+						ScaleAttack,
+						BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::HeroActorRefreshStatsAttackPower));
+					break;
+				}
+				case 1:
+				{
+					HeroActorLogic::SetTargetOffset(Runtime,
+						Self,
+						0,
+						BattleObjectLogic::ScaleAttack(Runtime, Self, CombatRules::HeroActorRefreshStatsAttackPower));
+					break;
+				}
+				case 2:
+				{
+					HeroActorLogic::SetTargetPosition(Runtime,
+						Self,
+						BattleObjectLogic::ScaleAttack(
+							Runtime, Self, CombatRules::HeroActorRefreshStatsAttackPowerStep2));
+					break;
+				}
+				default:
+				{
+					break;
+				}
 			}
 		}
 	}
@@ -2649,6 +2670,7 @@ void HeroActorLogic::SetTargetOffset(Engine& Runtime, GameValue Self, GameValue 
 
 	GameValue X = 0;
 	GameValue Y = 0;
+
 	while (Index < 10)
 	{
 		if (Index == 0)
@@ -3060,10 +3082,10 @@ bool MovementLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 8192)
 	{
-	case 16:
-	case 8192:
 		if (Behavior::CombatIsRoomAvailable(Runtime, Self) == 0)
 		{
 			return true;
@@ -3076,7 +3098,9 @@ bool MovementLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button)
 
 		GameLoopLogic::ClearHeldKey(Runtime, GameLoopLogic::Instance(Runtime), Button);
 		return true;
-	default:
+	}
+	else
+	{
 		static_cast<void>(CombatLogic::HandleKey(Runtime, Self, Button));
 		return true;
 	}
@@ -3134,77 +3158,82 @@ bool MovementLogic::IsRoomActive(Engine& Runtime, GameValue Self)
 				return true;
 			}
 
-			switch (int(RoomIndex))
-			{
-			case 0:
-			case 1:
-			case 6:
+			const int RoomId = int(RoomIndex);
+
+			if (RoomId == 0 || RoomId == 1 || RoomId == 6)
 			{
 				const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
 				SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, -1, RoomIndex);
 				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
 				return true;
 			}
-			case 2:
+
+			switch (RoomId)
 			{
-				const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
-				SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, 2, RoomIndex);
-				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
-				return true;
-			}
-			case 3:
-			{
-				const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
-				SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, 0, RoomIndex);
-				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
-				return true;
-			}
-			case 4:
-			{
-				const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
-				SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, 1, RoomIndex);
-				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
-				return true;
-			}
-			case 5:
-			{
-				const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
-				SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, 3, RoomIndex);
-				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
-				return true;
-			}
-			case 99:
-				GameLoopLogic::RequestScene(Runtime, MovementLogic::CreateMovement3(Runtime));
-				return true;
-			case 100:
-			{
-				if ((ItemRewardsLogic::RewardType(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) == 1) &&
-					(ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 0) == 26))
+				case 2:
 				{
-					const GameValue TravelScene = Runtime.New(Kind::TravelScene);
-					TravelSceneLogic::InitializeTravelScene(Runtime,
-						TravelScene,
-						Self,
-						ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 1),
-						1);
-					GameLoopLogic::RequestScene(Runtime, TravelScene);
+					const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
+					SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, 2, RoomIndex);
+					static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
 					return true;
 				}
+				case 3:
+				{
+					const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
+					SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, 0, RoomIndex);
+					static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
+					return true;
+				}
+				case 4:
+				{
+					const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
+					SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, 1, RoomIndex);
+					static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
+					return true;
+				}
+				case 5:
+				{
+					const GameValue SceneDialogue = Runtime.New(Kind::SceneDialogue);
+					SceneDialogueLogic::InitializeSceneDialogue(Runtime, SceneDialogue, 3, RoomIndex);
+					static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, SceneDialogue));
+					return true;
+				}
+				case 99:
+				{
+					GameLoopLogic::RequestScene(Runtime, MovementLogic::CreateMovement3(Runtime));
+					return true;
+				}
+				case 100:
+				{
+					if ((ItemRewardsLogic::RewardType(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) == 1) &&
+						(ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 0) == 26))
+					{
+						const GameValue TravelScene = Runtime.New(Kind::TravelScene);
+						TravelSceneLogic::InitializeTravelScene(Runtime,
+							TravelScene,
+							Self,
+							ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 1),
+							1);
+						GameLoopLogic::RequestScene(Runtime, TravelScene);
+						return true;
+					}
 
-				const GameValue Movement = Runtime.New(Kind::Movement);
-				MovementLogic::InitializeMovement(Runtime, Movement, 1);
-				GameLoopLogic::RequestScene(Runtime, Movement);
-				return true;
-			}
-			case 101:
-			{
-				const GameValue WorldMapScene = Runtime.New(Kind::WorldMapScene);
-				WorldMapSceneLogic::InitializeWorldMapScene(Runtime, WorldMapScene);
-				GameLoopLogic::RequestScene(Runtime, WorldMapScene);
-				return true;
-			}
-			default:
-				return true;
+					const GameValue Movement = Runtime.New(Kind::Movement);
+					MovementLogic::InitializeMovement(Runtime, Movement, 1);
+					GameLoopLogic::RequestScene(Runtime, Movement);
+					return true;
+				}
+				case 101:
+				{
+					const GameValue WorldMapScene = Runtime.New(Kind::WorldMapScene);
+					WorldMapSceneLogic::InitializeWorldMapScene(Runtime, WorldMapScene);
+					GameLoopLogic::RequestScene(Runtime, WorldMapScene);
+					return true;
+				}
+				default:
+				{
+					return true;
+				}
 			}
 		}
 	}
@@ -3244,44 +3273,48 @@ void MovementLogic::LoadStep(Engine& Runtime, GameValue Self, GameValue StepInde
 
 	switch (int(StepIndex))
 	{
-	case 6:
-	{
-		HeroStatsLogic::Recalculate(Runtime, SaveGameLogic::CurrentHero(Runtime));
-		const GameValue Player = CombatLogic::GetPlayer(Runtime, Self);
-		const GameValue OffsetX = Runtime.Field(Self, FieldId::MovementOffsetX);
-		BattleUnitLogic::SetWorldPosition(Runtime, Player, OffsetX, 0, Runtime.Field(Self, FieldId::MovementOffsetY));
-		const GameValue RangeMathF =
-			InteractiveObjectLogic::GetRange(Runtime, CombatLogic::GetMapObject(Runtime, Self));
-		const GameValue BattleObjectGetX = Behavior::BattleObjectGetX(Runtime, CombatLogic::GetPlayer(Runtime, Self));
-		RangeMathLogic::CenterOn(Runtime,
-			RangeMathF,
-			BattleObjectGetX,
-			WorldObjectLogic::GetY(Runtime, CombatLogic::GetPlayer(Runtime, Self)));
-		RangeMathLogic::UpdateFromTarget(
-			Runtime, InteractiveObjectLogic::GetRange(Runtime, CombatLogic::GetMapObject(Runtime, Self)));
-		HeroStatsLogic::RestoreHealthAndMana(Runtime, SaveGameLogic::CurrentHero(Runtime));
-
-		if (Runtime.Field(Self, FieldId::MovementAnimationIndex) != 0)
+		case 6:
 		{
+			HeroStatsLogic::Recalculate(Runtime, SaveGameLogic::CurrentHero(Runtime));
+			const GameValue Player = CombatLogic::GetPlayer(Runtime, Self);
+			const GameValue OffsetX = Runtime.Field(Self, FieldId::MovementOffsetX);
+			BattleUnitLogic::SetWorldPosition(
+				Runtime, Player, OffsetX, 0, Runtime.Field(Self, FieldId::MovementOffsetY));
+			const GameValue RangeMathF =
+				InteractiveObjectLogic::GetRange(Runtime, CombatLogic::GetMapObject(Runtime, Self));
+			const GameValue BattleObjectGetX =
+				Behavior::BattleObjectGetX(Runtime, CombatLogic::GetPlayer(Runtime, Self));
+			RangeMathLogic::CenterOn(Runtime,
+				RangeMathF,
+				BattleObjectGetX,
+				WorldObjectLogic::GetY(Runtime, CombatLogic::GetPlayer(Runtime, Self)));
+			RangeMathLogic::UpdateFromTarget(
+				Runtime, InteractiveObjectLogic::GetRange(Runtime, CombatLogic::GetMapObject(Runtime, Self)));
+			HeroStatsLogic::RestoreHealthAndMana(Runtime, SaveGameLogic::CurrentHero(Runtime));
+
+			if (Runtime.Field(Self, FieldId::MovementAnimationIndex) != 0)
+			{
+				return;
+			}
+
+			const GameValue PortalSprite = Runtime.New(Kind::PortalSprite);
+			PortalSpriteLogic::InitializePortalSprite(Runtime, PortalSprite, Self, 1);
+			CombatLogic::AddActor(Runtime, Self, PortalSprite);
 			return;
 		}
-
-		const GameValue PortalSprite = Runtime.New(Kind::PortalSprite);
-		PortalSpriteLogic::InitializePortalSprite(Runtime, PortalSprite, Self, 1);
-		CombatLogic::AddActor(Runtime, Self, PortalSprite);
-		return;
-	}
-	case 9:
-	{
-		const GameValue Instance = GameLoopLogic::Instance(Runtime);
-		const GameValue LoadOrder = Runtime.Static(Kind::Movement, Shared::MovementLoadOrder);
-		GameLoopLogic::SelectMusic(
-			Runtime, Instance, Runtime.At(LoadOrder, Runtime.Field(Self, FieldId::MovementAnimationIndex)));
-		return;
-	}
-	default:
-		CombatLogic::LoadStep(Runtime, Self, StepIndex);
-		return;
+		case 9:
+		{
+			const GameValue Instance = GameLoopLogic::Instance(Runtime);
+			const GameValue LoadOrder = Runtime.Static(Kind::Movement, Shared::MovementLoadOrder);
+			GameLoopLogic::SelectMusic(
+				Runtime, Instance, Runtime.At(LoadOrder, Runtime.Field(Self, FieldId::MovementAnimationIndex)));
+			return;
+		}
+		default:
+		{
+			CombatLogic::LoadStep(Runtime, Self, StepIndex);
+			return;
+		}
 	}
 }
 
@@ -3584,64 +3617,69 @@ GameValue MovementTargetLogic::CreateMovementTarget2(Engine& Runtime, GameValue 
 			Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextRoomVariants),
 			ReadNumberListEntry)))
 		{
-		case 1:
-		{
-			const GameValue Room = Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex);
-			Runtime.SetField(Room,
-				FieldId::RoomLayoutEntryIndex,
-				Behavior::MovementTargetRoomParameter(Runtime, MovementTarget, RoomIndex));
-
-			for (GameValue Index2 = 0; Index2 <
-				Runtime.Field(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
-					FieldId::RoomLayoutEntryIndex);
-				Index2 = IntMath::Add(Index2, 1))
+			case 1:
 			{
+				const GameValue Room =
+					Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex);
+				Runtime.SetField(Room,
+					FieldId::RoomLayoutEntryIndex,
+					Behavior::MovementTargetRoomParameter(Runtime, MovementTarget, RoomIndex));
+
+				for (GameValue Index2 = 0; Index2 <
+					Runtime.Field(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
+						FieldId::RoomLayoutEntryIndex);
+					Index2 = IntMath::Add(Index2, 1))
+				{
+					const GameValue CreateMovementTarget2Cells = Runtime.Array(Kind::ArrayOfInt, 3);
+					Runtime.SetAt(
+						CreateMovementTarget2Cells, 0, Behavior::MovementTargetStageVariant(Runtime, MovementTarget));
+					Runtime.SetAt(CreateMovementTarget2Cells,
+						1,
+						Behavior::MovementTargetStageMinimumLevel(Runtime, MovementTarget));
+					Runtime.SetAt(CreateMovementTarget2Cells, 2, 1);
+					Runtime.AppendElement(
+						Runtime.Field(
+							Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
+							FieldId::RoomLayoutExits),
+						CreateMovementTarget2Cells);
+				}
+
+				CreateMovementTarget2Selection = IntMath::Subtract(10,
+					Runtime.Field(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
+						FieldId::RoomLayoutEntryIndex));
+				const GameValue RandomBelow = TextLayoutLogic::RandomBelow(Runtime, 100);
+
+				if (RandomBelow < Behavior::MovementTargetActorChance(Runtime, MovementTarget))
+				{
+					Runtime.SetField(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
+						FieldId::RoomLayoutEntryFlag,
+						1);
+				}
+
+				break;
+			}
+			case 2:
+			{
+				CreateMovementTarget2Selection = 6;
+				Runtime.SetField(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
+					FieldId::RoomLayoutObjectCount,
+					1);
 				const GameValue CreateMovementTarget2Cells = Runtime.Array(Kind::ArrayOfInt, 3);
 				Runtime.SetAt(
-					CreateMovementTarget2Cells, 0, Behavior::MovementTargetStageVariant(Runtime, MovementTarget));
+					CreateMovementTarget2Cells, 0, Behavior::MovementTargetNextEnemyType(Runtime, MovementTarget));
 				Runtime.SetAt(
-					CreateMovementTarget2Cells, 1, Behavior::MovementTargetStageMinimumLevel(Runtime, MovementTarget));
-				Runtime.SetAt(CreateMovementTarget2Cells, 2, 1);
+					CreateMovementTarget2Cells, 1, Behavior::MovementTargetStageMaximumLevel(Runtime, MovementTarget));
+				Runtime.SetAt(CreateMovementTarget2Cells, 2, 0);
 				Runtime.AppendElement(
 					Runtime.Field(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
 						FieldId::RoomLayoutExits),
 					CreateMovementTarget2Cells);
+				break;
 			}
-
-			CreateMovementTarget2Selection = IntMath::Subtract(10,
-				Runtime.Field(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
-					FieldId::RoomLayoutEntryIndex));
-			const GameValue RandomBelow = TextLayoutLogic::RandomBelow(Runtime, 100);
-
-			if (RandomBelow < Behavior::MovementTargetActorChance(Runtime, MovementTarget))
+			default:
 			{
-				Runtime.SetField(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
-					FieldId::RoomLayoutEntryFlag,
-					1);
+				break;
 			}
-
-			break;
-		}
-		case 2:
-		{
-			CreateMovementTarget2Selection = 6;
-			Runtime.SetField(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
-				FieldId::RoomLayoutObjectCount,
-				1);
-			const GameValue CreateMovementTarget2Cells = Runtime.Array(Kind::ArrayOfInt, 3);
-			Runtime.SetAt(
-				CreateMovementTarget2Cells, 0, Behavior::MovementTargetNextEnemyType(Runtime, MovementTarget));
-			Runtime.SetAt(
-				CreateMovementTarget2Cells, 1, Behavior::MovementTargetStageMaximumLevel(Runtime, MovementTarget));
-			Runtime.SetAt(CreateMovementTarget2Cells, 2, 0);
-			Runtime.AppendElement(
-				Runtime.Field(Runtime.At(Runtime.Field(MovementTarget, FieldId::MovementTargetRooms), RoomIndex),
-					FieldId::RoomLayoutExits),
-				CreateMovementTarget2Cells);
-			break;
-		}
-		default:
-			break;
 		}
 
 		for (GameValue Index3 = 0; Index3 < CreateMovementTarget2Selection; Index3 = IntMath::Add(Index3, 1))
@@ -3856,10 +3894,10 @@ bool MovementTargetLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue B
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 8192)
 	{
-	case 16:
-	case 8192:
 		if (MovementTargetLogic::IsRoomAvailable(Runtime, Self) == 0)
 		{
 			return true;
@@ -3872,19 +3910,27 @@ bool MovementTargetLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue B
 
 		GameLoopLogic::ClearHeldKey(Runtime, GameLoopLogic::Instance(Runtime), Button);
 		return true;
-	case 32768:
-		HeroActorLogic::UseHealthPotion(Runtime, CombatLogic::GetPlayer(Runtime, Self));
-		return true;
-	case 1048576:
-	{
-		const GameValue MiniMapPanel = Runtime.New(Kind::MiniMapPanel);
-		MiniMapPanelLogic::InitializeMiniMapPanel(Runtime, MiniMapPanel, Self);
-		SceneLogic::OpenPanel(Runtime, Self, MiniMapPanel);
-		return true;
 	}
-	default:
-		static_cast<void>(CombatLogic::HandleKey(Runtime, Self, Button));
-		return true;
+
+	switch (ButtonCode)
+	{
+		case 32768:
+		{
+			HeroActorLogic::UseHealthPotion(Runtime, CombatLogic::GetPlayer(Runtime, Self));
+			return true;
+		}
+		case 1048576:
+		{
+			const GameValue MiniMapPanel = Runtime.New(Kind::MiniMapPanel);
+			MiniMapPanelLogic::InitializeMiniMapPanel(Runtime, MiniMapPanel, Self);
+			SceneLogic::OpenPanel(Runtime, Self, MiniMapPanel);
+			return true;
+		}
+		default:
+		{
+			static_cast<void>(CombatLogic::HandleKey(Runtime, Self, Button));
+			return true;
+		}
 	}
 }
 
@@ -4402,59 +4448,62 @@ void MovementTargetLogic::LoadRoom(Engine& Runtime, GameValue Self, GameValue In
 			Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextRoomVariants),
 			ReadRoomValueEntry)))
 		{
-		case 1:
-		{
-			const GameValue Room = Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex);
-			Runtime.SetField(
-				Room, FieldId::RoomLayoutEntryIndex, Behavior::MovementTargetRoomParameter(Runtime, Self, RoomIndex));
-
-			for (GameValue Index = 0;
-				Index < Runtime.Field(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
-							FieldId::RoomLayoutEntryIndex);
-				Index = IntMath::Add(Index, 1))
+			case 1:
 			{
+				const GameValue Room = Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex);
+				Runtime.SetField(Room,
+					FieldId::RoomLayoutEntryIndex,
+					Behavior::MovementTargetRoomParameter(Runtime, Self, RoomIndex));
+
+				for (GameValue Index = 0;
+					Index < Runtime.Field(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
+								FieldId::RoomLayoutEntryIndex);
+					Index = IntMath::Add(Index, 1))
+				{
+					const GameValue LoadRoomCells = Runtime.Array(Kind::ArrayOfInt, 3);
+					Runtime.SetAt(LoadRoomCells, 0, Behavior::MovementTargetStageVariant(Runtime, Self));
+					Runtime.SetAt(LoadRoomCells, 1, Behavior::MovementTargetStageMinimumLevel(Runtime, Self));
+					Runtime.SetAt(LoadRoomCells, 2, 1);
+					Runtime.AppendElement(
+						Runtime.Field(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
+							FieldId::RoomLayoutExits),
+						LoadRoomCells);
+				}
+
+				LoadRoomSelection = IntMath::Subtract(10,
+					Runtime.Field(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
+						FieldId::RoomLayoutEntryIndex));
+				const GameValue RandomBelow = TextLayoutLogic::RandomBelow(Runtime, 100);
+
+				if (RandomBelow < Behavior::MovementTargetActorChance(Runtime, Self))
+				{
+					Runtime.SetField(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
+						FieldId::RoomLayoutEntryFlag,
+						1);
+				}
+
+				break;
+			}
+			case 2:
+			{
+				LoadRoomSelection = 6;
+				Runtime.SetField(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
+					FieldId::RoomLayoutObjectCount,
+					1);
 				const GameValue LoadRoomCells = Runtime.Array(Kind::ArrayOfInt, 3);
-				Runtime.SetAt(LoadRoomCells, 0, Behavior::MovementTargetStageVariant(Runtime, Self));
-				Runtime.SetAt(LoadRoomCells, 1, Behavior::MovementTargetStageMinimumLevel(Runtime, Self));
-				Runtime.SetAt(LoadRoomCells, 2, 1);
+				Runtime.SetAt(LoadRoomCells, 0, Behavior::MovementTargetNextEnemyType(Runtime, Self));
+				Runtime.SetAt(LoadRoomCells, 1, Behavior::MovementTargetStageMaximumLevel(Runtime, Self));
+				Runtime.SetAt(LoadRoomCells, 2, 0);
 				Runtime.AppendElement(
 					Runtime.Field(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
 						FieldId::RoomLayoutExits),
 					LoadRoomCells);
+				break;
 			}
-
-			LoadRoomSelection = IntMath::Subtract(10,
-				Runtime.Field(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
-					FieldId::RoomLayoutEntryIndex));
-			const GameValue RandomBelow = TextLayoutLogic::RandomBelow(Runtime, 100);
-
-			if (RandomBelow < Behavior::MovementTargetActorChance(Runtime, Self))
+			default:
 			{
-				Runtime.SetField(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
-					FieldId::RoomLayoutEntryFlag,
-					1);
+				break;
 			}
-
-			break;
-		}
-		case 2:
-		{
-			LoadRoomSelection = 6;
-			Runtime.SetField(Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex),
-				FieldId::RoomLayoutObjectCount,
-				1);
-			const GameValue LoadRoomCells = Runtime.Array(Kind::ArrayOfInt, 3);
-			Runtime.SetAt(LoadRoomCells, 0, Behavior::MovementTargetNextEnemyType(Runtime, Self));
-			Runtime.SetAt(LoadRoomCells, 1, Behavior::MovementTargetStageMaximumLevel(Runtime, Self));
-			Runtime.SetAt(LoadRoomCells, 2, 0);
-			Runtime.AppendElement(
-				Runtime.Field(
-					Runtime.At(Runtime.Field(Self, FieldId::MovementTargetRooms), RoomIndex), FieldId::RoomLayoutExits),
-				LoadRoomCells);
-			break;
-		}
-		default:
-			break;
 		}
 
 		for (GameValue Index2 = 0; Index2 < LoadRoomSelection; Index2 = IntMath::Add(Index2, 1))
@@ -4477,56 +4526,60 @@ void MovementTargetLogic::LoadStep(Engine& Runtime, GameValue Self, GameValue St
 
 	switch (int(StepIndex))
 	{
-	case 6:
-	{
-		static_cast<void>(
-			ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathEffectHitPng)));
-		static_cast<void>(
-			ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathEffectRunPng)));
-		static_cast<void>(
-			ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathEffectCcPng)));
-		static_cast<void>(
-			ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathFsAnyingzhuzouPng)));
-		static_cast<void>(
-			ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathFsQilang2Png)));
-		static_cast<void>(
-			ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathGjsZhaohuanPng)));
-
-		if (CombatLogic::GetRoomLabel(Runtime) == 0)
+		case 6:
 		{
+			static_cast<void>(
+				ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathEffectHitPng)));
+			static_cast<void>(
+				ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathEffectRunPng)));
+			static_cast<void>(
+				ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathEffectCcPng)));
+			static_cast<void>(
+				ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathFsAnyingzhuzouPng)));
+			static_cast<void>(
+				ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathFsQilang2Png)));
+			static_cast<void>(
+				ResourceCacheLogic::LoadImageResource(Runtime, Runtime.Intern(ResourceNames::PathGjsZhaohuanPng)));
+
+			if (CombatLogic::GetRoomLabel(Runtime) == 0)
+			{
+				return;
+			}
+
+			const GameValue Player = CombatLogic::GetPlayer(Runtime, Self);
+			const GameValue MapX = Runtime.Field(CombatLogic::GetRoomLabel(Runtime), FieldId::ObjectLabelMapX);
+			BattleUnitLogic::SetWorldPosition(
+				Runtime, Player, MapX, 0, Runtime.Field(CombatLogic::GetRoomLabel(Runtime), FieldId::ObjectLabelMapY));
+			BattleUnitLogic::CapturePosition(Runtime, CombatLogic::GetPlayer(Runtime, Self));
+			InteractiveObjectLogic::Tick(Runtime, CombatLogic::GetMapObject(Runtime, Self));
+			CombatLogic::ReleaseRoomData(Runtime);
 			return;
 		}
-
-		const GameValue Player = CombatLogic::GetPlayer(Runtime, Self);
-		const GameValue MapX = Runtime.Field(CombatLogic::GetRoomLabel(Runtime), FieldId::ObjectLabelMapX);
-		BattleUnitLogic::SetWorldPosition(
-			Runtime, Player, MapX, 0, Runtime.Field(CombatLogic::GetRoomLabel(Runtime), FieldId::ObjectLabelMapY));
-		BattleUnitLogic::CapturePosition(Runtime, CombatLogic::GetPlayer(Runtime, Self));
-		InteractiveObjectLogic::Tick(Runtime, CombatLogic::GetMapObject(Runtime, Self));
-		CombatLogic::ReleaseRoomData(Runtime);
-		return;
-	}
-	case 8:
-		if (Runtime.Field(Self, FieldId::MovementTargetLoading) == 0)
+		case 8:
 		{
+			if (Runtime.Field(Self, FieldId::MovementTargetLoading) == 0)
+			{
+				return;
+			}
+
+			MovementTargetLogic::CheckRoomExit(Runtime, Self);
+			Runtime.SetField(Self, FieldId::MovementTargetLoading, 0);
 			return;
 		}
-
-		MovementTargetLogic::CheckRoomExit(Runtime, Self);
-		Runtime.SetField(Self, FieldId::MovementTargetLoading, 0);
-		return;
-	case 9:
-	{
-		const GameValue Instance = GameLoopLogic::Instance(Runtime);
-		const GameValue Instance2 =
-			Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextRoomObjects);
-		GameLoopLogic::SelectMusic(
-			Runtime, Instance, Runtime.At(Instance2, MovementTargetLogic::CurrentRoomType(Runtime, Self)));
-		return;
-	}
-	default:
-		CombatLogic::LoadStep(Runtime, Self, StepIndex);
-		return;
+		case 9:
+		{
+			const GameValue Instance = GameLoopLogic::Instance(Runtime);
+			const GameValue Instance2 =
+				Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextRoomObjects);
+			GameLoopLogic::SelectMusic(
+				Runtime, Instance, Runtime.At(Instance2, MovementTargetLogic::CurrentRoomType(Runtime, Self)));
+			return;
+		}
+		default:
+		{
+			CombatLogic::LoadStep(Runtime, Self, StepIndex);
+			return;
+		}
 	}
 }
 
@@ -4802,47 +4855,49 @@ void MovementTargetLogic::RemoveBreakable(Engine& Runtime, GameValue Self, GameV
 		{
 			switch (int(BreakableObjectLogic::RewardParameter(Runtime, BreakableObject, Index2)))
 			{
-			case 0:
-			{
-				const GameValue Instance = Runtime.Field(
-					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextStageLevels);
-				const GameValue StageIndexEntry3 =
-					Runtime.At(Runtime.At(Instance, Runtime.Field(Self, FieldId::MovementTargetStageIndex)), 0);
-				const GameValue Collection = ItemLogic::RollHeroDrops(
-					Runtime, StageIndexEntry3, BreakableObjectLogic::RewardType(Runtime, BreakableObject));
-
-				if (Runtime.Length(Collection) > 0)
+				case 0:
 				{
-					const GameValue RandomBelow2 =
-						Runtime.At(Collection, TextLayoutLogic::RandomBelow(Runtime, Runtime.Length(Collection)));
-					Runtime.Check(RandomBelow2, Kind::Item);
+					const GameValue Instance = Runtime.Field(
+						Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextStageLevels);
+					const GameValue StageIndexEntry3 =
+						Runtime.At(Runtime.At(Instance, Runtime.Field(Self, FieldId::MovementTargetStageIndex)), 0);
+					const GameValue Collection = ItemLogic::RollHeroDrops(
+						Runtime, StageIndexEntry3, BreakableObjectLogic::RewardType(Runtime, BreakableObject));
+
+					if (Runtime.Length(Collection) > 0)
+					{
+						const GameValue RandomBelow2 =
+							Runtime.At(Collection, TextLayoutLogic::RandomBelow(Runtime, Runtime.Length(Collection)));
+						Runtime.Check(RandomBelow2, Kind::Item);
+						const GameValue X = WorldObjectLogic::GetX2(Runtime, BreakableObject);
+						RemoveBreakableSelection = CombatLogic::CreateCombatEntry(
+							Runtime, RandomBelow2, X, WorldObjectLogic::GetY2(Runtime, BreakableObject));
+					}
+
+					break;
+				}
+				case 1:
+				{
+					const GameValue Consumable = Runtime.New(Kind::Consumable);
+					ConsumableLogic::InitializeConsumable(Runtime, Consumable, 0);
 					const GameValue X = WorldObjectLogic::GetX2(Runtime, BreakableObject);
 					RemoveBreakableSelection = CombatLogic::CreateCombatEntry(
-						Runtime, RandomBelow2, X, WorldObjectLogic::GetY2(Runtime, BreakableObject));
+						Runtime, Consumable, X, WorldObjectLogic::GetY2(Runtime, BreakableObject));
+					break;
 				}
-
-				break;
-			}
-			case 1:
-			{
-				const GameValue Consumable = Runtime.New(Kind::Consumable);
-				ConsumableLogic::InitializeConsumable(Runtime, Consumable, 0);
-				const GameValue X = WorldObjectLogic::GetX2(Runtime, BreakableObject);
-				RemoveBreakableSelection = CombatLogic::CreateCombatEntry(
-					Runtime, Consumable, X, WorldObjectLogic::GetY2(Runtime, BreakableObject));
-				break;
-			}
-			case 2:
-			{
-				const GameValue Consumable = Runtime.New(Kind::Consumable);
-				ConsumableLogic::InitializeConsumable(Runtime, Consumable, 1);
-				const GameValue X = WorldObjectLogic::GetX2(Runtime, BreakableObject);
-				RemoveBreakableSelection = CombatLogic::CreateCombatEntry(
-					Runtime, Consumable, X, WorldObjectLogic::GetY2(Runtime, BreakableObject));
-				break;
-			}
-			default:
-				break;
+				case 2:
+				{
+					const GameValue Consumable = Runtime.New(Kind::Consumable);
+					ConsumableLogic::InitializeConsumable(Runtime, Consumable, 1);
+					const GameValue X = WorldObjectLogic::GetX2(Runtime, BreakableObject);
+					RemoveBreakableSelection = CombatLogic::CreateCombatEntry(
+						Runtime, Consumable, X, WorldObjectLogic::GetY2(Runtime, BreakableObject));
+					break;
+				}
+				default:
+				{
+					break;
+				}
 			}
 
 			if (RemoveBreakableSelection != 0)

@@ -93,45 +93,83 @@ GameValue GameCanvasLogic::KeyMask(Engine& Runtime, GameValue Self, GameValue Ke
 
 	switch (int(Runtime.GameAction(Self, KeyCode)))
 	{
-	case 1:
-		return 1;
-	case 2:
-		return 4;
-	case 5:
-		return 8;
-	case 6:
-		return 2;
-	case 8:
-		return 16;
-	default:
-		switch (int(KeyCode))
+		case 1:
 		{
-		case 35:
-			return 524288;
-		case 42:
-			return 1048576;
-		case 48:
-			return 262144;
-		case 49:
-			return 512;
-		case 50:
-			return 1024;
-		case 51:
-			return 2048;
-		case 52:
-			return 4096;
-		case 53:
-			return 8192;
-		case 54:
-			return 16384;
-		case 55:
-			return 32768;
-		case 56:
-			return 65536;
-		case 57:
-			return 131072;
+			return 1;
+		}
+		case 2:
+		{
+			return 4;
+		}
+		case 5:
+		{
+			return 8;
+		}
+		case 6:
+		{
+			return 2;
+		}
+		case 8:
+		{
+			return 16;
+		}
 		default:
-			return 0;
+		{
+			switch (int(KeyCode))
+			{
+				case 35:
+				{
+					return 524288;
+				}
+				case 42:
+				{
+					return 1048576;
+				}
+				case 48:
+				{
+					return 262144;
+				}
+				case 49:
+				{
+					return 512;
+				}
+				case 50:
+				{
+					return 1024;
+				}
+				case 51:
+				{
+					return 2048;
+				}
+				case 52:
+				{
+					return 4096;
+				}
+				case 53:
+				{
+					return 8192;
+				}
+				case 54:
+				{
+					return 16384;
+				}
+				case 55:
+				{
+					return 32768;
+				}
+				case 56:
+				{
+					return 65536;
+				}
+				case 57:
+				{
+					return 131072;
+				}
+				default:
+				{
+					return 0;
+				}
+			}
 		}
 	}
 }

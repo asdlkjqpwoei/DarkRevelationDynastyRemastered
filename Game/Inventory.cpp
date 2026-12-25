@@ -17,11 +17,9 @@ GameValue ConsumableLogic::CreateMessagePanel(Engine& Runtime, GameValue Self)
 	const GameValue MessagePanel = Runtime.New(Kind::MessagePanel);
 	MessagePanelLogic::InitializeMessagePanel(Runtime, MessagePanel);
 
-	switch (int(ItemLogic::GetDefinitionIndex(Runtime, Self)))
-	{
-	case 0:
-	case 1:
-	case 2:
+	const int DefinitionIndex = int(ItemLogic::GetDefinitionIndex(Runtime, Self));
+
+	if (DefinitionIndex == 0 || DefinitionIndex == 1 || DefinitionIndex == 2)
 	{
 		const GameValue StyledRow = Runtime.New(Kind::StyledRow);
 		StyledRowLogic::InitializeStyledRow(Runtime, StyledRow, ItemLogic::GetDefinitionIndex(Runtime, Self));
@@ -36,11 +34,8 @@ GameValue ConsumableLogic::CreateMessagePanel(Engine& Runtime, GameValue Self)
 		RichTextRowLogic::InitializeRichTextRow(
 			Runtime, RichTextRow2, Runtime.At(ItemNames, ItemLogic::GetDefinitionIndex(Runtime, Self)), 16777215);
 		MessagePanelLogic::AddRow(Runtime, MessagePanel, RichTextRow2);
-		break;
 	}
-	case 3:
-	case 4:
-	case 5:
+	else if (DefinitionIndex == 3 || DefinitionIndex == 4 || DefinitionIndex == 5)
 	{
 		const GameValue Difference = IntMath::Subtract(ItemLogic::GetDefinitionIndex(Runtime, Self), 3);
 		const GameValue StyledRow = Runtime.New(Kind::StyledRow);
@@ -75,11 +70,6 @@ GameValue ConsumableLogic::CreateMessagePanel(Engine& Runtime, GameValue Self)
 				break;
 			}
 		}
-
-		break;
-	}
-	default:
-		break;
 	}
 
 	return MessagePanel;
@@ -168,14 +158,22 @@ GameValue ConsumableLogic::EffectForType(Engine& Runtime, GameValue EffectType)
 
 	switch (int(EffectType))
 	{
-	case 3:
-		return Runtime.At(Runtime.Static(Kind::Campaign, Shared::CampaignEffectValues), 0);
-	case 4:
-		return Runtime.At(Runtime.Static(Kind::Campaign, Shared::CampaignEffectValues), 2);
-	case 5:
-		return Runtime.At(Runtime.Static(Kind::Campaign, Shared::CampaignEffectValues), 4);
-	default:
-		return 16777215;
+		case 3:
+		{
+			return Runtime.At(Runtime.Static(Kind::Campaign, Shared::CampaignEffectValues), 0);
+		}
+		case 4:
+		{
+			return Runtime.At(Runtime.Static(Kind::Campaign, Shared::CampaignEffectValues), 2);
+		}
+		case 5:
+		{
+			return Runtime.At(Runtime.Static(Kind::Campaign, Shared::CampaignEffectValues), 4);
+		}
+		default:
+		{
+			return 16777215;
+		}
 	}
 }
 
@@ -282,20 +280,22 @@ GameValue EquipmentLogic::BasePrice(Engine& Runtime, GameValue Self)
 	{
 		switch (int(EquipmentLogic::EquipmentType(Runtime, Self)))
 		{
-		case 0:
-		{
-			const GameValue Instance = Runtime.Field(
-				Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEquipmentPriceOverrides);
-			return Runtime.At(Instance, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
-		}
-		case 1:
-		{
-			const GameValue Instance3 =
-				Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextRewardPrices);
-			return Runtime.At(Instance3, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
-		}
-		default:
-			break;
+			case 0:
+			{
+				const GameValue Instance = Runtime.Field(
+					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEquipmentPriceOverrides);
+				return Runtime.At(Instance, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
+			}
+			case 1:
+			{
+				const GameValue Instance3 = Runtime.Field(
+					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextRewardPrices);
+				return Runtime.At(Instance3, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -310,12 +310,18 @@ bool EquipmentLogic::CanUpgrade(Engine& Runtime, GameValue Self)
 
 	switch (int(EquipmentLogic::EquipmentType(Runtime, Self)))
 	{
-	case 0:
-		return EquipmentLogic::ModifierTotal(Runtime, Self, 3) > 0;
-	case 1:
-		return EquipmentLogic::ModifierTotal(Runtime, Self, 14) > 0;
-	default:
-		return false;
+		case 0:
+		{
+			return EquipmentLogic::ModifierTotal(Runtime, Self, 3) > 0;
+		}
+		case 1:
+		{
+			return EquipmentLogic::ModifierTotal(Runtime, Self, 14) > 0;
+		}
+		default:
+		{
+			return false;
+		}
 	}
 }
 
@@ -423,28 +429,32 @@ GameValue EquipmentLogic::DisplayName(Engine& Runtime, GameValue Self)
 	{
 		switch (int(EquipmentLogic::EquipmentType(Runtime, Self)))
 		{
-		case 0:
-		{
-			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+			case 0:
+			{
+				const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-			const GameValue Instance = Runtime.Field(
-				Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEquipmentNames);
-			const GameValue TextBuilder = Runtime.AppendText(
-				TextBuffer, Runtime.At(Instance, Runtime.Field(Self, FieldId::EquipmentSpecialIndex)));
-			return Runtime.FinishText(Runtime.AppendText(TextBuilder, EquipmentLogic::UpgradeSuffix(Runtime, Self)));
-		}
-		case 1:
-		{
-			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+				const GameValue Instance = Runtime.Field(
+					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEquipmentNames);
+				const GameValue TextBuilder = Runtime.AppendText(
+					TextBuffer, Runtime.At(Instance, Runtime.Field(Self, FieldId::EquipmentSpecialIndex)));
+				return Runtime.FinishText(
+					Runtime.AppendText(TextBuilder, EquipmentLogic::UpgradeSuffix(Runtime, Self)));
+			}
+			case 1:
+			{
+				const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-			const GameValue Instance2 =
-				Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextSpecialNames);
-			const GameValue TextBuilder = Runtime.AppendText(
-				TextBuffer, Runtime.At(Instance2, Runtime.Field(Self, FieldId::EquipmentSpecialIndex)));
-			return Runtime.FinishText(Runtime.AppendText(TextBuilder, EquipmentLogic::UpgradeSuffix(Runtime, Self)));
-		}
-		default:
-			break;
+				const GameValue Instance2 = Runtime.Field(
+					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextSpecialNames);
+				const GameValue TextBuilder = Runtime.AppendText(
+					TextBuffer, Runtime.At(Instance2, Runtime.Field(Self, FieldId::EquipmentSpecialIndex)));
+				return Runtime.FinishText(
+					Runtime.AppendText(TextBuilder, EquipmentLogic::UpgradeSuffix(Runtime, Self)));
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -752,20 +762,22 @@ GameValue EquipmentLogic::ItemName(Engine& Runtime, GameValue Self)
 	{
 		switch (int(EquipmentLogic::EquipmentType(Runtime, Self)))
 		{
-		case 0:
-		{
-			const GameValue Instance = Runtime.Field(
-				Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEquipmentNames);
-			return Runtime.At(Instance, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
-		}
-		case 1:
-		{
-			const GameValue Instance2 =
-				Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextSpecialNames);
-			return Runtime.At(Instance2, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
-		}
-		default:
-			break;
+			case 0:
+			{
+				const GameValue Instance = Runtime.Field(
+					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEquipmentNames);
+				return Runtime.At(Instance, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
+			}
+			case 1:
+			{
+				const GameValue Instance2 = Runtime.Field(
+					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextSpecialNames);
+				return Runtime.At(Instance2, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -798,12 +810,18 @@ GameValue EquipmentLogic::MainStat(Engine& Runtime, GameValue Self)
 
 	switch (int(EquipmentLogic::EquipmentType(Runtime, Self)))
 	{
-	case 0:
-		return EquipmentLogic::AttackPower(Runtime, Self);
-	case 1:
-		return EquipmentLogic::DefensePower(Runtime, Self);
-	default:
-		return 0;
+		case 0:
+		{
+			return EquipmentLogic::AttackPower(Runtime, Self);
+		}
+		case 1:
+		{
+			return EquipmentLogic::DefensePower(Runtime, Self);
+		}
+		default:
+		{
+			return 0;
+		}
 	}
 }
 
@@ -899,20 +917,22 @@ GameValue EquipmentLogic::RequiredLevel(Engine& Runtime, GameValue Self)
 	{
 		switch (int(EquipmentLogic::EquipmentType(Runtime, Self)))
 		{
-		case 0:
-		{
-			const GameValue Instance = Runtime.Field(
-				Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEquipmentThresholds);
-			return Runtime.At(Instance, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
-		}
-		case 1:
-		{
-			const GameValue Instance2 =
-				Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextRewardLevels);
-			return Runtime.At(Instance2, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
-		}
-		default:
-			break;
+			case 0:
+			{
+				const GameValue Instance = Runtime.Field(
+					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEquipmentThresholds);
+				return Runtime.At(Instance, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
+			}
+			case 1:
+			{
+				const GameValue Instance2 = Runtime.Field(
+					Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextRewardLevels);
+				return Runtime.At(Instance2, Runtime.Field(Self, FieldId::EquipmentSpecialIndex));
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -984,6 +1004,7 @@ void EquipmentLogic::RollModifiers(Engine& Runtime, GameValue Self)
 	GameValue Index2 = 0;
 
 	GameValue RollModifiersSelection2 = 0;
+
 	while (true)
 	{
 		if (Index2 < Runtime.Length(Runtime.Field(
@@ -1105,71 +1126,76 @@ void EquipmentLogic::SetSpecialItem(Engine& Runtime, GameValue Self, GameValue I
 
 	switch (int(EquipmentLogic::EquipmentType(Runtime, Self)))
 	{
-	case 0:
-	{
-		const GameValue Collection = Runtime.New(Kind::Vector);
-		Runtime.InitializeList(Collection, 8);
-		GameValue Index2 = 0;
-
-		while (true)
+		case 0:
 		{
-			if (Index2 < 9)
+			const GameValue Collection = Runtime.New(Kind::Vector);
+			Runtime.InitializeList(Collection, 8);
+			GameValue Index2 = 0;
+
+			while (true)
 			{
-				if (Runtime.At(Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
-											  FieldId::GameTextSpecialEquipmentTypes),
-								   Index),
-						Index2) >= 0)
+				if (Index2 < 9)
 				{
-					const GameValue ObjectList = Runtime.New(Kind::ObjectList);
-					const GameValue InstanceEntry =
-						Runtime.At(Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
+					if (Runtime.At(Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
 												  FieldId::GameTextSpecialEquipmentTypes),
 									   Index),
+							Index2) >= 0)
+					{
+						const GameValue ObjectList = Runtime.New(Kind::ObjectList);
+						const GameValue InstanceEntry = Runtime.At(
+							Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
+										   FieldId::GameTextSpecialEquipmentTypes),
+								Index),
 							Index2);
-					ObjectListLogic::InitializeObjectList(Runtime,
-						ObjectList,
-						InstanceEntry,
-						Runtime.At(Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
-												  FieldId::GameTextSpecialEquipmentValues),
-									   Index),
-							Index2));
-					Runtime.AppendElement(Collection, ObjectList);
+						ObjectListLogic::InitializeObjectList(Runtime,
+							ObjectList,
+							InstanceEntry,
+							Runtime.At(
+								Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
+											   FieldId::GameTextSpecialEquipmentValues),
+									Index),
+								Index2));
+						Runtime.AppendElement(Collection, ObjectList);
+					}
+
+					Index2 = IntMath::Add(Index2, 1);
 				}
-
-				Index2 = IntMath::Add(Index2, 1);
+				else
+				{
+					break;
+				}
 			}
-			else
+
+			const GameValue SetSpecialItemStep = Runtime.Array(Kind::ArrayOfObject, Runtime.Length(Collection));
+			GameValue SetSpecialItemStep2 = 0;
+
+			while (true)
 			{
-				break;
+				if (SetSpecialItemStep2 < Runtime.Length(SetSpecialItemStep))
+				{
+					const GameValue CollectionEntry = Runtime.At(Collection, SetSpecialItemStep2);
+					Runtime.Check(CollectionEntry, Kind::ObjectList);
+					Runtime.SetAt(SetSpecialItemStep, SetSpecialItemStep2, CollectionEntry);
+					SetSpecialItemStep2 = IntMath::Add(SetSpecialItemStep2, 1);
+				}
+				else
+				{
+					break;
+				}
 			}
+
+			Runtime.SetField(Self, FieldId::EquipmentModifiers, SetSpecialItemStep);
+			return;
 		}
-
-		const GameValue SetSpecialItemStep = Runtime.Array(Kind::ArrayOfObject, Runtime.Length(Collection));
-		GameValue SetSpecialItemStep2 = 0;
-
-		while (true)
+		case 1:
 		{
-			if (SetSpecialItemStep2 < Runtime.Length(SetSpecialItemStep))
-			{
-				const GameValue CollectionEntry = Runtime.At(Collection, SetSpecialItemStep2);
-				Runtime.Check(CollectionEntry, Kind::ObjectList);
-				Runtime.SetAt(SetSpecialItemStep, SetSpecialItemStep2, CollectionEntry);
-				SetSpecialItemStep2 = IntMath::Add(SetSpecialItemStep2, 1);
-			}
-			else
-			{
-				break;
-			}
+			Runtime.SetField(Self, FieldId::EquipmentModifiers, ObjectListLogic::CreateObjectList(Runtime, Index));
+			return;
 		}
-
-		Runtime.SetField(Self, FieldId::EquipmentModifiers, SetSpecialItemStep);
-		return;
-	}
-	case 1:
-		Runtime.SetField(Self, FieldId::EquipmentModifiers, ObjectListLogic::CreateObjectList(Runtime, Index));
-		return;
-	default:
-		return;
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1216,37 +1242,37 @@ GameValue EquipmentLogic::StatDescription(Engine& Runtime, GameValue Self)
 
 	switch (int(EquipmentLogic::EquipmentType(Runtime, Self)))
 	{
-	case 0:
-	{
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+		case 0:
+		{
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-		const GameValue TextBuilder = Runtime.AppendText(
-			TextBuffer, Runtime.At(Runtime.Static(Kind::Equipment, Shared::EquipmentUpgradeLabels), 0));
-		const GameValue TextBuilder2 =
-			Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::EquipmentStatDescriptionLabel));
-		return Runtime.FinishText(Runtime.AppendNumber(TextBuilder2, EquipmentLogic::AttackPower(Runtime, Self)));
-	}
-	case 1:
-	{
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+			const GameValue TextBuilder = Runtime.AppendText(
+				TextBuffer, Runtime.At(Runtime.Static(Kind::Equipment, Shared::EquipmentUpgradeLabels), 0));
+			const GameValue TextBuilder2 =
+				Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::EquipmentStatDescriptionLabel));
+			return Runtime.FinishText(Runtime.AppendNumber(TextBuilder2, EquipmentLogic::AttackPower(Runtime, Self)));
+		}
+		case 1:
+		{
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-		const GameValue TextBuilder = Runtime.AppendText(
-			TextBuffer, Runtime.At(Runtime.Static(Kind::Equipment, Shared::EquipmentUpgradeLabels), 1));
-		const GameValue TextBuilder2 =
-			Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::EquipmentStatDescriptionLabel));
-		return Runtime.FinishText(Runtime.AppendNumber(TextBuilder2, EquipmentLogic::DefensePower(Runtime, Self)));
-	}
-	default:
-	{
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+			const GameValue TextBuilder = Runtime.AppendText(
+				TextBuffer, Runtime.At(Runtime.Static(Kind::Equipment, Shared::EquipmentUpgradeLabels), 1));
+			const GameValue TextBuilder2 =
+				Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::EquipmentStatDescriptionLabel));
+			return Runtime.FinishText(Runtime.AppendNumber(TextBuilder2, EquipmentLogic::DefensePower(Runtime, Self)));
+		}
+		default:
+		{
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-		const GameValue UpgradeLabels = Runtime.Static(Kind::Equipment, Shared::EquipmentUpgradeLabels);
-		const GameValue TextBuilder =
-			Runtime.AppendText(TextBuffer, Runtime.At(UpgradeLabels, EquipmentLogic::EquipmentType(Runtime, Self)));
-		const GameValue TextBuilder2 =
-			Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::EquipmentStatDescriptionLabel));
-		return Runtime.FinishText(Runtime.AppendNumber(TextBuilder2, EquipmentLogic::AttackPower(Runtime, Self)));
-	}
+			const GameValue UpgradeLabels = Runtime.Static(Kind::Equipment, Shared::EquipmentUpgradeLabels);
+			const GameValue TextBuilder =
+				Runtime.AppendText(TextBuffer, Runtime.At(UpgradeLabels, EquipmentLogic::EquipmentType(Runtime, Self)));
+			const GameValue TextBuilder2 =
+				Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::EquipmentStatDescriptionLabel));
+			return Runtime.FinishText(Runtime.AppendNumber(TextBuilder2, EquipmentLogic::AttackPower(Runtime, Self)));
+		}
 	}
 }
 
@@ -2701,98 +2727,100 @@ void ItemRewardsLogic::GrantRewards(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.At(Runtime.Field(Self, FieldId::ItemRewardsRewardData), Difficulty)))
 	{
-	case 2:
-	{
-		if (Difficulty != 0)
+		case 2:
 		{
+			if (Difficulty != 0)
+			{
+				return;
+			}
+
+			SaveGameLogic::AddItemCount(Runtime, 0, 10);
+			SaveGameLogic::AddItemCount(Runtime, 1, 3);
+			SaveGameLogic::AddItemCount(Runtime, 2, 3);
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+
+			static_cast<void>(
+				Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel)));
+			const GameValue TextBuffer2 = Runtime.New(Kind::StringBuffer);
+
+			const GameValue TextBuilder = Runtime.AppendText(
+				TextBuffer2, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 0));
+			static_cast<void>(Runtime.AppendText(TextBuffer,
+				Runtime.FinishText(
+					Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel2)))));
+			const GameValue TextBuffer3 = Runtime.New(Kind::StringBuffer);
+
+			const GameValue TextBuilder2 = Runtime.AppendText(
+				TextBuffer3, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 1));
+			static_cast<void>(Runtime.AppendText(TextBuffer,
+				Runtime.FinishText(
+					Runtime.AppendText(TextBuilder2, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel3)))));
+			const GameValue TextBuffer4 = Runtime.New(Kind::StringBuffer);
+
+			const GameValue TextBuilder3 = Runtime.AppendText(
+				TextBuffer4, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 2));
+			static_cast<void>(Runtime.AppendText(TextBuffer,
+				Runtime.FinishText(
+					Runtime.AppendText(TextBuilder3, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel3)))));
+			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+			const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
+			ChoiceActionLogic::InitializeChoiceAction(Runtime, ChoiceAction, Runtime.FinishText(TextBuffer), 0);
+			SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
 			return;
 		}
-
-		SaveGameLogic::AddItemCount(Runtime, 0, 10);
-		SaveGameLogic::AddItemCount(Runtime, 1, 3);
-		SaveGameLogic::AddItemCount(Runtime, 2, 3);
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
-
-		static_cast<void>(Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel)));
-		const GameValue TextBuffer2 = Runtime.New(Kind::StringBuffer);
-
-		const GameValue TextBuilder =
-			Runtime.AppendText(TextBuffer2, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 0));
-		static_cast<void>(Runtime.AppendText(TextBuffer,
-			Runtime.FinishText(
-				Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel2)))));
-		const GameValue TextBuffer3 = Runtime.New(Kind::StringBuffer);
-
-		const GameValue TextBuilder2 =
-			Runtime.AppendText(TextBuffer3, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 1));
-		static_cast<void>(Runtime.AppendText(TextBuffer,
-			Runtime.FinishText(
-				Runtime.AppendText(TextBuilder2, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel3)))));
-		const GameValue TextBuffer4 = Runtime.New(Kind::StringBuffer);
-
-		const GameValue TextBuilder3 =
-			Runtime.AppendText(TextBuffer4, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 2));
-		static_cast<void>(Runtime.AppendText(TextBuffer,
-			Runtime.FinishText(
-				Runtime.AppendText(TextBuilder3, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel3)))));
-		const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-		const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
-		ChoiceActionLogic::InitializeChoiceAction(Runtime, ChoiceAction, Runtime.FinishText(TextBuffer), 0);
-		SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
-		return;
-	}
-	case 3:
-	{
-		if (Difficulty != 0)
+		case 3:
 		{
+			if (Difficulty != 0)
+			{
+				return;
+			}
+
+			const GameValue ScaledDifficulty = IntMath::Multiply(Difficulty, 36);
+			const GameValue RewardValues = Runtime.Static(Kind::ItemRewards, Shared::ItemRewardsRewardValues);
+			const GameValue GrantRewardsStep =
+				IntMath::Add(Runtime.At(RewardValues, SaveGameLogic::CurrentClass(Runtime)), ScaledDifficulty);
+			const GameValue Equipment = Runtime.New(Kind::Equipment);
+			EquipmentLogic::InitializeEquipment(Runtime, Equipment, GrantRewardsStep);
+			EquipmentLogic::RollQuality(Runtime, Equipment, 1);
+			static_cast<void>(InventoryLogic::InsertItem(Runtime, SaveGameLogic::ActiveInventory(Runtime), Equipment));
+			SaveGameLogic::SaveHeroSlots(Runtime);
+			SaveGameLogic::SaveInventory(Runtime);
+			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+			const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+
+			const GameValue TextBuilder =
+				Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel4));
+			const GameValue TextBuilder2 =
+				Runtime.AppendText(TextBuilder, EquipmentLogic::NameColorCode(Runtime, Equipment));
+			const GameValue TextBuilder3 =
+				Runtime.AppendText(TextBuilder2, EquipmentLogic::DisplayName(Runtime, Equipment));
+			const GameValue TextBuilder4 =
+				Runtime.AppendText(TextBuilder3, Runtime.Intern(GameMessages::EquipmentUpgradeLabel2));
+			ChoiceActionLogic::InitializeChoiceAction(Runtime,
+				ChoiceAction,
+				Runtime.FinishText(
+					Runtime.AppendText(TextBuilder4, Runtime.Intern(GameMessages::EquipmentUpgradeLabel3))),
+				0);
+			SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
 			return;
 		}
-
-		const GameValue ScaledDifficulty = IntMath::Multiply(Difficulty, 36);
-		const GameValue RewardValues = Runtime.Static(Kind::ItemRewards, Shared::ItemRewardsRewardValues);
-		const GameValue GrantRewardsStep =
-			IntMath::Add(Runtime.At(RewardValues, SaveGameLogic::CurrentClass(Runtime)), ScaledDifficulty);
-		const GameValue Equipment = Runtime.New(Kind::Equipment);
-		EquipmentLogic::InitializeEquipment(Runtime, Equipment, GrantRewardsStep);
-		EquipmentLogic::RollQuality(Runtime, Equipment, 1);
-		static_cast<void>(InventoryLogic::InsertItem(Runtime, SaveGameLogic::ActiveInventory(Runtime), Equipment));
-		SaveGameLogic::SaveHeroSlots(Runtime);
-		SaveGameLogic::SaveInventory(Runtime);
-		const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-		const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
-
-		const GameValue TextBuilder =
-			Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::ItemRewardsGrantRewardsLabel4));
-		const GameValue TextBuilder2 =
-			Runtime.AppendText(TextBuilder, EquipmentLogic::NameColorCode(Runtime, Equipment));
-		const GameValue TextBuilder3 =
-			Runtime.AppendText(TextBuilder2, EquipmentLogic::DisplayName(Runtime, Equipment));
-		const GameValue TextBuilder4 =
-			Runtime.AppendText(TextBuilder3, Runtime.Intern(GameMessages::EquipmentUpgradeLabel2));
-		ChoiceActionLogic::InitializeChoiceAction(Runtime,
-			ChoiceAction,
-			Runtime.FinishText(Runtime.AppendText(TextBuilder4, Runtime.Intern(GameMessages::EquipmentUpgradeLabel3))),
-			0);
-		SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
-		return;
-	}
-	default:
-	{
-		if (Runtime.At(Runtime.Field(Self, FieldId::ItemRewardsRewardData), Difficulty) < 4)
+		default:
 		{
+			if (Runtime.At(Runtime.Field(Self, FieldId::ItemRewardsRewardData), Difficulty) < 4)
+			{
+				return;
+			}
+
+			SaveGameLogic::SaveHeroSlots(Runtime);
+			SaveGameLogic::SaveInventory(Runtime);
+			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+			const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
+			ChoiceActionLogic::InitializeChoiceAction(
+				Runtime, ChoiceAction, Runtime.Intern(GameMessages::EquipmentUpgradeLabel3), 0);
+			SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
 			return;
 		}
-
-		SaveGameLogic::SaveHeroSlots(Runtime);
-		SaveGameLogic::SaveInventory(Runtime);
-		const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-		const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
-		ChoiceActionLogic::InitializeChoiceAction(
-			Runtime, ChoiceAction, Runtime.Intern(GameMessages::EquipmentUpgradeLabel3), 0);
-		SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
-		return;
-	}
 	}
 }
 

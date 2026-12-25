@@ -446,7 +446,7 @@ class GameLoopLogic
 		static void Run(Engine& Runtime, GameValue Loop);
 		static GameValue ScreenHeight(Engine& Runtime);
 		static GameValue ScreenWidth(Engine& Runtime);
-		static void SelectMusic(Engine& Runtime, GameValue Self, GameValue ectMusic);
+		static void SelectMusic(Engine& Runtime, GameValue Self, GameValue TrackIndex);
 		static GameValue SetActiveScene(Engine& Runtime, GameValue GameLoop, GameValue Scene);
 		static void SetTickRate(Engine& Runtime, GameValue);
 		static void StartApp(Engine& Runtime, GameValue Self);

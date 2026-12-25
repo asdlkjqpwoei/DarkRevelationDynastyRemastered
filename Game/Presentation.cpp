@@ -1204,32 +1204,32 @@ GameValue TextLayoutLogic::WrapWithFont(Engine& Runtime, GameValue Text, GameVal
 
 		switch (int(StringCharAt))
 		{
-		case 124:
-		{
-			Index = IntMath::Add(Index, 1);
-
-			if (Runtime.CharacterAt(Text, Index) == 114)
+			case 124:
 			{
-				Total = 0;
-				Runtime.AppendElement(Collection, Runtime.FinishText(TextBuffer));
-				TextBuffer = Runtime.New(Kind::StringBuffer);
-			}
+				Index = IntMath::Add(Index, 1);
 
-			break;
-		}
-		default:
-		{
-			if (IntMath::Add(Total, FontCharWidth) >= LineWidth)
+				if (Runtime.CharacterAt(Text, Index) == 114)
+				{
+					Total = 0;
+					Runtime.AppendElement(Collection, Runtime.FinishText(TextBuffer));
+					TextBuffer = Runtime.New(Kind::StringBuffer);
+				}
+
+				break;
+			}
+			default:
 			{
-				Total = 0;
-				Runtime.AppendElement(Collection, Runtime.FinishText(TextBuffer));
-				TextBuffer = Runtime.New(Kind::StringBuffer);
-			}
+				if (IntMath::Add(Total, FontCharWidth) >= LineWidth)
+				{
+					Total = 0;
+					Runtime.AppendElement(Collection, Runtime.FinishText(TextBuffer));
+					TextBuffer = Runtime.New(Kind::StringBuffer);
+				}
 
-			static_cast<void>(Runtime.AppendCharacter(TextBuffer, StringCharAt));
-			Total = IntMath::Add(Total, FontCharWidth);
-			break;
-		}
+				static_cast<void>(Runtime.AppendCharacter(TextBuffer, StringCharAt));
+				Total = IntMath::Add(Total, FontCharWidth);
+				break;
+			}
 		}
 	}
 

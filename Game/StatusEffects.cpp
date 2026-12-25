@@ -40,11 +40,9 @@ void ActorModifierLogic::OnTick(Engine& Runtime, GameValue Self)
 
 	BattleObjectLogic::OnTick(Runtime, Self);
 
-	switch (int(AnimatedObjectLogic::GetFrameIndex(Runtime, Self)))
-	{
-	case 1:
-	case 2:
-	case 3:
+	const int FrameIndex = int(AnimatedObjectLogic::GetFrameIndex(Runtime, Self));
+
+	if (FrameIndex == 1 || FrameIndex == 2 || FrameIndex == 3)
 	{
 		const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
 			Self,
@@ -89,7 +87,7 @@ void ActorModifierLogic::OnTick(Engine& Runtime, GameValue Self)
 		Behavior::BattleObjectSetPosition(Runtime, Self, AdjustedEndValue, 0, AdjustedElapsedTicks);
 		return;
 	}
-	case 4:
+	else if (FrameIndex == 4)
 	{
 		const GameValue HitBounds = BattleObjectLogic::CreateHitBounds2(Runtime,
 			Self,
@@ -108,9 +106,8 @@ void ActorModifierLogic::OnTick(Engine& Runtime, GameValue Self)
 			CombatRules::ActorModifierOnTickHitHeightStep2);
 		return;
 	}
-	default:
-		return;
-	}
+
+	return;
 }
 
 bool ActorStatusLogic::AdvanceDuration(Engine& Runtime, GameValue Self)
@@ -305,19 +302,23 @@ void LinkedModifierLogic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 
 	switch (int(FrameIndex))
 	{
-	case 4:
-		if (Runtime.Field(Self, FieldId::LinkedModifierFrameIndex) <= 0)
+		case 4:
+		{
+			if (Runtime.Field(Self, FieldId::LinkedModifierFrameIndex) <= 0)
+			{
+				return;
+			}
+
+			Runtime.SetField(Self,
+				FieldId::LinkedModifierFrameIndex,
+				IntMath::Subtract(Runtime.Field(Self, FieldId::LinkedModifierFrameIndex), 1));
+			AnimatedObjectLogic::SetFrame(Runtime, Self, 2);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		Runtime.SetField(Self,
-			FieldId::LinkedModifierFrameIndex,
-			IntMath::Subtract(Runtime.Field(Self, FieldId::LinkedModifierFrameIndex), 1));
-		AnimatedObjectLogic::SetFrame(Runtime, Self, 2);
-		return;
-	default:
-		return;
 	}
 }
 

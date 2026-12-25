@@ -86,16 +86,16 @@ bool AboutPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue B
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		Runtime.SetField(Self,
 			FieldId::AboutPanelScrollOffset,
 			std::max<GameValue>(0, IntMath::Subtract(Runtime.Field(Self, FieldId::AboutPanelScrollOffset), 8)));
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		const GameValue ScrollOffset = IntMath::Add(Runtime.Field(Self, FieldId::AboutPanelScrollOffset), 8);
 		Runtime.SetField(Self,
@@ -103,7 +103,8 @@ bool AboutPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue B
 			std::min<GameValue>(ScrollOffset, Runtime.Field(Self, FieldId::AboutPanelScrollStep)));
 		return true;
 	}
-	default:
+	else
+	{
 		return PanelLogic::HandleHeldKey(Runtime, Self, Button);
 	}
 }
@@ -114,11 +115,15 @@ bool AboutPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 
 	switch (int(Button))
 	{
-	case 64:
-		Behavior::PanelClose(Runtime, Self);
-		return true;
-	default:
-		return true;
+		case 64:
+		{
+			Behavior::PanelClose(Runtime, Self);
+			return true;
+		}
+		default:
+		{
+			return true;
+		}
 	}
 }
 
@@ -250,11 +255,9 @@ bool ClassHelpLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 16:
-	case 32:
-	case 8192:
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		Behavior::PanelClose(Runtime, Self);
 		Behavior::PanelClose(Runtime, Runtime.Field(Self, FieldId::ClassHelpHeroPicker));
@@ -266,10 +269,13 @@ bool ClassHelpLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 		static_cast<void>(PanelStackLogic::AddPanel(Runtime, CurrentScene, CreateSlotPanel));
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		static_cast<void>(PanelLogic::HandleKey(Runtime, Self, Button));
 		return true;
 	}
@@ -568,10 +574,10 @@ bool HelpPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue Bu
 
 	const GameValue Difference = IntMath::Subtract(IntMath::Subtract(PanelLogic::GetHeight(Runtime, Self), 32), 24);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		if (Runtime.Field(Self, FieldId::HelpPanelScrollOffset) <= Difference)
 		{
 			return true;
@@ -581,8 +587,8 @@ bool HelpPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue Bu
 			FieldId::HelpPanelFirstLine,
 			std::max<GameValue>(0, IntMath::Subtract(Runtime.Field(Self, FieldId::HelpPanelFirstLine), 8)));
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		if (Runtime.Field(Self, FieldId::HelpPanelScrollOffset) <= Difference)
 		{
@@ -596,10 +602,13 @@ bool HelpPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue Bu
 			std::min<GameValue>(AdjustedDifference, IntMath::Add(Runtime.Field(Self, FieldId::HelpPanelFirstLine), 8)));
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return PanelLogic::HandleHeldKey(Runtime, Self, Button);
 	}
 }
@@ -608,10 +617,10 @@ bool HelpPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 4 || ButtonCode == 4096)
 	{
-	case 4:
-	case 4096:
 		if (Runtime.Field(Self, FieldId::HelpPanelSelectedTopic) <= 0)
 		{
 			return true;
@@ -620,8 +629,8 @@ bool HelpPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 		HelpPanelLogic::SelectTopic(
 			Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::HelpPanelSelectedTopic), 1));
 		return true;
-	case 8:
-	case 16384:
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
 	{
 		const GameValue SelectedTopic = Runtime.Field(Self, FieldId::HelpPanelSelectedTopic);
 
@@ -635,10 +644,13 @@ bool HelpPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 			Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::HelpPanelSelectedTopic), 1));
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return PanelLogic::HandleKey(Runtime, Self, Button);
 	}
 }
@@ -762,19 +774,23 @@ bool LevelWarningLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue But
 
 	switch (int(Button))
 	{
-	case 32:
-	{
-		const GameValue Options = Runtime.Field(Self, FieldId::LevelWarningOptions);
-		GameLoopLogic::RequestScene(Runtime,
-			MovementTargetLogic::CreateMovementTarget(
-				Runtime, Runtime.At(Options, Runtime.Field(Self, FieldId::LevelWarningSelection))));
-		return true;
-	}
-	case 64:
-		Behavior::PanelClose(Runtime, Self);
-		return true;
-	default:
-		return true;
+		case 32:
+		{
+			const GameValue Options = Runtime.Field(Self, FieldId::LevelWarningOptions);
+			GameLoopLogic::RequestScene(Runtime,
+				MovementTargetLogic::CreateMovementTarget(
+					Runtime, Runtime.At(Options, Runtime.Field(Self, FieldId::LevelWarningSelection))));
+			return true;
+		}
+		case 64:
+		{
+			Behavior::PanelClose(Runtime, Self);
+			return true;
+		}
+		default:
+		{
+			return true;
+		}
 	}
 }
 
@@ -890,17 +906,17 @@ bool MessagePanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		Runtime.SetField(Self,
 			FieldId::MessagePanelScrollOffset,
 			TextLayoutLogic::Maximum(
 				Runtime, 0, IntMath::Subtract(Runtime.Field(Self, FieldId::MessagePanelScrollOffset), 8)));
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		const GameValue ContentHeight = Runtime.Field(Self, FieldId::MessagePanelContentHeight);
 		Runtime.SetField(Self,
@@ -909,7 +925,8 @@ bool MessagePanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue
 				Runtime, ContentHeight, IntMath::Add(Runtime.Field(Self, FieldId::MessagePanelScrollOffset), 8)));
 		return true;
 	}
-	default:
+	else
+	{
 		return true;
 	}
 }
@@ -1024,10 +1041,10 @@ bool VolumePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 4 || ButtonCode == 4096)
 	{
-	case 4:
-	case 4096:
 		if (Runtime.Field(Self, FieldId::VolumePanelSelectedVolume) <= 0)
 		{
 			return true;
@@ -1036,8 +1053,8 @@ bool VolumePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 		VolumePanelLogic::SetVolume(
 			Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::VolumePanelSelectedVolume), 1));
 		return true;
-	case 8:
-	case 16384:
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
 	{
 		const GameValue SelectedVolume = Runtime.Field(Self, FieldId::VolumePanelSelectedVolume);
 
@@ -1051,10 +1068,13 @@ bool VolumePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 			Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::VolumePanelSelectedVolume), 1));
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }

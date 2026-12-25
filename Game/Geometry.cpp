@@ -239,33 +239,39 @@ GameValue ObjectListLogic::DescribeItem(Engine& Runtime, GameValue Self, GameVal
 
 		switch (int(StringCharAt))
 		{
-		case 124:
-		{
-			Index = IntMath::Add(Index, 1);
+			case 124:
+			{
+				Index = IntMath::Add(Index, 1);
 
-			switch (int(Runtime.CharacterAt(ModifierTypeEntry, Index)))
-			{
-			case 115:
-			{
-				const GameValue UpgradePercent = Behavior::ItemUpgradePercent(Runtime, Item);
-				static_cast<void>(Runtime.AppendNumber(TextBuffer,
-					TextLayoutLogic::ScaleRatio(
-						Runtime, Runtime.Field(Self, FieldId::ObjectListModifierValue), 100, UpgradePercent)));
+				switch (int(Runtime.CharacterAt(ModifierTypeEntry, Index)))
+				{
+					case 115:
+					{
+						const GameValue UpgradePercent = Behavior::ItemUpgradePercent(Runtime, Item);
+						static_cast<void>(Runtime.AppendNumber(TextBuffer,
+							TextLayoutLogic::ScaleRatio(
+								Runtime, Runtime.Field(Self, FieldId::ObjectListModifierValue), 100, UpgradePercent)));
+						break;
+					}
+					case 118:
+					{
+						static_cast<void>(
+							Runtime.AppendNumber(TextBuffer, Runtime.Field(Self, FieldId::ObjectListModifierValue)));
+						break;
+					}
+					default:
+					{
+						break;
+					}
+				}
+
 				break;
 			}
-			case 118:
-				static_cast<void>(
-					Runtime.AppendNumber(TextBuffer, Runtime.Field(Self, FieldId::ObjectListModifierValue)));
-				break;
 			default:
+			{
+				static_cast<void>(Runtime.AppendCharacter(TextBuffer, StringCharAt));
 				break;
 			}
-
-			break;
-		}
-		default:
-			static_cast<void>(Runtime.AppendCharacter(TextBuffer, StringCharAt));
-			break;
 		}
 	}
 

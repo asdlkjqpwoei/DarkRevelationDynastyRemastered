@@ -147,11 +147,10 @@ bool DialoguePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Bu
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
-	case 16:
-	case 32:
-	case 8192:
 		if (Runtime.Field(Self, FieldId::DialoguePanelKeyMode) != 1)
 		{
 			return true;
@@ -171,10 +170,14 @@ bool DialoguePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Bu
 
 		RichTextLogic::AdvanceText(Runtime, Runtime.Field(Self, FieldId::DialoguePanelRichText));
 		return true;
-	case 64:
+	}
+	else if (ButtonCode == 64)
+	{
 		Behavior::DialoguePanelCancel(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -289,14 +292,20 @@ void DialoguePanelLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::DialoguePanelKeyMode)))
 	{
-	case 0:
-		Runtime.SetField(Self, FieldId::DialoguePanelKeyMode, 1);
-		return;
-	case 1:
-		RichTextLogic::ResetPage(Runtime, Runtime.Field(Self, FieldId::DialoguePanelRichText));
-		return;
-	default:
-		return;
+		case 0:
+		{
+			Runtime.SetField(Self, FieldId::DialoguePanelKeyMode, 1);
+			return;
+		}
+		case 1:
+		{
+			RichTextLogic::ResetPage(Runtime, Runtime.Field(Self, FieldId::DialoguePanelRichText));
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -897,72 +906,112 @@ void GameTextLogic::ReadResource(Engine& Runtime, GameValue Self, GameValue Text
 	{
 		switch (int(Index))
 		{
-		case 0:
-			GameTextLogic::ReadModifiers(Runtime, Self, InputStream);
-			break;
-		case 1:
-			GameTextLogic::ReadModifierRolls(Runtime, Self, InputStream);
-			break;
-		case 2:
-			GameTextLogic::ReadEvents(Runtime, Self, InputStream);
-			break;
-		case 3:
-			GameTextLogic::ReadClasses(Runtime, Self, InputStream);
-			break;
-		case 4:
-			GameTextLogic::ReadEquipmentBonuses(Runtime, Self, InputStream);
-			break;
-		case 5:
-			GameTextLogic::ReadEquipment(Runtime, Self, InputStream);
-			break;
-		case 6:
-			GameTextLogic::ReadRewards(Runtime, Self, InputStream);
-			break;
-		case 7:
-			GameTextLogic::ReadItems(Runtime, Self, InputStream);
-			break;
-		case 8:
-			GameTextLogic::ReadEnemyBehavior(Runtime, Self, InputStream);
-			break;
-		case 9:
-			GameTextLogic::ReadEnemies(Runtime, Self, InputStream);
-			break;
-		case 10:
-			GameTextLogic::ReadEnemyDrops(Runtime, Self, InputStream);
-			break;
-		case 11:
-			GameTextLogic::ReadEnemyBonuses(Runtime, Self, InputStream);
-			break;
-		case 12:
-			GameTextLogic::ReadEnemyLimits(Runtime, Self, InputStream);
-			break;
-		case 13:
-			GameTextLogic::ReadQuestRewards(Runtime, Self, InputStream);
-			break;
-		case 14:
-			GameTextLogic::ReadSkills(Runtime, Self, InputStream);
-			break;
-		case 15:
-			GameTextLogic::ReadSkillEffects(Runtime, Self, InputStream);
-			break;
-		case 16:
-			GameTextLogic::ReadRooms(Runtime, Self, InputStream);
-			break;
-		case 17:
-			GameTextLogic::ReadStages(Runtime, Self, InputStream);
-			break;
-		case 18:
-			GameTextLogic::ReadRoomNames(Runtime, Self, InputStream);
-			break;
-		case 19:
-			GameTextLogic::ReadMaps(Runtime, Self, InputStream);
-			break;
-		default:
-		{
-			const GameValue PrintStreamOut = Runtime.Static(Kind::System, Shared::SystemPrintStreamOut);
-			Runtime.LogGameError(PrintStreamOut, Runtime.Intern(GameMessages::GameTextReadResourceLabel));
-			break;
-		}
+			case 0:
+			{
+				GameTextLogic::ReadModifiers(Runtime, Self, InputStream);
+				break;
+			}
+			case 1:
+			{
+				GameTextLogic::ReadModifierRolls(Runtime, Self, InputStream);
+				break;
+			}
+			case 2:
+			{
+				GameTextLogic::ReadEvents(Runtime, Self, InputStream);
+				break;
+			}
+			case 3:
+			{
+				GameTextLogic::ReadClasses(Runtime, Self, InputStream);
+				break;
+			}
+			case 4:
+			{
+				GameTextLogic::ReadEquipmentBonuses(Runtime, Self, InputStream);
+				break;
+			}
+			case 5:
+			{
+				GameTextLogic::ReadEquipment(Runtime, Self, InputStream);
+				break;
+			}
+			case 6:
+			{
+				GameTextLogic::ReadRewards(Runtime, Self, InputStream);
+				break;
+			}
+			case 7:
+			{
+				GameTextLogic::ReadItems(Runtime, Self, InputStream);
+				break;
+			}
+			case 8:
+			{
+				GameTextLogic::ReadEnemyBehavior(Runtime, Self, InputStream);
+				break;
+			}
+			case 9:
+			{
+				GameTextLogic::ReadEnemies(Runtime, Self, InputStream);
+				break;
+			}
+			case 10:
+			{
+				GameTextLogic::ReadEnemyDrops(Runtime, Self, InputStream);
+				break;
+			}
+			case 11:
+			{
+				GameTextLogic::ReadEnemyBonuses(Runtime, Self, InputStream);
+				break;
+			}
+			case 12:
+			{
+				GameTextLogic::ReadEnemyLimits(Runtime, Self, InputStream);
+				break;
+			}
+			case 13:
+			{
+				GameTextLogic::ReadQuestRewards(Runtime, Self, InputStream);
+				break;
+			}
+			case 14:
+			{
+				GameTextLogic::ReadSkills(Runtime, Self, InputStream);
+				break;
+			}
+			case 15:
+			{
+				GameTextLogic::ReadSkillEffects(Runtime, Self, InputStream);
+				break;
+			}
+			case 16:
+			{
+				GameTextLogic::ReadRooms(Runtime, Self, InputStream);
+				break;
+			}
+			case 17:
+			{
+				GameTextLogic::ReadStages(Runtime, Self, InputStream);
+				break;
+			}
+			case 18:
+			{
+				GameTextLogic::ReadRoomNames(Runtime, Self, InputStream);
+				break;
+			}
+			case 19:
+			{
+				GameTextLogic::ReadMaps(Runtime, Self, InputStream);
+				break;
+			}
+			default:
+			{
+				const GameValue PrintStreamOut = Runtime.Static(Kind::System, Shared::SystemPrintStreamOut);
+				Runtime.LogGameError(PrintStreamOut, Runtime.Intern(GameMessages::GameTextReadResourceLabel));
+				break;
+			}
 		}
 	}
 }
@@ -1587,108 +1636,117 @@ void StoryObjectLogic::LoadEvent(Engine& Runtime, GameValue Self, GameValue Inde
 
 	switch (int(Runtime.Field(Self, FieldId::StoryObjectTriggerType)))
 	{
-	case 0:
-	{
-		if (Runtime.Field(Self, FieldId::StoryObjectEventType) != EventIndexEntry5)
+		case 0:
 		{
-			const GameValue StoryScene6 =
-				Runtime.Field(StorySceneLogic::GetStory(Runtime, Runtime.Field(Self, FieldId::StoryObjectStoryScene)),
+			if (Runtime.Field(Self, FieldId::StoryObjectEventType) != EventIndexEntry5)
+			{
+				const GameValue StoryScene6 = Runtime.Field(
+					StorySceneLogic::GetStory(Runtime, Runtime.Field(Self, FieldId::StoryObjectStoryScene)),
 					FieldId::StoryDataEnabledEvents);
 
-			if (Runtime.At(StoryScene6, Runtime.Field(Self, FieldId::StoryObjectEventIndex)) != 0)
+				if (Runtime.At(StoryScene6, Runtime.Field(Self, FieldId::StoryObjectEventIndex)) != 0)
+				{
+					const GameValue StorySceneA = Runtime.Field(Self, FieldId::StoryObjectStoryScene);
+					const GameValue ShadowCurse = Runtime.New(Kind::ShadowCurse);
+					const GameValue X2 = WorldObjectLogic::GetX2(Runtime, Self);
+					const GameValue VerticalOffset2 = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
+					ShadowCurseLogic::InitializeShadowCurse(Runtime,
+						ShadowCurse,
+						X2,
+						VerticalOffset2,
+						IntMath::Add(WorldObjectLogic::GetY2(Runtime, Self), 1));
+					StorySceneLogic::AddObject(Runtime, StorySceneA, ShadowCurse);
+				}
+			}
+
+			Runtime.SetField(Self, FieldId::StoryObjectEventType, EventIndexEntry5);
+			Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 1);
+			return;
+		}
+		case 1:
+		{
+			if (Runtime.Length(Runtime.Field(
+					AnimatedObjectLogic::GetSprite(Runtime, Self), FieldId::SpriteResourceActionFrames)) <= 1)
 			{
-				const GameValue StorySceneA = Runtime.Field(Self, FieldId::StoryObjectStoryScene);
-				const GameValue ShadowCurse = Runtime.New(Kind::ShadowCurse);
+				Behavior::WorldObjectSetPosition(Runtime, Self, EventIndexEntry, 0, EventIndexEntry2);
+				Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 2);
+				return;
+			}
+
+			if (X == EventIndexEntry && Y == EventIndexEntry2)
+			{
+				Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 2);
+				AnimatedObjectLogic::StartAction(Runtime, Self, 0);
+				return;
+			}
+
+			if (AnimatedObjectLogic::GetAction(Runtime, Self) == 0)
+			{
+				AnimatedObjectLogic::StartAction(Runtime, Self, 1);
+			}
+
+			if (X != EventIndexEntry)
+			{
+				if (X > EventIndexEntry)
+				{
+					const GameValue LargerOperand = std::max<GameValue>(EventIndexEntry, IntMath::Subtract(X, 4));
+					const GameValue VerticalOffset2 = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
+					Behavior::WorldObjectSetPosition(
+						Runtime, Self, LargerOperand, VerticalOffset2, WorldObjectLogic::GetY2(Runtime, Self));
+					Behavior::AnimatedObjectSetFacing(Runtime, Self, 2);
+				}
+				else
+				{
+					const GameValue MathMin = std::min<GameValue>(EventIndexEntry, IntMath::Add(X, 4));
+					const GameValue VerticalOffset2 = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
+					Behavior::WorldObjectSetPosition(
+						Runtime, Self, MathMin, VerticalOffset2, WorldObjectLogic::GetY2(Runtime, Self));
+					Behavior::AnimatedObjectSetFacing(Runtime, Self, 0);
+				}
+			}
+
+			if (Y == EventIndexEntry2)
+			{
+				return;
+			}
+
+			if (Y <= EventIndexEntry2)
+			{
 				const GameValue X2 = WorldObjectLogic::GetX2(Runtime, Self);
 				const GameValue VerticalOffset2 = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
-				ShadowCurseLogic::InitializeShadowCurse(
-					Runtime, ShadowCurse, X2, VerticalOffset2, IntMath::Add(WorldObjectLogic::GetY2(Runtime, Self), 1));
-				StorySceneLogic::AddObject(Runtime, StorySceneA, ShadowCurse);
-			}
-		}
-
-		Runtime.SetField(Self, FieldId::StoryObjectEventType, EventIndexEntry5);
-		Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 1);
-		return;
-	}
-	case 1:
-	{
-		if (Runtime.Length(
-				Runtime.Field(AnimatedObjectLogic::GetSprite(Runtime, Self), FieldId::SpriteResourceActionFrames)) <= 1)
-		{
-			Behavior::WorldObjectSetPosition(Runtime, Self, EventIndexEntry, 0, EventIndexEntry2);
-			Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 2);
-			return;
-		}
-
-		if (X == EventIndexEntry && Y == EventIndexEntry2)
-		{
-			Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 2);
-			AnimatedObjectLogic::StartAction(Runtime, Self, 0);
-			return;
-		}
-
-		if (AnimatedObjectLogic::GetAction(Runtime, Self) == 0)
-		{
-			AnimatedObjectLogic::StartAction(Runtime, Self, 1);
-		}
-
-		if (X != EventIndexEntry)
-		{
-			if (X > EventIndexEntry)
-			{
-				const GameValue LargerOperand = std::max<GameValue>(EventIndexEntry, IntMath::Subtract(X, 4));
-				const GameValue VerticalOffset2 = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
 				Behavior::WorldObjectSetPosition(
-					Runtime, Self, LargerOperand, VerticalOffset2, WorldObjectLogic::GetY2(Runtime, Self));
-				Behavior::AnimatedObjectSetFacing(Runtime, Self, 2);
+					Runtime, Self, X2, VerticalOffset2, std::min<GameValue>(EventIndexEntry2, IntMath::Add(Y, 2)));
+				return;
 			}
-			else
-			{
-				const GameValue MathMin = std::min<GameValue>(EventIndexEntry, IntMath::Add(X, 4));
-				const GameValue VerticalOffset2 = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
-				Behavior::WorldObjectSetPosition(
-					Runtime, Self, MathMin, VerticalOffset2, WorldObjectLogic::GetY2(Runtime, Self));
-				Behavior::AnimatedObjectSetFacing(Runtime, Self, 0);
-			}
-		}
 
-		if (Y == EventIndexEntry2)
-		{
-			return;
-		}
-
-		if (Y <= EventIndexEntry2)
-		{
-			const GameValue X2 = WorldObjectLogic::GetX2(Runtime, Self);
-			const GameValue VerticalOffset2 = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
+			const GameValue X3 = WorldObjectLogic::GetX2(Runtime, Self);
+			const GameValue VerticalOffset = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
 			Behavior::WorldObjectSetPosition(
-				Runtime, Self, X2, VerticalOffset2, std::min<GameValue>(EventIndexEntry2, IntMath::Add(Y, 2)));
+				Runtime, Self, X3, VerticalOffset, std::max<GameValue>(EventIndexEntry2, IntMath::Subtract(Y, 2)));
 			return;
 		}
-
-		const GameValue X3 = WorldObjectLogic::GetX2(Runtime, Self);
-		const GameValue VerticalOffset = WorldObjectLogic::GetVerticalOffset(Runtime, Self);
-		Behavior::WorldObjectSetPosition(
-			Runtime, Self, X3, VerticalOffset, std::max<GameValue>(EventIndexEntry2, IntMath::Subtract(Y, 2)));
-		return;
-	}
-	case 2:
-		Behavior::AnimatedObjectSetFacing(Runtime, Self, EventIndexEntry4);
-		Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 3);
-		return;
-	case 3:
-		if (EventIndexEntry3 < 2)
+		case 2:
 		{
-			Runtime.SetField(Self, FieldId::StoryObjectActive, 1);
+			Behavior::AnimatedObjectSetFacing(Runtime, Self, EventIndexEntry4);
+			Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 3);
 			return;
 		}
+		case 3:
+		{
+			if (EventIndexEntry3 < 2)
+			{
+				Runtime.SetField(Self, FieldId::StoryObjectActive, 1);
+				return;
+			}
 
-		Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 4);
-		AnimatedObjectLogic::StartAction(Runtime, Self, EventIndexEntry3);
-		return;
-	default:
-		return;
+			Runtime.SetField(Self, FieldId::StoryObjectTriggerType, 4);
+			AnimatedObjectLogic::StartAction(Runtime, Self, EventIndexEntry3);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1696,13 +1754,15 @@ void StoryObjectLogic::OnActionFinished(Engine& Runtime, GameValue Self, GameVal
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Action))
+	const int ActionId = int(Action);
+
+	if (ActionId == 0 || ActionId == 1)
 	{
-	case 0:
-	case 1:
 		AnimatedObjectLogic::SetFrame(Runtime, Self, 0);
 		return;
-	default:
+	}
+	else
+	{
 		if (Runtime.Field(Self, FieldId::StoryObjectTriggerType) != 4)
 		{
 			return;

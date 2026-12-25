@@ -73,22 +73,28 @@ GameValue HeroStatsLogic::AttackMode(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::HeroStatsClassIndex)))
 	{
-	case 1:
-		if (Runtime.Field(Self, FieldId::HeroStatsFirstEffectModifier) != 0)
+		case 1:
 		{
-			return 2;
-		}
+			if (Runtime.Field(Self, FieldId::HeroStatsFirstEffectModifier) != 0)
+			{
+				return 2;
+			}
 
-		break;
-	case 3:
-		if (Runtime.Field(Self, FieldId::HeroStatsAttackModeModifier) != 0)
+			break;
+		}
+		case 3:
 		{
-			return 1;
-		}
+			if (Runtime.Field(Self, FieldId::HeroStatsAttackModeModifier) != 0)
+			{
+				return 1;
+			}
 
-		break;
-	default:
-		break;
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	return Runtime.Field(Self, FieldId::HeroStatsShortcutModifier);
@@ -184,24 +190,42 @@ GameValue HeroStatsLogic::DisplayStat(Engine& Runtime, GameValue Self, GameValue
 
 	switch (int(StatIndex))
 	{
-	case 0:
-		return Runtime.Field(Self, FieldId::HeroStatsMaxHealth);
-	case 1:
-		return Runtime.Divide(Runtime.Field(Self, FieldId::HeroStatsMaxMana), 100);
-	case 2:
-		return Runtime.Field(Self, FieldId::HeroStatsAttackPower);
-	case 3:
-		return Runtime.Field(Self, FieldId::HeroStatsDefensePower);
-	case 4:
-		return HeroStatsLogic::CombinedStatFour(Runtime, Self);
-	case 5:
-		return HeroStatsLogic::CombinedStatFive(Runtime, Self);
-	case 6:
-		return HeroStatsLogic::CombinedStatSix(Runtime, Self);
-	case 7:
-		return Runtime.Field(Self, FieldId::HeroStatsElementalResistance);
-	default:
-		return 0;
+		case 0:
+		{
+			return Runtime.Field(Self, FieldId::HeroStatsMaxHealth);
+		}
+		case 1:
+		{
+			return Runtime.Divide(Runtime.Field(Self, FieldId::HeroStatsMaxMana), 100);
+		}
+		case 2:
+		{
+			return Runtime.Field(Self, FieldId::HeroStatsAttackPower);
+		}
+		case 3:
+		{
+			return Runtime.Field(Self, FieldId::HeroStatsDefensePower);
+		}
+		case 4:
+		{
+			return HeroStatsLogic::CombinedStatFour(Runtime, Self);
+		}
+		case 5:
+		{
+			return HeroStatsLogic::CombinedStatFive(Runtime, Self);
+		}
+		case 6:
+		{
+			return HeroStatsLogic::CombinedStatSix(Runtime, Self);
+		}
+		case 7:
+		{
+			return Runtime.Field(Self, FieldId::HeroStatsElementalResistance);
+		}
+		default:
+		{
+			return 0;
+		}
 	}
 }
 
@@ -230,48 +254,62 @@ GameValue HeroStatsLogic::FormatStat(Engine& Runtime, GameValue Self, GameValue 
 
 	switch (int(StatIndex))
 	{
-	case 0:
-		return Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsMaxHealth));
-	case 1:
-		return Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsMaxMana));
-	case 2:
-		return Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsAttackPower));
-	case 3:
-		return Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsDefensePower));
-	case 4:
-	{
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+		case 0:
+		{
+			return Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsMaxHealth));
+		}
+		case 1:
+		{
+			return Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsMaxMana));
+		}
+		case 2:
+		{
+			return Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsAttackPower));
+		}
+		case 3:
+		{
+			return Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsDefensePower));
+		}
+		case 4:
+		{
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-		const GameValue TextBuilder =
-			Runtime.AppendText(TextBuffer, Runtime.NumberText(HeroStatsLogic::CombinedStatFour(Runtime, Self)));
-		return Runtime.FinishText(Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::StatsPanelDrawLabel)));
-	}
-	case 5:
-	{
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+			const GameValue TextBuilder =
+				Runtime.AppendText(TextBuffer, Runtime.NumberText(HeroStatsLogic::CombinedStatFour(Runtime, Self)));
+			return Runtime.FinishText(
+				Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::StatsPanelDrawLabel)));
+		}
+		case 5:
+		{
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-		const GameValue TextBuilder =
-			Runtime.AppendText(TextBuffer, Runtime.NumberText(HeroStatsLogic::CombinedStatFive(Runtime, Self)));
-		return Runtime.FinishText(Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::StatsPanelDrawLabel)));
-	}
-	case 6:
-	{
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+			const GameValue TextBuilder =
+				Runtime.AppendText(TextBuffer, Runtime.NumberText(HeroStatsLogic::CombinedStatFive(Runtime, Self)));
+			return Runtime.FinishText(
+				Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::StatsPanelDrawLabel)));
+		}
+		case 6:
+		{
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-		const GameValue TextBuilder =
-			Runtime.AppendText(TextBuffer, Runtime.NumberText(HeroStatsLogic::CombinedStatSix(Runtime, Self)));
-		return Runtime.FinishText(Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::StatsPanelDrawLabel)));
-	}
-	case 7:
-	{
-		const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+			const GameValue TextBuilder =
+				Runtime.AppendText(TextBuffer, Runtime.NumberText(HeroStatsLogic::CombinedStatSix(Runtime, Self)));
+			return Runtime.FinishText(
+				Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::StatsPanelDrawLabel)));
+		}
+		case 7:
+		{
+			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-		const GameValue TextBuilder = Runtime.AppendText(
-			TextBuffer, Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsElementalResistance)));
-		return Runtime.FinishText(Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::StatsPanelDrawLabel)));
-	}
-	default:
-		return Runtime.NumberText(0);
+			const GameValue TextBuilder = Runtime.AppendText(
+				TextBuffer, Runtime.NumberText(Runtime.Field(Self, FieldId::HeroStatsElementalResistance)));
+			return Runtime.FinishText(
+				Runtime.AppendText(TextBuilder, Runtime.Intern(GameMessages::StatsPanelDrawLabel)));
+		}
+		default:
+		{
+			return Runtime.NumberText(0);
+		}
 	}
 }
 
@@ -920,28 +958,9 @@ void HeroStatsLogic::RecalculateEquipmentStats(Engine& Runtime, GameValue Self)
 		TextLayoutLogic::ScaleRatio(
 			Runtime, RecalculateEquipmentStatsCellEntry3, 100, Runtime.Field(Self, FieldId::HeroStatsWeaponAttack)));
 
-	switch (int(Runtime.Field(Self, FieldId::HeroStatsClassIndex)))
-	{
-	case 0:
-	{
-		if (SaveGameLogic::ItemCount(Runtime, 3) > 0)
-		{
-			Runtime.SetField(Self,
-				FieldId::HeroStatsSkillRateBonus,
-				IntMath::Add(Runtime.Field(Self, FieldId::HeroStatsSkillRateBonus),
-					CombatRules::HeroStatsRecalculateEquipmentStatsSkillRateBonusScale));
-		}
+	const int ClassIndex = int(Runtime.Field(Self, FieldId::HeroStatsClassIndex));
 
-		if (SaveGameLogic::ItemCount(Runtime, 4) > 0)
-		{
-			const GameValue Attributes5 = Runtime.Field(Self, FieldId::HeroStatsAttributes);
-			Runtime.SetAt(Attributes5, 3, int16_t(int16_t(IntMath::Add(Runtime.At(Attributes5, 3), 40))));
-		}
-
-		break;
-	}
-	case 1:
-	case 3:
+	if (ClassIndex == 1 || ClassIndex == 3)
 	{
 		if (SaveGameLogic::ItemCount(Runtime, 3) > 0)
 		{
@@ -956,30 +975,53 @@ void HeroStatsLogic::RecalculateEquipmentStats(Engine& Runtime, GameValue Self)
 			const GameValue Attributes6 = Runtime.Field(Self, FieldId::HeroStatsAttributes);
 			Runtime.SetAt(Attributes6, 3, int16_t(int16_t(IntMath::Add(Runtime.At(Attributes6, 3), 25))));
 		}
-
-		break;
 	}
-	case 2:
+	else
 	{
-		if (SaveGameLogic::ItemCount(Runtime, 3) > 0)
+		switch (ClassIndex)
 		{
-			Runtime.SetField(Self,
-				FieldId::HeroStatsSkillRateBonus,
-				CombatRules::HeroStatsRecalculateEquipmentStatsSkillRateBonusStep2);
-		}
+			case 0:
+			{
+				if (SaveGameLogic::ItemCount(Runtime, 3) > 0)
+				{
+					Runtime.SetField(Self,
+						FieldId::HeroStatsSkillRateBonus,
+						IntMath::Add(Runtime.Field(Self, FieldId::HeroStatsSkillRateBonus),
+							CombatRules::HeroStatsRecalculateEquipmentStatsSkillRateBonusScale));
+				}
 
-		if (SaveGameLogic::ItemCount(Runtime, 4) > 0)
-		{
-			const GameValue Attributes5 = Runtime.Field(Self, FieldId::HeroStatsAttributes);
-			Runtime.SetAt(Attributes5, 2, int16_t(int16_t(IntMath::Add(Runtime.At(Attributes5, 2), 15))));
-			const GameValue Attributes6 = Runtime.Field(Self, FieldId::HeroStatsAttributes);
-			Runtime.SetAt(Attributes6, 3, int16_t(int16_t(IntMath::Add(Runtime.At(Attributes6, 3), 20))));
-		}
+				if (SaveGameLogic::ItemCount(Runtime, 4) > 0)
+				{
+					const GameValue Attributes5 = Runtime.Field(Self, FieldId::HeroStatsAttributes);
+					Runtime.SetAt(Attributes5, 3, int16_t(int16_t(IntMath::Add(Runtime.At(Attributes5, 3), 40))));
+				}
 
-		break;
-	}
-	default:
-		break;
+				break;
+			}
+			case 2:
+			{
+				if (SaveGameLogic::ItemCount(Runtime, 3) > 0)
+				{
+					Runtime.SetField(Self,
+						FieldId::HeroStatsSkillRateBonus,
+						CombatRules::HeroStatsRecalculateEquipmentStatsSkillRateBonusStep2);
+				}
+
+				if (SaveGameLogic::ItemCount(Runtime, 4) > 0)
+				{
+					const GameValue Attributes5 = Runtime.Field(Self, FieldId::HeroStatsAttributes);
+					Runtime.SetAt(Attributes5, 2, int16_t(int16_t(IntMath::Add(Runtime.At(Attributes5, 2), 15))));
+					const GameValue Attributes6 = Runtime.Field(Self, FieldId::HeroStatsAttributes);
+					Runtime.SetAt(Attributes6, 3, int16_t(int16_t(IntMath::Add(Runtime.At(Attributes6, 3), 20))));
+				}
+
+				break;
+			}
+			default:
+			{
+				break;
+			}
+		}
 	}
 
 	if (SaveGameLogic::ItemCount(Runtime, 5) > 0)
@@ -990,160 +1032,162 @@ void HeroStatsLogic::RecalculateEquipmentStats(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::HeroStatsClassIndex)))
 	{
-	case 0:
-	{
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 4)) > 0)
+		case 0:
 		{
-			const GameValue SkillAttackRate2 = Runtime.Field(Self, FieldId::HeroStatsSkillAttackRate);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsSkillAttackRate,
-				IntMath::Add(SkillAttackRate2,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 4), 0)));
-		}
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 4)) > 0)
+			{
+				const GameValue SkillAttackRate2 = Runtime.Field(Self, FieldId::HeroStatsSkillAttackRate);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsSkillAttackRate,
+					IntMath::Add(SkillAttackRate2,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 4), 0)));
+			}
 
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5)) > 0)
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5)) > 0)
+			{
+				const GameValue SkillDefenseRate = Runtime.Field(Self, FieldId::HeroStatsSkillDefenseRate);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsSkillDefenseRate,
+					IntMath::Add(SkillDefenseRate,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5), 0)));
+				const GameValue SkillHealthRate = Runtime.Field(Self, FieldId::HeroStatsSkillHealthRate);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsSkillHealthRate,
+					IntMath::Add(SkillHealthRate,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5), 1)));
+			}
+
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6)) > 0)
+			{
+				const GameValue ExtraStatFour = Runtime.Field(Self, FieldId::HeroStatsExtraStatFour);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsExtraStatFour,
+					IntMath::Add(ExtraStatFour,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6), 0)));
+			}
+
+			break;
+		}
+		case 1:
 		{
-			const GameValue SkillDefenseRate = Runtime.Field(Self, FieldId::HeroStatsSkillDefenseRate);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsSkillDefenseRate,
-				IntMath::Add(SkillDefenseRate,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5), 0)));
-			const GameValue SkillHealthRate = Runtime.Field(Self, FieldId::HeroStatsSkillHealthRate);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsSkillHealthRate,
-				IntMath::Add(SkillHealthRate,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5), 1)));
-		}
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5)) > 0)
+			{
+				const GameValue StateModifier = Runtime.Field(Self, FieldId::HeroStatsStateModifier);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsStateModifier,
+					IntMath::Add(StateModifier,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5), 1)));
+			}
 
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6)) > 0)
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6)) > 0)
+			{
+				const GameValue SkillAttackRate2 = Runtime.Field(Self, FieldId::HeroStatsSkillAttackRate);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsSkillAttackRate,
+					IntMath::Add(SkillAttackRate2,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6), 0)));
+			}
+
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 8)) > 0)
+			{
+				const GameValue ExtraStatFour = Runtime.Field(Self, FieldId::HeroStatsExtraStatFour);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsExtraStatFour,
+					IntMath::Add(ExtraStatFour,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 8), 0)));
+			}
+
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9)) > 0)
+			{
+				const GameValue ExtraStatSix = Runtime.Field(Self, FieldId::HeroStatsExtraStatSix);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsExtraStatSix,
+					IntMath::Add(ExtraStatSix,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9), 0)));
+			}
+
+			break;
+		}
+		case 2:
 		{
-			const GameValue ExtraStatFour = Runtime.Field(Self, FieldId::HeroStatsExtraStatFour);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsExtraStatFour,
-				IntMath::Add(ExtraStatFour,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6), 0)));
-		}
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 2)) > 0)
+			{
+				const GameValue SkillAttackRate2 = Runtime.Field(Self, FieldId::HeroStatsSkillAttackRate);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsSkillAttackRate,
+					IntMath::Add(SkillAttackRate2,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 2), 0)));
+			}
 
-		break;
-	}
-	case 1:
-	{
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5)) > 0)
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5)) > 0)
+			{
+				const GameValue ExtraStat = Runtime.Field(Self, FieldId::HeroStatsExtraStat);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsExtraStat,
+					IntMath::Add(ExtraStat,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5), 0)));
+			}
+
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9)) > 0)
+			{
+				const GameValue StateModifier = Runtime.Field(Self, FieldId::HeroStatsStateModifier);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsStateModifier,
+					IntMath::Add(StateModifier,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9), 0)));
+			}
+
+			break;
+		}
+		case 3:
 		{
-			const GameValue StateModifier = Runtime.Field(Self, FieldId::HeroStatsStateModifier);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsStateModifier,
-				IntMath::Add(StateModifier,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5), 1)));
-		}
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6)) > 0)
+			{
+				const GameValue SkillAttackRate2 = Runtime.Field(Self, FieldId::HeroStatsSkillAttackRate);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsSkillAttackRate,
+					IntMath::Add(SkillAttackRate2,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6), 0)));
+			}
 
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6)) > 0)
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 8)) > 0)
+			{
+				const GameValue ExtraStatSix = Runtime.Field(Self, FieldId::HeroStatsExtraStatSix);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsExtraStatSix,
+					IntMath::Add(ExtraStatSix,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 8), 0)));
+			}
+
+			if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9)) > 0)
+			{
+				const GameValue ExtraStatFour = Runtime.Field(Self, FieldId::HeroStatsExtraStatFour);
+				Runtime.SetField(Self,
+					FieldId::HeroStatsExtraStatFour,
+					IntMath::Add(ExtraStatFour,
+						SkillDefinitionLogic::CurrentEffect(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9), 0)));
+			}
+
+			break;
+		}
+		default:
 		{
-			const GameValue SkillAttackRate2 = Runtime.Field(Self, FieldId::HeroStatsSkillAttackRate);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsSkillAttackRate,
-				IntMath::Add(SkillAttackRate2,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6), 0)));
+			break;
 		}
-
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 8)) > 0)
-		{
-			const GameValue ExtraStatFour = Runtime.Field(Self, FieldId::HeroStatsExtraStatFour);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsExtraStatFour,
-				IntMath::Add(ExtraStatFour,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 8), 0)));
-		}
-
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9)) > 0)
-		{
-			const GameValue ExtraStatSix = Runtime.Field(Self, FieldId::HeroStatsExtraStatSix);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsExtraStatSix,
-				IntMath::Add(ExtraStatSix,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9), 0)));
-		}
-
-		break;
-	}
-	case 2:
-	{
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 2)) > 0)
-		{
-			const GameValue SkillAttackRate2 = Runtime.Field(Self, FieldId::HeroStatsSkillAttackRate);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsSkillAttackRate,
-				IntMath::Add(SkillAttackRate2,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 2), 0)));
-		}
-
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5)) > 0)
-		{
-			const GameValue ExtraStat = Runtime.Field(Self, FieldId::HeroStatsExtraStat);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsExtraStat,
-				IntMath::Add(ExtraStat,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 5), 0)));
-		}
-
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9)) > 0)
-		{
-			const GameValue StateModifier = Runtime.Field(Self, FieldId::HeroStatsStateModifier);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsStateModifier,
-				IntMath::Add(StateModifier,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9), 0)));
-		}
-
-		break;
-	}
-	case 3:
-	{
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6)) > 0)
-		{
-			const GameValue SkillAttackRate2 = Runtime.Field(Self, FieldId::HeroStatsSkillAttackRate);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsSkillAttackRate,
-				IntMath::Add(SkillAttackRate2,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 6), 0)));
-		}
-
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 8)) > 0)
-		{
-			const GameValue ExtraStatSix = Runtime.Field(Self, FieldId::HeroStatsExtraStatSix);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsExtraStatSix,
-				IntMath::Add(ExtraStatSix,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 8), 0)));
-		}
-
-		if (SkillDefinitionLogic::Level(Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9)) > 0)
-		{
-			const GameValue ExtraStatFour = Runtime.Field(Self, FieldId::HeroStatsExtraStatFour);
-			Runtime.SetField(Self,
-				FieldId::HeroStatsExtraStatFour,
-				IntMath::Add(ExtraStatFour,
-					SkillDefinitionLogic::CurrentEffect(
-						Runtime, Runtime.At(Runtime.Field(Self, FieldId::HeroStatsSkills), 9), 0)));
-		}
-
-		break;
-	}
-	default:
-		break;
 	}
 
 	const GameValue Index5 = IntMath::ShiftLeft(Runtime.Field(Self, FieldId::HeroStatsClassIndex), 2);
@@ -1374,38 +1418,48 @@ void HeroStatsLogic::RefreshShortcutSkills(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::HeroStatsClassIndex)))
 	{
-	case 0:
-	{
-		Runtime.SetField(Self, FieldId::HeroStatsShortcutModifier, 0);
-
-		for (GameValue Index = 0; Index < 4; Index = IntMath::Add(Index, 1))
+		case 0:
 		{
-			switch (int(SaveGameLogic::Shortcut(Runtime, Index)))
-			{
-			case 7:
-				Runtime.SetField(Self,
-					FieldId::HeroStatsShortcutModifier,
-					IntMath::Or(Runtime.Field(Self, FieldId::HeroStatsShortcutModifier), 1));
-				break;
-			case 8:
-				Runtime.SetField(Self,
-					FieldId::HeroStatsShortcutModifier,
-					IntMath::Or(Runtime.Field(Self, FieldId::HeroStatsShortcutModifier), 2));
-				break;
-			case 9:
-				Runtime.SetField(Self,
-					FieldId::HeroStatsShortcutModifier,
-					IntMath::Or(Runtime.Field(Self, FieldId::HeroStatsShortcutModifier), 4));
-				break;
-			default:
-				break;
-			}
-		}
+			Runtime.SetField(Self, FieldId::HeroStatsShortcutModifier, 0);
 
-		return;
-	}
-	default:
-		return;
+			for (GameValue Index = 0; Index < 4; Index = IntMath::Add(Index, 1))
+			{
+				switch (int(SaveGameLogic::Shortcut(Runtime, Index)))
+				{
+					case 7:
+					{
+						Runtime.SetField(Self,
+							FieldId::HeroStatsShortcutModifier,
+							IntMath::Or(Runtime.Field(Self, FieldId::HeroStatsShortcutModifier), 1));
+						break;
+					}
+					case 8:
+					{
+						Runtime.SetField(Self,
+							FieldId::HeroStatsShortcutModifier,
+							IntMath::Or(Runtime.Field(Self, FieldId::HeroStatsShortcutModifier), 2));
+						break;
+					}
+					case 9:
+					{
+						Runtime.SetField(Self,
+							FieldId::HeroStatsShortcutModifier,
+							IntMath::Or(Runtime.Field(Self, FieldId::HeroStatsShortcutModifier), 4));
+						break;
+					}
+					default:
+					{
+						break;
+					}
+				}
+			}
+
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1523,29 +1577,37 @@ GameValue HeroStatsLogic::StatusTier(Engine& Runtime, GameValue Self, GameValue 
 
 	switch (int(StatIndex))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::HeroStatsFirstTierModifier) == 0)
+		case 0:
+		{
+			if (Runtime.Field(Self, FieldId::HeroStatsFirstTierModifier) == 0)
+			{
+				return 0;
+			}
+
+			return 2;
+		}
+		case 1:
+		{
+			if (Runtime.Field(Self, FieldId::HeroStatsSecondTierModifier) == 0)
+			{
+				return 0;
+			}
+
+			return 2;
+		}
+		case 2:
+		{
+			if (Runtime.Field(Self, FieldId::HeroStatsThirdTierModifier) == 0)
+			{
+				return 0;
+			}
+
+			return 2;
+		}
+		default:
 		{
 			return 0;
 		}
-
-		return 2;
-	case 1:
-		if (Runtime.Field(Self, FieldId::HeroStatsSecondTierModifier) == 0)
-		{
-			return 0;
-		}
-
-		return 2;
-	case 2:
-		if (Runtime.Field(Self, FieldId::HeroStatsThirdTierModifier) == 0)
-		{
-			return 0;
-		}
-
-		return 2;
-	default:
-		return 0;
 	}
 }
 

@@ -20,17 +20,20 @@ bool ActionPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
-	case 16:
-	case 32:
-	case 8192:
 		Behavior::ActionPanelConfirm(Runtime, Self);
 		return true;
-	case 64:
+	}
+	else if (ButtonCode == 64)
+	{
 		Behavior::ActionPanelCancel(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -94,11 +97,9 @@ bool ImagePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 16:
-	case 32:
-	case 8192:
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		if (Runtime.Field(Self, FieldId::ImagePanelSelection) == 0)
 		{
@@ -116,10 +117,13 @@ bool ImagePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 		Behavior::PanelClose(Runtime, Self);
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -748,30 +752,37 @@ void SelectionPanelLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::SelectionPanelSelectionMode)))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::SelectionPanelSelectedRow) < 30)
+		case 0:
 		{
-			Runtime.SetField(Self,
-				FieldId::SelectionPanelSelectedRow,
-				std::min<GameValue>(30, IntMath::Add(Runtime.Field(Self, FieldId::SelectionPanelSelectedRow), 7)));
+			if (Runtime.Field(Self, FieldId::SelectionPanelSelectedRow) < 30)
+			{
+				Runtime.SetField(Self,
+					FieldId::SelectionPanelSelectedRow,
+					std::min<GameValue>(30, IntMath::Add(Runtime.Field(Self, FieldId::SelectionPanelSelectedRow), 7)));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::SelectionPanelSelectionMode, 1);
 			return;
 		}
-
-		Runtime.SetField(Self, FieldId::SelectionPanelSelectionMode, 1);
-		return;
-	case 2:
-		if (Runtime.Field(Self, FieldId::SelectionPanelSelectedRow) > 0)
+		case 2:
 		{
-			Runtime.SetField(Self,
-				FieldId::SelectionPanelSelectedRow,
-				std::max<GameValue>(0, IntMath::Subtract(Runtime.Field(Self, FieldId::SelectionPanelSelectedRow), 7)));
+			if (Runtime.Field(Self, FieldId::SelectionPanelSelectedRow) > 0)
+			{
+				Runtime.SetField(Self,
+					FieldId::SelectionPanelSelectedRow,
+					std::max<GameValue>(
+						0, IntMath::Subtract(Runtime.Field(Self, FieldId::SelectionPanelSelectedRow), 7)));
+				return;
+			}
+
+			PanelLogic::Close(Runtime, Self);
 			return;
 		}
-
-		PanelLogic::Close(Runtime, Self);
-		return;
-	default:
-		return;
+		default:
+		{
+			return;
+		}
 	}
 }
 

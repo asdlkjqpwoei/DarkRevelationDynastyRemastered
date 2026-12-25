@@ -416,10 +416,10 @@ bool SlotPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		if (Runtime.Field(Self, FieldId::SlotPanelSlotIndex) <= 0)
 		{
 			return true;
@@ -428,8 +428,9 @@ bool SlotPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 		SlotPanelLogic::SelectSlot(
 			Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::SlotPanelSlotIndex), 1));
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
+	{
 		if (Runtime.Field(Self, FieldId::SlotPanelSlotIndex) >= 3)
 		{
 			return true;
@@ -437,15 +438,19 @@ bool SlotPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 
 		SlotPanelLogic::SelectSlot(Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::SlotPanelSlotIndex), 1));
 		return true;
-	case 16:
-	case 32:
-	case 8192:
+	}
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
+	{
 		Behavior::SlotPanelActivateSlot(Runtime, Self);
 		return true;
-	case 64:
+	}
+	else if (ButtonCode == 64)
+	{
 		Behavior::SlotPanelCancel(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		static_cast<void>(PanelLogic::HandleKey(Runtime, Self, Button));
 		return true;
 	}

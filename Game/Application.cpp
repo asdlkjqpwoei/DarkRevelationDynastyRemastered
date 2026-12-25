@@ -670,11 +670,11 @@ GameValue GameLoopLogic::ScreenWidth(Engine& Runtime)
 	return Runtime.Field(Runtime.Static(Kind::GameLoop, Shared::GameLoopSingleton), FieldId::GameLoopWidth);
 }
 
-void GameLoopLogic::SelectMusic(Engine& Runtime, GameValue Self, GameValue ectMusic)
+void GameLoopLogic::SelectMusic(Engine& Runtime, GameValue Self, GameValue TrackIndex)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	Runtime.SetField(Self, FieldId::GameLoopSelectedTrack, ectMusic);
+	Runtime.SetField(Self, FieldId::GameLoopSelectedTrack, TrackIndex);
 }
 
 GameValue GameLoopLogic::SetActiveScene(Engine& Runtime, GameValue GameLoop, GameValue Scene)

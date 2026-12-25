@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 4.2)
+set(CMAKE_CONFIGURATION_TYPES "Debug;Release" CACHE STRING "Supported build configurations" FORCE)
 project(DarkRevelationDynasty LANGUAGES CXX RC)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)

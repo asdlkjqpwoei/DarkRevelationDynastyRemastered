@@ -558,49 +558,51 @@ void InterfaceSkinLogic::Draw3(
 
 	switch (int(OriginX))
 	{
-	case 0:
-	{
-		const GameValue Instance = Runtime.Field(
-			Runtime.Static(Kind::InterfaceSkin, Shared::InterfaceSkinInstance), FieldId::InterfaceSkinMenuFive);
-		const GameValue Matches = Remainder >= ScaledOriginY;
-		const GameValue Draw3Part = 5;
-		const GameValue Draw3Part2 = Matches == 0 ? 4 : 0;
-		DrawingContextLogic::DrawTransformedImage(
-			Runtime, Context, Instance, Draw3Part, IntMath::Add(X, Draw3Part2), Y, 6);
-		return;
-	}
-	case 1:
-	{
-		const GameValue Instance = Runtime.Field(
-			Runtime.Static(Kind::InterfaceSkin, Shared::InterfaceSkinInstance), FieldId::InterfaceSkinMenuFive);
-		const GameValue Matches = Remainder >= ScaledOriginY;
-		const GameValue Draw3Part = 1;
-		const GameValue Draw3Part2 = Matches == 0 ? 4 : 0;
-		DrawingContextLogic::DrawTransformedImage(
-			Runtime, Context, Instance, Draw3Part, X, IntMath::Add(Y, Draw3Part2), 17);
-		return;
-	}
-	case 2:
-	{
-		const GameValue Instance = Runtime.Field(
-			Runtime.Static(Kind::InterfaceSkin, Shared::InterfaceSkinInstance), FieldId::InterfaceSkinMenuFive);
-		const GameValue Matches = Remainder >= ScaledOriginY;
-		const GameValue Draw3Part = 6;
-		const GameValue Draw3Part2 = Matches == 0 ? 4 : 0;
-		DrawingContextLogic::DrawTransformedImage(
-			Runtime, Context, Instance, Draw3Part, IntMath::Subtract(X, Draw3Part2), Y, 10);
-		return;
-	}
-	case 3:
-	{
-		const GameValue Instance = Runtime.Field(
-			Runtime.Static(Kind::InterfaceSkin, Shared::InterfaceSkinInstance), FieldId::InterfaceSkinMenuFive);
-		const GameValue Draw3Part = Remainder < ScaledOriginY ? 4 : 0;
-		DrawingContextLogic::DrawImage(Runtime, Context, Instance, X, IntMath::Subtract(Y, Draw3Part), 33);
-		return;
-	}
-	default:
-		return;
+		case 0:
+		{
+			const GameValue Instance = Runtime.Field(
+				Runtime.Static(Kind::InterfaceSkin, Shared::InterfaceSkinInstance), FieldId::InterfaceSkinMenuFive);
+			const GameValue Matches = Remainder >= ScaledOriginY;
+			const GameValue Draw3Part = 5;
+			const GameValue Draw3Part2 = Matches == 0 ? 4 : 0;
+			DrawingContextLogic::DrawTransformedImage(
+				Runtime, Context, Instance, Draw3Part, IntMath::Add(X, Draw3Part2), Y, 6);
+			return;
+		}
+		case 1:
+		{
+			const GameValue Instance = Runtime.Field(
+				Runtime.Static(Kind::InterfaceSkin, Shared::InterfaceSkinInstance), FieldId::InterfaceSkinMenuFive);
+			const GameValue Matches = Remainder >= ScaledOriginY;
+			const GameValue Draw3Part = 1;
+			const GameValue Draw3Part2 = Matches == 0 ? 4 : 0;
+			DrawingContextLogic::DrawTransformedImage(
+				Runtime, Context, Instance, Draw3Part, X, IntMath::Add(Y, Draw3Part2), 17);
+			return;
+		}
+		case 2:
+		{
+			const GameValue Instance = Runtime.Field(
+				Runtime.Static(Kind::InterfaceSkin, Shared::InterfaceSkinInstance), FieldId::InterfaceSkinMenuFive);
+			const GameValue Matches = Remainder >= ScaledOriginY;
+			const GameValue Draw3Part = 6;
+			const GameValue Draw3Part2 = Matches == 0 ? 4 : 0;
+			DrawingContextLogic::DrawTransformedImage(
+				Runtime, Context, Instance, Draw3Part, IntMath::Subtract(X, Draw3Part2), Y, 10);
+			return;
+		}
+		case 3:
+		{
+			const GameValue Instance = Runtime.Field(
+				Runtime.Static(Kind::InterfaceSkin, Shared::InterfaceSkinInstance), FieldId::InterfaceSkinMenuFive);
+			const GameValue Draw3Part = Remainder < ScaledOriginY ? 4 : 0;
+			DrawingContextLogic::DrawImage(Runtime, Context, Instance, X, IntMath::Subtract(Y, Draw3Part), 33);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -649,52 +651,53 @@ void InterfaceSkinLogic::Draw4(
 	GameValue Index2 = 0;
 
 	GameValue Draw4Part2 = 0;
+
 	while (Index2 < StringLength)
 	{
 		const GameValue StringCharAt = Runtime.CharacterAt(Y, Index2);
 
 		switch (int(StringCharAt))
 		{
-		case 35:
-		{
-			Draw4Part2 = 11;
-			break;
-		}
-		case 37:
-		{
-			Draw4Part2 = 16;
-			break;
-		}
-		case 42:
-		{
-			Draw4Part2 = 12;
-			break;
-		}
-		case 43:
-		{
-			Draw4Part2 = 13;
-			break;
-		}
-		case 45:
-		{
-			Draw4Part2 = 14;
-			break;
-		}
-		case 47:
-		{
-			Draw4Part2 = 10;
-			break;
-		}
-		case 120:
-		{
-			Draw4Part2 = 15;
-			break;
-		}
-		default:
-		{
-			Draw4Part2 = IntMath::Subtract(StringCharAt, 48);
-			break;
-		}
+			case 35:
+			{
+				Draw4Part2 = 11;
+				break;
+			}
+			case 37:
+			{
+				Draw4Part2 = 16;
+				break;
+			}
+			case 42:
+			{
+				Draw4Part2 = 12;
+				break;
+			}
+			case 43:
+			{
+				Draw4Part2 = 13;
+				break;
+			}
+			case 45:
+			{
+				Draw4Part2 = 14;
+				break;
+			}
+			case 47:
+			{
+				Draw4Part2 = 10;
+				break;
+			}
+			case 120:
+			{
+				Draw4Part2 = 15;
+				break;
+			}
+			default:
+			{
+				Draw4Part2 = IntMath::Subtract(StringCharAt, 48);
+				break;
+			}
 		}
 
 		const GameValue Draw4Entry =
@@ -1529,48 +1532,56 @@ void NineSliceLogic::Advance(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::NineSliceFrame)))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::NineSliceLastFrame) < 16)
+		case 0:
 		{
-			Runtime.SetField(
-				Self, FieldId::NineSliceLastFrame, IntMath::Add(Runtime.Field(Self, FieldId::NineSliceLastFrame), 2));
+			if (Runtime.Field(Self, FieldId::NineSliceLastFrame) < 16)
+			{
+				Runtime.SetField(Self,
+					FieldId::NineSliceLastFrame,
+					IntMath::Add(Runtime.Field(Self, FieldId::NineSliceLastFrame), 2));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::NineSliceFrame, 1);
 			return;
 		}
-
-		Runtime.SetField(Self, FieldId::NineSliceFrame, 1);
-		return;
-	case 1:
-	{
-		const GameValue CurrentStep = Runtime.Field(Self, FieldId::NineSliceCurrentStep);
-
-		if (CurrentStep < Runtime.Field(Self, FieldId::NineSliceFirstFrame))
+		case 1:
 		{
-			Runtime.SetField(Self,
-				FieldId::NineSliceCurrentStep,
-				IntMath::Add(Runtime.Field(Self, FieldId::NineSliceCurrentStep), 1));
-			const GameValue FrameTicks = IntMath::Add(Runtime.Field(Self, FieldId::NineSliceFrameTicks), 1);
-			Runtime.SetField(Self,
-				FieldId::NineSliceFrameTicks,
-				Runtime.Remainder(FrameTicks, Runtime.Length(Runtime.Field(Self, FieldId::NineSliceFrames))));
+			const GameValue CurrentStep = Runtime.Field(Self, FieldId::NineSliceCurrentStep);
+
+			if (CurrentStep < Runtime.Field(Self, FieldId::NineSliceFirstFrame))
+			{
+				Runtime.SetField(Self,
+					FieldId::NineSliceCurrentStep,
+					IntMath::Add(Runtime.Field(Self, FieldId::NineSliceCurrentStep), 1));
+				const GameValue FrameTicks = IntMath::Add(Runtime.Field(Self, FieldId::NineSliceFrameTicks), 1);
+				Runtime.SetField(Self,
+					FieldId::NineSliceFrameTicks,
+					Runtime.Remainder(FrameTicks, Runtime.Length(Runtime.Field(Self, FieldId::NineSliceFrames))));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::NineSliceFrame, 2);
+			Runtime.SetField(Self, FieldId::NineSliceLastFrame, -16);
 			return;
 		}
-
-		Runtime.SetField(Self, FieldId::NineSliceFrame, 2);
-		Runtime.SetField(Self, FieldId::NineSliceLastFrame, -16);
-		return;
-	}
-	case 2:
-		if (Runtime.Field(Self, FieldId::NineSliceLastFrame) < 0)
+		case 2:
 		{
-			Runtime.SetField(
-				Self, FieldId::NineSliceLastFrame, IntMath::Add(Runtime.Field(Self, FieldId::NineSliceLastFrame), 2));
+			if (Runtime.Field(Self, FieldId::NineSliceLastFrame) < 0)
+			{
+				Runtime.SetField(Self,
+					FieldId::NineSliceLastFrame,
+					IntMath::Add(Runtime.Field(Self, FieldId::NineSliceLastFrame), 2));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::NineSliceFrame, 3);
 			return;
 		}
-
-		Runtime.SetField(Self, FieldId::NineSliceFrame, 3);
-		return;
-	default:
-		return;
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1602,31 +1613,36 @@ void NineSliceLogic::Render(Engine& Runtime, GameValue Self, GameValue Canvas, G
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Runtime.Field(Self, FieldId::NineSliceFrame)))
-	{
-	case 0:
-	{
-		const GameValue Background = Runtime.Field(Self, FieldId::NineSliceBackground);
-		Runtime.DrawImage(
-			Canvas, Background, Left, IntMath::Add(Top, Runtime.Field(Self, FieldId::NineSliceLastFrame)), 3);
-		return;
-	}
-	case 1:
-	{
-		const GameValue Frames = Runtime.Field(Self, FieldId::NineSliceFrames);
-		Runtime.DrawImage(Canvas, Runtime.At(Frames, Runtime.Field(Self, FieldId::NineSliceFrameTicks)), Left, Top, 3);
-		return;
-	}
-	case 2:
-	case 3:
+	const int FrameNumber = int(Runtime.Field(Self, FieldId::NineSliceFrame));
+
+	if (FrameNumber == 2 || FrameNumber == 3)
 	{
 		const GameValue Foreground = Runtime.Field(Self, FieldId::NineSliceForeground);
 		Runtime.DrawImage(
 			Canvas, Foreground, Left, IntMath::Add(Top, Runtime.Field(Self, FieldId::NineSliceLastFrame)), 3);
 		return;
 	}
-	default:
-		return;
+
+	switch (FrameNumber)
+	{
+		case 0:
+		{
+			const GameValue Background = Runtime.Field(Self, FieldId::NineSliceBackground);
+			Runtime.DrawImage(
+				Canvas, Background, Left, IntMath::Add(Top, Runtime.Field(Self, FieldId::NineSliceLastFrame)), 3);
+			return;
+		}
+		case 1:
+		{
+			const GameValue Frames = Runtime.Field(Self, FieldId::NineSliceFrames);
+			Runtime.DrawImage(
+				Canvas, Runtime.At(Frames, Runtime.Field(Self, FieldId::NineSliceFrameTicks)), Left, Top, 3);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 

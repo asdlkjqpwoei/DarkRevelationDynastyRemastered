@@ -209,7 +209,11 @@ class Engine
 		bool Revive(GameValue Actor);
 		void UpgradeMenu(GameValue Menus, GameValue Choice);
 
+		inline GameValue ActiveCanvas(GameValue Display) const { return Canvas; }
+
 		inline bool AutoRevive() const { return ReviveEnabled; }
+
+		inline GameValue DisplayDevice(GameValue Application) const { return Device; }
 
 		inline GameValue GameTime() const { return Time; }
 
@@ -249,7 +253,6 @@ class Engine
 		[[noreturn]] void Raise(GameValue Ref);
 
 		GameValue AbsoluteInt(GameValue Number);
-		GameValue ActiveCanvas(GameValue Display);
 		GameValue AppendCharacter(GameValue Builder, GameValue Character);
 		void AppendElement(GameValue List, GameValue Element);
 		void AppendFormText(GameValue Form, GameValue Line);
@@ -269,7 +272,6 @@ class Engine
 		GameValue CreatePlayer(GameValue Stream, GameValue ContentType);
 		void DecodeBuffer(GameValue Line, GameValue Source);
 		void DecodeString(GameValue Line, GameValue Source, GameValue Offset, GameValue Count);
-		GameValue DisplayDevice(GameValue Application);
 		GameValue EncodeString(GameValue Line);
 		GameValue EnumerateValues(GameValue Table);
 		GameValue ExceptionMessage(GameValue Exception);

@@ -126,28 +126,31 @@ void EquipmentPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Contex
 
 	switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
 	{
-	case 1:
-	{
-		Index2 = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory));
-		Index3 = InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory), ScaledX);
-		DrawPart2 =
-			InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory), AdjustedY);
-		break;
-	}
-	case 2:
-	{
-		const GameValue Items = Runtime.Field(Self, FieldId::EquipmentPanelItems);
-		Index2 = Runtime.At(Items, Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot));
-		Index3 = IntMath::Add(
-			IntMath::Subtract(
-				IntMath::Add(ScaledX, IntMath::Multiply(Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot), 22)),
-				1),
-			64);
-		DrawPart2 = IntMath::Subtract(AdjustedY4, 1);
-		break;
-	}
-	default:
-		break;
+		case 1:
+		{
+			Index2 = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory));
+			Index3 =
+				InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory), ScaledX);
+			DrawPart2 =
+				InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory), AdjustedY);
+			break;
+		}
+		case 2:
+		{
+			const GameValue Items = Runtime.Field(Self, FieldId::EquipmentPanelItems);
+			Index2 = Runtime.At(Items, Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot));
+			Index3 = IntMath::Add(
+				IntMath::Subtract(IntMath::Add(ScaledX,
+									  IntMath::Multiply(Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot), 22)),
+					1),
+				64);
+			DrawPart2 = IntMath::Subtract(AdjustedY4, 1);
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	const GameValue AdjustedIndex = IntMath::Subtract(Index3, 2);
@@ -160,22 +163,26 @@ void EquipmentPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Contex
 
 	switch (int(Runtime.Field(Self, FieldId::EquipmentPanelSelectionMode)))
 	{
-	case 0:
-		if (Index2 == 0)
+		case 0:
+		{
+			if (Index2 == 0)
+			{
+				return;
+			}
+
+			if (ItemLogic::IsEmpty(Runtime, Index2) != 0)
+			{
+				return;
+			}
+
+			Behavior::ItemDraw5(Runtime, Index2, Context, 0, 4, X);
+			Behavior::ItemDraw6(Runtime, Index2, Context, 0, 32, X);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		if (ItemLogic::IsEmpty(Runtime, Index2) != 0)
-		{
-			return;
-		}
-
-		Behavior::ItemDraw5(Runtime, Index2, Context, 0, 4, X);
-		Behavior::ItemDraw6(Runtime, Index2, Context, 0, 32, X);
-		return;
-	default:
-		return;
 	}
 }
 
@@ -185,96 +192,168 @@ bool EquipmentPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue B
 
 	GameValue HandleKeySelection = 0;
 	GameValue HandleKeySelection2 = 0;
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
-		switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
-		{
-		case 1:
-			if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory)) == 0)
-			{
-				Runtime.SetField(Self, FieldId::EquipmentPanelPanelMode, 2);
-			}
+	const int ButtonCode = int(Button);
 
-			return true;
-		default:
-			return true;
-		}
-	case 2:
-	case 65536:
-		switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
-		{
-		case 1:
-			static_cast<void>(InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory)));
-			return true;
-		case 2:
-			Runtime.SetField(Self, FieldId::EquipmentPanelPanelMode, 1);
-			return true;
-		default:
-			return true;
-		}
-	case 4:
-	case 4096:
-		switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
-		{
-		case 1:
-			static_cast<void>(InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory)));
-			return true;
-		case 2:
-			if (Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot) <= 0)
-			{
-				return true;
-			}
-
-			Runtime.SetField(Self,
-				FieldId::EquipmentPanelSelectedSlot,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot), 1));
-			return true;
-		default:
-			return true;
-		}
-	case 8:
-	case 16384:
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
 		{
-		case 1:
-			static_cast<void>(
-				InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory)));
-			return true;
-		case 2:
-		{
-			const GameValue SelectedSlot = Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot);
+			case 1:
+			{
+				if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory)) == 0)
+				{
+					Runtime.SetField(Self, FieldId::EquipmentPanelPanelMode, 2);
+				}
 
-			if (SelectedSlot >= IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::EquipmentPanelItems)), 1))
+				return true;
+			}
+			default:
 			{
 				return true;
 			}
-
-			Runtime.SetField(Self,
-				FieldId::EquipmentPanelSelectedSlot,
-				IntMath::Add(Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot), 1));
-			return true;
-		}
-		default:
-			return true;
 		}
 	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
 		{
-		case 1:
-		{
-			const GameValue Inventory =
-				InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory));
-
-			if (Inventory != 0)
+			case 1:
 			{
-				if (ItemLogic::IsEmpty(Runtime, Inventory) != 0)
+				static_cast<void>(
+					InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory)));
+				return true;
+			}
+			case 2:
+			{
+				Runtime.SetField(Self, FieldId::EquipmentPanelPanelMode, 1);
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 4 || ButtonCode == 4096)
+	{
+		switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
+		{
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory)));
+				return true;
+			}
+			case 2:
+			{
+				if (Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot) <= 0)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::EquipmentPanelSelectedSlot,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot), 1));
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
+	{
+		switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
+		{
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory)));
+				return true;
+			}
+			case 2:
+			{
+				const GameValue SelectedSlot = Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot);
+
+				if (SelectedSlot >=
+					IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::EquipmentPanelItems)), 1))
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::EquipmentPanelSelectedSlot,
+					IntMath::Add(Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot), 1));
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
+	{
+		switch (int(Runtime.Field(Self, FieldId::EquipmentPanelPanelMode)))
+		{
+			case 1:
+			{
+				const GameValue Inventory =
+					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::EquipmentPanelInventory));
+
+				if (Inventory != 0)
+				{
+					if (ItemLogic::IsEmpty(Runtime, Inventory) != 0)
+					{
+						return true;
+					}
+
+					const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+
+					switch (int(Runtime.Field(Self, FieldId::EquipmentPanelSelectionMode)))
+					{
+						case 0:
+						{
+							if (Behavior::ItemCanEquip(Runtime, Inventory) != 0)
+							{
+								const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+								UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 10, Inventory);
+								HandleKeySelection = UpgradeOptions;
+							}
+							else
+							{
+								const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+								UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 0, Inventory);
+								HandleKeySelection = UpgradeOptions;
+							}
+
+							break;
+						}
+						default:
+						{
+							HandleKeySelection = 0;
+							break;
+						}
+					}
+
+					SceneLogic::OpenPanel(Runtime, CurrentScene, HandleKeySelection);
+				}
+
+				return true;
+			}
+			case 2:
+			{
+				const GameValue Items = Runtime.Field(Self, FieldId::EquipmentPanelItems);
+				const GameValue SelectedSlotEntry =
+					Runtime.At(Items, Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot));
+
+				if (SelectedSlotEntry == 0)
+				{
+					return true;
+				}
+
+				if (ItemLogic::IsEmpty(Runtime, SelectedSlotEntry) != 0)
 				{
 					return true;
 				}
@@ -283,87 +362,43 @@ bool EquipmentPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue B
 
 				switch (int(Runtime.Field(Self, FieldId::EquipmentPanelSelectionMode)))
 				{
-				case 0:
-				{
-					if (Behavior::ItemCanEquip(Runtime, Inventory) != 0)
+					case 0:
 					{
-						const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-						UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 10, Inventory);
-						HandleKeySelection = UpgradeOptions;
+						if (Behavior::ItemCanEquip(Runtime, SelectedSlotEntry) != 0)
+						{
+							const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+							UpgradeOptionsLogic::InitializeUpgradeOptions(
+								Runtime, UpgradeOptions, 4, SelectedSlotEntry);
+							HandleKeySelection2 = UpgradeOptions;
+						}
+						else
+						{
+							const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+							UpgradeOptionsLogic::InitializeUpgradeOptions(
+								Runtime, UpgradeOptions, 1, SelectedSlotEntry);
+							HandleKeySelection2 = UpgradeOptions;
+						}
+
+						break;
 					}
-					else
+					default:
 					{
-						const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-						UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 0, Inventory);
-						HandleKeySelection = UpgradeOptions;
+						HandleKeySelection2 = 0;
+						break;
 					}
-
-					break;
-				}
-				default:
-				{
-					HandleKeySelection = 0;
-					break;
-				}
 				}
 
-				SceneLogic::OpenPanel(Runtime, CurrentScene, HandleKeySelection);
-			}
-
-			return true;
-		}
-		case 2:
-		{
-			const GameValue Items = Runtime.Field(Self, FieldId::EquipmentPanelItems);
-			const GameValue SelectedSlotEntry =
-				Runtime.At(Items, Runtime.Field(Self, FieldId::EquipmentPanelSelectedSlot));
-
-			if (SelectedSlotEntry == 0)
-			{
+				SceneLogic::OpenPanel(Runtime, CurrentScene, HandleKeySelection2);
 				return true;
-			}
-
-			if (ItemLogic::IsEmpty(Runtime, SelectedSlotEntry) != 0)
-			{
-				return true;
-			}
-
-			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-
-			switch (int(Runtime.Field(Self, FieldId::EquipmentPanelSelectionMode)))
-			{
-			case 0:
-			{
-				if (Behavior::ItemCanEquip(Runtime, SelectedSlotEntry) != 0)
-				{
-					const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-					UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 4, SelectedSlotEntry);
-					HandleKeySelection2 = UpgradeOptions;
-				}
-				else
-				{
-					const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-					UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 1, SelectedSlotEntry);
-					HandleKeySelection2 = UpgradeOptions;
-				}
-
-				break;
 			}
 			default:
 			{
-				HandleKeySelection2 = 0;
-				break;
+				return true;
 			}
-			}
-
-			SceneLogic::OpenPanel(Runtime, CurrentScene, HandleKeySelection2);
-			return true;
-		}
-		default:
-			return true;
 		}
 	}
-	default:
+	else
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
 	}
@@ -664,52 +699,56 @@ void FusionPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context, 
 
 	switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
 	{
-	case 0:
-	{
-		const GameValue AdjustedScaledX = IntMath::Subtract(ScaledX, LayoutRules::FusionPanelDrawScaledX2OffsetStep2);
-		const GameValue Index5 =
-			IntMath::Add(AdjustedScaledX, IntMath::ShiftLeft(Runtime.Field(Self, FieldId::FusionPanelFusionMode), 5));
-		InterfaceSkinLogic::Draw12(Runtime,
-			Context,
-			IntMath::Add(Index5, 2),
-			LayoutRules::FusionPanelDraw12Y,
-			LayoutRules::FusionPanelDraw12OriginX,
-			LayoutRules::FusionPanelDraw12OriginY);
-		const GameValue Materials = Runtime.Field(Self, FieldId::FusionPanelMaterials);
-		DrawPart = Runtime.At(Materials, Runtime.Field(Self, FieldId::FusionPanelFusionMode));
-		break;
-	}
-	case 1:
-	{
-		const GameValue ColumnOffset =
-			InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory), Index4);
-		const GameValue RowOffset =
-			InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory), 116);
-		InterfaceSkinLogic::Draw12(Runtime,
-			Context,
-			ColumnOffset,
-			RowOffset,
-			LayoutRules::FusionPanelDraw12OriginXStep2,
-			LayoutRules::FusionPanelDraw12OriginYStep2);
-		DrawPart = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory));
-		break;
-	}
-	case 3:
-	{
-		const GameValue Index5 = IntMath::Subtract(ScaledX, LayoutRules::FusionPanelDrawScaledX2Offset);
-		InterfaceSkinLogic::Draw12(Runtime,
-			Context,
-			IntMath::Subtract(
-				IntMath::Add(Index5, IntMath::Multiply(Runtime.Field(Self, FieldId::FusionPanelSelectedSlot), 24)), 14),
-			LayoutRules::FusionPanelDraw12YStep2,
-			LayoutRules::FusionPanelDraw12OriginX,
-			LayoutRules::FusionPanelDraw12OriginY);
-		const GameValue Results = Runtime.Field(Self, FieldId::FusionPanelResults);
-		DrawPart = Runtime.At(Results, Runtime.Field(Self, FieldId::FusionPanelSelectedSlot));
-		break;
-	}
-	default:
-		break;
+		case 0:
+		{
+			const GameValue AdjustedScaledX =
+				IntMath::Subtract(ScaledX, LayoutRules::FusionPanelDrawScaledX2OffsetStep2);
+			const GameValue Index5 = IntMath::Add(
+				AdjustedScaledX, IntMath::ShiftLeft(Runtime.Field(Self, FieldId::FusionPanelFusionMode), 5));
+			InterfaceSkinLogic::Draw12(Runtime,
+				Context,
+				IntMath::Add(Index5, 2),
+				LayoutRules::FusionPanelDraw12Y,
+				LayoutRules::FusionPanelDraw12OriginX,
+				LayoutRules::FusionPanelDraw12OriginY);
+			const GameValue Materials = Runtime.Field(Self, FieldId::FusionPanelMaterials);
+			DrawPart = Runtime.At(Materials, Runtime.Field(Self, FieldId::FusionPanelFusionMode));
+			break;
+		}
+		case 1:
+		{
+			const GameValue ColumnOffset =
+				InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory), Index4);
+			const GameValue RowOffset =
+				InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory), 116);
+			InterfaceSkinLogic::Draw12(Runtime,
+				Context,
+				ColumnOffset,
+				RowOffset,
+				LayoutRules::FusionPanelDraw12OriginXStep2,
+				LayoutRules::FusionPanelDraw12OriginYStep2);
+			DrawPart = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory));
+			break;
+		}
+		case 3:
+		{
+			const GameValue Index5 = IntMath::Subtract(ScaledX, LayoutRules::FusionPanelDrawScaledX2Offset);
+			InterfaceSkinLogic::Draw12(Runtime,
+				Context,
+				IntMath::Subtract(
+					IntMath::Add(Index5, IntMath::Multiply(Runtime.Field(Self, FieldId::FusionPanelSelectedSlot), 24)),
+					14),
+				LayoutRules::FusionPanelDraw12YStep2,
+				LayoutRules::FusionPanelDraw12OriginX,
+				LayoutRules::FusionPanelDraw12OriginY);
+			const GameValue Results = Runtime.Field(Self, FieldId::FusionPanelResults);
+			DrawPart = Runtime.At(Results, Runtime.Field(Self, FieldId::FusionPanelSelectedSlot));
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	if (DrawPart == 0)
@@ -764,177 +803,213 @@ bool FusionPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
-		switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
-		{
-		case 0:
-			return true;
-		case 1:
-			if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)) == 0)
-			{
-				Runtime.SetField(Self, FieldId::FusionPanelSelectionMode, 3);
-			}
+	const int ButtonCode = int(Button);
 
-			return true;
-		case 3:
-			Runtime.SetField(Self, FieldId::FusionPanelSelectionMode, 0);
-			return true;
-		default:
-			return true;
-		}
-	case 2:
-	case 65536:
-		switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
-		{
-		case 0:
-			Runtime.SetField(Self, FieldId::FusionPanelSelectionMode, 3);
-			return true;
-		case 1:
-			static_cast<void>(InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)));
-			return true;
-		case 3:
-			Runtime.SetField(Self, FieldId::FusionPanelSelectionMode, 1);
-			return true;
-		default:
-			return true;
-		}
-	case 4:
-	case 4096:
-		switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
-		{
-		case 0:
-			if (Runtime.Field(Self, FieldId::FusionPanelFusionMode) <= 0)
-			{
-				return true;
-			}
-
-			FusionPanelLogic::SelectEquipment(
-				Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::FusionPanelFusionMode), 1));
-			return true;
-		case 1:
-			static_cast<void>(InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)));
-			return true;
-		case 3:
-			if (Runtime.Field(Self, FieldId::FusionPanelSelectedSlot) <= 0)
-			{
-				return true;
-			}
-
-			Runtime.SetField(Self,
-				FieldId::FusionPanelSelectedSlot,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::FusionPanelSelectedSlot), 1));
-			return true;
-		default:
-			return true;
-		}
-	case 8:
-	case 16384:
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
 		{
-		case 0:
-		{
-			const GameValue FusionMode = Runtime.Field(Self, FieldId::FusionPanelFusionMode);
-
-			if (FusionMode >= IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::FusionPanelMaterials)), 1))
+			case 0:
 			{
 				return true;
 			}
+			case 1:
+			{
+				if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)) == 0)
+				{
+					Runtime.SetField(Self, FieldId::FusionPanelSelectionMode, 3);
+				}
 
-			FusionPanelLogic::SelectEquipment(
-				Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::FusionPanelFusionMode), 1));
-			return true;
-		}
-		case 1:
-			static_cast<void>(InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)));
-			return true;
-		case 3:
-		{
-			const GameValue SelectedSlot = Runtime.Field(Self, FieldId::FusionPanelSelectedSlot);
-
-			if (SelectedSlot >= IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::FusionPanelResults)), 1))
+				return true;
+			}
+			case 3:
+			{
+				Runtime.SetField(Self, FieldId::FusionPanelSelectionMode, 0);
+				return true;
+			}
+			default:
 			{
 				return true;
 			}
-
-			Runtime.SetField(Self,
-				FieldId::FusionPanelSelectedSlot,
-				IntMath::Add(Runtime.Field(Self, FieldId::FusionPanelSelectedSlot), 1));
-			return true;
-		}
-		default:
-			return true;
 		}
 	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
 		{
-		case 0:
-		{
-			const GameValue Materials = Runtime.Field(Self, FieldId::FusionPanelMaterials);
-
-			if (ItemLogic::IsEmpty(
-					Runtime, Runtime.At(Materials, Runtime.Field(Self, FieldId::FusionPanelFusionMode))) != 0)
+			case 0:
+			{
+				Runtime.SetField(Self, FieldId::FusionPanelSelectionMode, 3);
+				return true;
+			}
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)));
+				return true;
+			}
+			case 3:
+			{
+				Runtime.SetField(Self, FieldId::FusionPanelSelectionMode, 1);
+				return true;
+			}
+			default:
 			{
 				return true;
 			}
-
-			const GameValue SelectionPanelN = FusionPanelLogic::SelectedPanel(Runtime, Self);
-
-			if (SelectionPanelN != 0)
-			{
-				SceneLogic::OpenPanel(Runtime, GameLoopLogic::CurrentScene(Runtime), SelectionPanelN);
-			}
-
-			return true;
 		}
-		case 1:
+	}
+	else if (ButtonCode == 4 || ButtonCode == 4096)
+	{
+		switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
 		{
-			if (ItemLogic::IsEmpty(Runtime,
-					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory))) == 0)
+			case 0:
 			{
-				const GameValue SelectionPanelN = FusionPanelLogic::SelectedPanel(Runtime, Self);
-
-				if (SelectionPanelN == 0)
+				if (Runtime.Field(Self, FieldId::FusionPanelFusionMode) <= 0)
 				{
 					return true;
 				}
 
-				SceneLogic::OpenPanel(Runtime, GameLoopLogic::CurrentScene(Runtime), SelectionPanelN);
+				FusionPanelLogic::SelectEquipment(
+					Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::FusionPanelFusionMode), 1));
+				return true;
 			}
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)));
+				return true;
+			}
+			case 3:
+			{
+				if (Runtime.Field(Self, FieldId::FusionPanelSelectedSlot) <= 0)
+				{
+					return true;
+				}
 
-			return true;
-		}
-		case 3:
-		{
-			const GameValue Results = Runtime.Field(Self, FieldId::FusionPanelResults);
-
-			if (ItemLogic::IsEmpty(
-					Runtime, Runtime.At(Results, Runtime.Field(Self, FieldId::FusionPanelSelectedSlot))) != 0)
+				Runtime.SetField(Self,
+					FieldId::FusionPanelSelectedSlot,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::FusionPanelSelectedSlot), 1));
+				return true;
+			}
+			default:
 			{
 				return true;
 			}
-
-			const GameValue SelectionPanelN = FusionPanelLogic::SelectedPanel(Runtime, Self);
-
-			if (SelectionPanelN != 0)
-			{
-				SceneLogic::OpenPanel(Runtime, GameLoopLogic::CurrentScene(Runtime), SelectionPanelN);
-			}
-
-			return true;
-		}
-		default:
-			return true;
 		}
 	}
-	default:
+	else if (ButtonCode == 8 || ButtonCode == 16384)
+	{
+		switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
+		{
+			case 0:
+			{
+				const GameValue FusionMode = Runtime.Field(Self, FieldId::FusionPanelFusionMode);
+
+				if (FusionMode >=
+					IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::FusionPanelMaterials)), 1))
+				{
+					return true;
+				}
+
+				FusionPanelLogic::SelectEquipment(
+					Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::FusionPanelFusionMode), 1));
+				return true;
+			}
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)));
+				return true;
+			}
+			case 3:
+			{
+				const GameValue SelectedSlot = Runtime.Field(Self, FieldId::FusionPanelSelectedSlot);
+
+				if (SelectedSlot >=
+					IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::FusionPanelResults)), 1))
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::FusionPanelSelectedSlot,
+					IntMath::Add(Runtime.Field(Self, FieldId::FusionPanelSelectedSlot), 1));
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
+	{
+		switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
+		{
+			case 0:
+			{
+				const GameValue Materials = Runtime.Field(Self, FieldId::FusionPanelMaterials);
+
+				if (ItemLogic::IsEmpty(
+						Runtime, Runtime.At(Materials, Runtime.Field(Self, FieldId::FusionPanelFusionMode))) != 0)
+				{
+					return true;
+				}
+
+				const GameValue SelectionPanelN = FusionPanelLogic::SelectedPanel(Runtime, Self);
+
+				if (SelectionPanelN != 0)
+				{
+					SceneLogic::OpenPanel(Runtime, GameLoopLogic::CurrentScene(Runtime), SelectionPanelN);
+				}
+
+				return true;
+			}
+			case 1:
+			{
+				if (ItemLogic::IsEmpty(Runtime,
+						InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory))) == 0)
+				{
+					const GameValue SelectionPanelN = FusionPanelLogic::SelectedPanel(Runtime, Self);
+
+					if (SelectionPanelN == 0)
+					{
+						return true;
+					}
+
+					SceneLogic::OpenPanel(Runtime, GameLoopLogic::CurrentScene(Runtime), SelectionPanelN);
+				}
+
+				return true;
+			}
+			case 3:
+			{
+				const GameValue Results = Runtime.Field(Self, FieldId::FusionPanelResults);
+
+				if (ItemLogic::IsEmpty(
+						Runtime, Runtime.At(Results, Runtime.Field(Self, FieldId::FusionPanelSelectedSlot))) != 0)
+				{
+					return true;
+				}
+
+				const GameValue SelectionPanelN = FusionPanelLogic::SelectedPanel(Runtime, Self);
+
+				if (SelectionPanelN != 0)
+				{
+					SceneLogic::OpenPanel(Runtime, GameLoopLogic::CurrentScene(Runtime), SelectionPanelN);
+				}
+
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
 	}
@@ -981,36 +1056,38 @@ GameValue FusionPanelLogic::SelectedPanel(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::FusionPanelSelectionMode)))
 	{
-	case 0:
-	{
-		const GameValue FusionOptions = Runtime.New(Kind::FusionOptions);
-		const GameValue Materials = Runtime.Field(Self, FieldId::FusionPanelMaterials);
-		FusionOptionsLogic::InitializeFusionOptions(Runtime,
-			FusionOptions,
-			Self,
-			11,
-			Runtime.At(Materials, Runtime.Field(Self, FieldId::FusionPanelFusionMode)));
-		return FusionOptions;
-	}
-	case 1:
-	{
-		const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-		UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime,
-			UpgradeOptions,
-			0,
-			InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)));
-		return UpgradeOptions;
-	}
-	case 3:
-	{
-		const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-		const GameValue Results = Runtime.Field(Self, FieldId::FusionPanelResults);
-		UpgradeOptionsLogic::InitializeUpgradeOptions(
-			Runtime, UpgradeOptions, 1, Runtime.At(Results, Runtime.Field(Self, FieldId::FusionPanelSelectedSlot)));
-		return UpgradeOptions;
-	}
-	default:
-		return 0;
+		case 0:
+		{
+			const GameValue FusionOptions = Runtime.New(Kind::FusionOptions);
+			const GameValue Materials = Runtime.Field(Self, FieldId::FusionPanelMaterials);
+			FusionOptionsLogic::InitializeFusionOptions(Runtime,
+				FusionOptions,
+				Self,
+				11,
+				Runtime.At(Materials, Runtime.Field(Self, FieldId::FusionPanelFusionMode)));
+			return FusionOptions;
+		}
+		case 1:
+		{
+			const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+			UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime,
+				UpgradeOptions,
+				0,
+				InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::FusionPanelInventory)));
+			return UpgradeOptions;
+		}
+		case 3:
+		{
+			const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+			const GameValue Results = Runtime.Field(Self, FieldId::FusionPanelResults);
+			UpgradeOptionsLogic::InitializeUpgradeOptions(
+				Runtime, UpgradeOptions, 1, Runtime.At(Results, Runtime.Field(Self, FieldId::FusionPanelSelectedSlot)));
+			return UpgradeOptions;
+		}
+		default:
+		{
+			return 0;
+		}
 	}
 }
 
@@ -1168,130 +1245,71 @@ void InventoryActionsLogic::HandleItemAction(Engine& Runtime, GameValue Self)
 			{
 				switch (int(Runtime.Field(Self, FieldId::InventoryActionsActionIndex)))
 				{
-				case 0:
-				{
-					if (Runtime.Is(GameLoopLogic::CurrentScene(Runtime), Kind::MovementTarget) != 0)
+					case 0:
 					{
-						const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-						Runtime.Check(CurrentScene, Kind::MovementTarget);
-						const GameValue CurrentScene2 = CurrentScene;
-						const GameValue Health =
-							HeroActorLogic::Health(Runtime, CombatLogic::GetPlayer(Runtime, CurrentScene));
-
-						if (Health >=
-							HeroActorLogic::MaxHealth(Runtime, CombatLogic::GetPlayer(Runtime, CurrentScene2)))
+						if (Runtime.Is(GameLoopLogic::CurrentScene(Runtime), Kind::MovementTarget) != 0)
 						{
-							const GameValue CurrentScene3 = GameLoopLogic::CurrentScene(Runtime);
-							const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
-							ChoiceActionLogic::InitializeChoiceAction(Runtime,
-								ChoiceAction,
-								Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel8),
-								0);
-							SceneLogic::OpenPanel(Runtime, CurrentScene3, ChoiceAction);
-						}
-						else
-						{
-							const GameValue Player = CombatLogic::GetPlayer(Runtime, CurrentScene2);
-							BattleUnitLogic::Heal(Runtime,
-								Player,
-								IntMath::ShiftRight(
-									HeroActorLogic::MaxHealth(Runtime, CombatLogic::GetPlayer(Runtime, CurrentScene2)),
-									1));
-							const GameValue Player2 = CombatLogic::GetPlayer(Runtime, CurrentScene2);
-							HeroActorLogic::QueueCaption(Runtime,
-								Player2,
-								Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel9),
-								RenderColors::Rgb52E79C);
-							SaveGameLogic::AddItemCount(
-								Runtime, Runtime.Field(Self, FieldId::InventoryActionsActionIndex), -1);
-						}
-					}
-					else
-					{
-						const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-						const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
-						ChoiceActionLogic::InitializeChoiceAction(Runtime,
-							ChoiceAction,
-							Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel10),
-							0);
-						SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
-					}
+							const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+							Runtime.Check(CurrentScene, Kind::MovementTarget);
+							const GameValue CurrentScene2 = CurrentScene;
+							const GameValue Health =
+								HeroActorLogic::Health(Runtime, CombatLogic::GetPlayer(Runtime, CurrentScene));
 
-					break;
-				}
-				case 1:
-				{
-					if (Runtime.Is(GameLoopLogic::CurrentScene(Runtime), Kind::MovementTarget) == 0)
-					{
-						const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-						const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
-						const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
-
-						const GameValue TextBuilder = Runtime.AppendText(
-							TextBuffer, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 1));
-						ChoiceActionLogic::InitializeChoiceAction(Runtime,
-							ChoiceAction,
-							Runtime.FinishText(Runtime.AppendText(
-								TextBuilder, Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel11))),
-							0);
-						SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
-					}
-					else
-					{
-						const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-						Runtime.Check(CurrentScene, Kind::MovementTarget);
-
-						if (MovementTargetLogic::CurrentRoomFlag(Runtime, CurrentScene) == 2)
-						{
-							SceneLogic::ClosePanels(Runtime, CurrentScene);
-							const GameValue CurrentScene2 = GameLoopLogic::CurrentScene(Runtime);
-							const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
-							const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
-
-							const GameValue TextBuilder = Runtime.AppendText(
-								TextBuffer, Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel12));
-							ChoiceActionLogic::InitializeChoiceAction(Runtime,
-								ChoiceAction,
-								Runtime.FinishText(Runtime.AppendText(TextBuilder,
-									Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 1))),
-								0);
-							SceneLogic::OpenPanel(Runtime, CurrentScene2, ChoiceAction);
-						}
-						else
-						{
-							if (Runtime.Is(CurrentScene, Kind::Campaign) != 0)
+							if (Health >=
+								HeroActorLogic::MaxHealth(Runtime, CombatLogic::GetPlayer(Runtime, CurrentScene2)))
 							{
-								MovementTargetLogic::SetRoomVisibility(Runtime, CurrentScene, 1);
+								const GameValue CurrentScene3 = GameLoopLogic::CurrentScene(Runtime);
+								const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
+								ChoiceActionLogic::InitializeChoiceAction(Runtime,
+									ChoiceAction,
+									Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel8),
+									0);
+								SceneLogic::OpenPanel(Runtime, CurrentScene3, ChoiceAction);
 							}
 							else
 							{
-								MovementTargetLogic::SetRoomVisibility(Runtime, CurrentScene, 0);
+								const GameValue Player = CombatLogic::GetPlayer(Runtime, CurrentScene2);
+								BattleUnitLogic::Heal(Runtime,
+									Player,
+									IntMath::ShiftRight(HeroActorLogic::MaxHealth(
+															Runtime, CombatLogic::GetPlayer(Runtime, CurrentScene2)),
+										1));
+								const GameValue Player2 = CombatLogic::GetPlayer(Runtime, CurrentScene2);
+								HeroActorLogic::QueueCaption(Runtime,
+									Player2,
+									Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel9),
+									RenderColors::Rgb52E79C);
+								SaveGameLogic::AddItemCount(
+									Runtime, Runtime.Field(Self, FieldId::InventoryActionsActionIndex), -1);
 							}
-
-							SceneLogic::ClosePanels(Runtime, CurrentScene);
-							SaveGameLogic::AddItemCount(
-								Runtime, Runtime.Field(Self, FieldId::InventoryActionsActionIndex), -1);
 						}
-					}
+						else
+						{
+							const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+							const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
+							ChoiceActionLogic::InitializeChoiceAction(Runtime,
+								ChoiceAction,
+								Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel10),
+								0);
+							SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
+						}
 
-					break;
-				}
-				case 2:
-				{
-					if (Runtime.Is(GameLoopLogic::CurrentScene(Runtime), Kind::MovementTarget) != 0)
+						break;
+					}
+					case 1:
 					{
-						if (Runtime.Is(GameLoopLogic::CurrentScene(Runtime), Kind::Campaign) != 0)
+						if (Runtime.Is(GameLoopLogic::CurrentScene(Runtime), Kind::MovementTarget) == 0)
 						{
 							const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
 							const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
 							const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
 							const GameValue TextBuilder = Runtime.AppendText(
-								TextBuffer, Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel13));
+								TextBuffer, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 1));
 							ChoiceActionLogic::InitializeChoiceAction(Runtime,
 								ChoiceAction,
 								Runtime.FinishText(Runtime.AppendText(TextBuilder,
-									Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 2))),
+									Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel11))),
 								0);
 							SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
 						}
@@ -1299,12 +1317,11 @@ void InventoryActionsLogic::HandleItemAction(Engine& Runtime, GameValue Self)
 						{
 							const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
 							Runtime.Check(CurrentScene, Kind::MovementTarget);
-							const GameValue CurrentScene2 = CurrentScene;
 
 							if (MovementTargetLogic::CurrentRoomFlag(Runtime, CurrentScene) == 2)
 							{
 								SceneLogic::ClosePanels(Runtime, CurrentScene);
-								const GameValue CurrentScene3 = GameLoopLogic::CurrentScene(Runtime);
+								const GameValue CurrentScene2 = GameLoopLogic::CurrentScene(Runtime);
 								const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
 								const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
@@ -1313,40 +1330,103 @@ void InventoryActionsLogic::HandleItemAction(Engine& Runtime, GameValue Self)
 								ChoiceActionLogic::InitializeChoiceAction(Runtime,
 									ChoiceAction,
 									Runtime.FinishText(Runtime.AppendText(TextBuilder,
-										Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 2))),
+										Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 1))),
 									0);
-								SceneLogic::OpenPanel(Runtime, CurrentScene3, ChoiceAction);
+								SceneLogic::OpenPanel(Runtime, CurrentScene2, ChoiceAction);
 							}
 							else
 							{
-								const GameValue CurrentScene3 = GameLoopLogic::CurrentScene(Runtime);
-								const GameValue FastTravelPanel = Runtime.New(Kind::FastTravelPanel);
-								FastTravelPanelLogic::InitializeFastTravelPanel(
-									Runtime, FastTravelPanel, CurrentScene2);
-								SceneLogic::OpenPanel(Runtime, CurrentScene3, FastTravelPanel);
+								if (Runtime.Is(CurrentScene, Kind::Campaign) != 0)
+								{
+									MovementTargetLogic::SetRoomVisibility(Runtime, CurrentScene, 1);
+								}
+								else
+								{
+									MovementTargetLogic::SetRoomVisibility(Runtime, CurrentScene, 0);
+								}
+
+								SceneLogic::ClosePanels(Runtime, CurrentScene);
+								SaveGameLogic::AddItemCount(
+									Runtime, Runtime.Field(Self, FieldId::InventoryActionsActionIndex), -1);
 							}
 						}
+
+						break;
 					}
-					else
+					case 2:
 					{
-						const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-						const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
-						const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+						if (Runtime.Is(GameLoopLogic::CurrentScene(Runtime), Kind::MovementTarget) != 0)
+						{
+							if (Runtime.Is(GameLoopLogic::CurrentScene(Runtime), Kind::Campaign) != 0)
+							{
+								const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+								const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
+								const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-						const GameValue TextBuilder = Runtime.AppendText(
-							TextBuffer, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 2));
-						ChoiceActionLogic::InitializeChoiceAction(Runtime,
-							ChoiceAction,
-							Runtime.FinishText(Runtime.AppendText(
-								TextBuilder, Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel11))),
-							0);
-						SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
+								const GameValue TextBuilder = Runtime.AppendText(
+									TextBuffer, Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel13));
+								ChoiceActionLogic::InitializeChoiceAction(Runtime,
+									ChoiceAction,
+									Runtime.FinishText(Runtime.AppendText(TextBuilder,
+										Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 2))),
+									0);
+								SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
+							}
+							else
+							{
+								const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+								Runtime.Check(CurrentScene, Kind::MovementTarget);
+								const GameValue CurrentScene2 = CurrentScene;
+
+								if (MovementTargetLogic::CurrentRoomFlag(Runtime, CurrentScene) == 2)
+								{
+									SceneLogic::ClosePanels(Runtime, CurrentScene);
+									const GameValue CurrentScene3 = GameLoopLogic::CurrentScene(Runtime);
+									const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
+									const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+
+									const GameValue TextBuilder = Runtime.AppendText(TextBuffer,
+										Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel12));
+									ChoiceActionLogic::InitializeChoiceAction(Runtime,
+										ChoiceAction,
+										Runtime.FinishText(Runtime.AppendText(TextBuilder,
+											Runtime.At(
+												Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 2))),
+										0);
+									SceneLogic::OpenPanel(Runtime, CurrentScene3, ChoiceAction);
+								}
+								else
+								{
+									const GameValue CurrentScene3 = GameLoopLogic::CurrentScene(Runtime);
+									const GameValue FastTravelPanel = Runtime.New(Kind::FastTravelPanel);
+									FastTravelPanelLogic::InitializeFastTravelPanel(
+										Runtime, FastTravelPanel, CurrentScene2);
+									SceneLogic::OpenPanel(Runtime, CurrentScene3, FastTravelPanel);
+								}
+							}
+						}
+						else
+						{
+							const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+							const GameValue ChoiceAction = Runtime.New(Kind::ChoiceAction);
+							const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+
+							const GameValue TextBuilder = Runtime.AppendText(
+								TextBuffer, Runtime.At(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices), 2));
+							ChoiceActionLogic::InitializeChoiceAction(Runtime,
+								ChoiceAction,
+								Runtime.FinishText(Runtime.AppendText(TextBuilder,
+									Runtime.Intern(GameMessages::InventoryActionsHandleItemActionLabel11))),
+								0);
+							SceneLogic::OpenPanel(Runtime, CurrentScene, ChoiceAction);
+						}
+
+						break;
 					}
-
-					break;
-				}
-				default:
-					break;
+					default:
+					{
+						break;
+					}
 				}
 			}
 		}
@@ -1615,92 +1695,98 @@ void PricePanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context, G
 
 	switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
 	{
-	case 0:
-	{
-		Index4 = InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory), ScaledX);
-		Index5 = InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory), 8);
-		const GameValue LeftInventory =
-			InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory));
-		DrawPart = LeftInventory;
-
-		if (ItemLogic::IsEmpty(Runtime, LeftInventory) == 0)
+		case 0:
 		{
-			if (Runtime.Field(Self, FieldId::PricePanelMode) == 3)
-			{
-				const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+			Index4 =
+				InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory), ScaledX);
+			Index5 = InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory), 8);
+			const GameValue LeftInventory =
+				InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory));
+			DrawPart = LeftInventory;
 
-				const GameValue TextBuilder =
-					Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::PricePanelDrawLabel));
-				Text = Runtime.FinishText(
-					Runtime.AppendNumber(TextBuilder, Behavior::ItemPurchasePrice(Runtime, DrawPart)));
+			if (ItemLogic::IsEmpty(Runtime, LeftInventory) == 0)
+			{
+				if (Runtime.Field(Self, FieldId::PricePanelMode) == 3)
+				{
+					const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+
+					const GameValue TextBuilder =
+						Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::PricePanelDrawLabel));
+					Text = Runtime.FinishText(
+						Runtime.AppendNumber(TextBuilder, Behavior::ItemPurchasePrice(Runtime, DrawPart)));
+				}
+				else
+				{
+					const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+
+					const GameValue TextBuilder =
+						Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::PricePanelDrawLabel));
+					Text = Runtime.FinishText(
+						Runtime.AppendNumber(TextBuilder, Behavior::ItemBasePrice(Runtime, DrawPart)));
+				}
 			}
-			else
-			{
-				const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-				const GameValue TextBuilder =
-					Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::PricePanelDrawLabel));
-				Text =
-					Runtime.FinishText(Runtime.AppendNumber(TextBuilder, Behavior::ItemBasePrice(Runtime, DrawPart)));
-			}
+			break;
 		}
-
-		break;
-	}
-	case 1:
-	{
-		Index4 =
-			InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory), ScaledX2);
-		Index5 = InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory), AdjustedY);
-		const GameValue LeftInventory =
-			InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory));
-		DrawPart = LeftInventory;
-
-		if (ItemLogic::IsEmpty(Runtime, LeftInventory) == 0)
+		case 1:
 		{
-			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+			Index4 =
+				InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory), ScaledX2);
+			Index5 =
+				InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory), AdjustedY);
+			const GameValue LeftInventory =
+				InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory));
+			DrawPart = LeftInventory;
 
-			const GameValue TextBuilder =
-				Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::PricePanelDrawLabel2));
-			Text = Runtime.FinishText(Runtime.AppendNumber(TextBuilder, Behavior::ItemSellPrice(Runtime, DrawPart)));
-		}
-
-		break;
-	}
-	case 2:
-	{
-		Index4 = IntMath::Add(ScaledX2, IntMath::Multiply(Runtime.Field(Self, FieldId::PricePanelCurrentPrice), 22));
-		Index5 = AdjustedY2;
-
-		if (Runtime.Field(Self, FieldId::PricePanelCurrentPrice) < 3)
-		{
-			const GameValue Choices = Runtime.Static(Kind::Consumable, Shared::ConsumableChoices);
-
-			if (Runtime.At(Choices, Runtime.Field(Self, FieldId::PricePanelCurrentPrice)) != 0)
+			if (ItemLogic::IsEmpty(Runtime, LeftInventory) == 0)
 			{
-				DrawingContextLogic::SetColor(Runtime, Context, RenderColors::White);
-				const GameValue Choices2 = Runtime.Static(Kind::Consumable, Shared::ConsumableChoices);
-				const GameValue CurrentPriceEntry =
-					Runtime.At(Choices2, Runtime.Field(Self, FieldId::PricePanelCurrentPrice));
-				const GameValue ScaledX3 = IntMath::ShiftRight(X, 1);
-				DrawingContextLogic::DrawString(
-					Runtime, Context, CurrentPriceEntry, ScaledX3, IntMath::Add(Index, 22), 33);
 				const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
 				const GameValue TextBuilder =
 					Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::PricePanelDrawLabel2));
-				const GameValue Quantities = Runtime.Static(Kind::Consumable, Shared::ConsumableQuantities);
-				const GameValue Text2 = Runtime.FinishText(Runtime.AppendNumber(
-					TextBuilder, Runtime.At(Quantities, Runtime.Field(Self, FieldId::PricePanelCurrentPrice))));
-				const GameValue ScaledX4 = IntMath::ShiftRight(X, 1);
-				DrawingContextLogic::DrawString(Runtime, Context, Text2, ScaledX4, IntMath::Add(Index, 24), 17);
+				Text =
+					Runtime.FinishText(Runtime.AppendNumber(TextBuilder, Behavior::ItemSellPrice(Runtime, DrawPart)));
 			}
-		}
 
-		break;
-	}
-	default:
-		break;
+			break;
+		}
+		case 2:
+		{
+			Index4 =
+				IntMath::Add(ScaledX2, IntMath::Multiply(Runtime.Field(Self, FieldId::PricePanelCurrentPrice), 22));
+			Index5 = AdjustedY2;
+
+			if (Runtime.Field(Self, FieldId::PricePanelCurrentPrice) < 3)
+			{
+				const GameValue Choices = Runtime.Static(Kind::Consumable, Shared::ConsumableChoices);
+
+				if (Runtime.At(Choices, Runtime.Field(Self, FieldId::PricePanelCurrentPrice)) != 0)
+				{
+					DrawingContextLogic::SetColor(Runtime, Context, RenderColors::White);
+					const GameValue Choices2 = Runtime.Static(Kind::Consumable, Shared::ConsumableChoices);
+					const GameValue CurrentPriceEntry =
+						Runtime.At(Choices2, Runtime.Field(Self, FieldId::PricePanelCurrentPrice));
+					const GameValue ScaledX3 = IntMath::ShiftRight(X, 1);
+					DrawingContextLogic::DrawString(
+						Runtime, Context, CurrentPriceEntry, ScaledX3, IntMath::Add(Index, 22), 33);
+					const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+
+					const GameValue TextBuilder =
+						Runtime.AppendText(TextBuffer, Runtime.Intern(GameMessages::PricePanelDrawLabel2));
+					const GameValue Quantities = Runtime.Static(Kind::Consumable, Shared::ConsumableQuantities);
+					const GameValue Text2 = Runtime.FinishText(Runtime.AppendNumber(
+						TextBuilder, Runtime.At(Quantities, Runtime.Field(Self, FieldId::PricePanelCurrentPrice))));
+					const GameValue ScaledX4 = IntMath::ShiftRight(X, 1);
+					DrawingContextLogic::DrawString(Runtime, Context, Text2, ScaledX4, IntMath::Add(Index, 24), 17);
+				}
+			}
+
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	const GameValue AdjustedIndex5 = IntMath::Subtract(Index4, 2);
@@ -1732,210 +1818,244 @@ bool PricePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
 	GameValue HandleKeySelection = 0;
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
-	{
-		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
-		{
-		case 0:
-			static_cast<void>(InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)));
-			return true;
-		case 1:
-			if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)) != 0)
-			{
-				return true;
-			}
+	const int ButtonCode = int(Button);
 
-			Runtime.SetField(Self, FieldId::PricePanelSelection, 2);
-			Runtime.SetField(Self,
-				FieldId::PricePanelCurrentPrice,
-				InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)));
-			return true;
-		case 2:
-		{
-			Runtime.SetField(Self, FieldId::PricePanelSelection, 0);
-			const GameValue LeftInventory = Runtime.Field(Self, FieldId::PricePanelLeftInventory);
-			const GameValue Capacity =
-				InventoryLogic::Capacity(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory));
-			InventoryLogic::SelectCell(Runtime,
-				LeftInventory,
-				IntMath::Subtract(
-					Capacity, IntMath::Subtract(8, Runtime.Field(Self, FieldId::PricePanelCurrentPrice))));
-			return true;
-		}
-		default:
-			return true;
-		}
-	}
-	case 2:
-	case 65536:
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
 		{
-		case 0:
-			if (InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)) != 0)
+			case 0:
 			{
+				static_cast<void>(
+					InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)));
 				return true;
 			}
-
-			Runtime.SetField(Self, FieldId::PricePanelSelection, 2);
-			Runtime.SetField(Self,
-				FieldId::PricePanelCurrentPrice,
-				InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)));
-			return true;
-		case 1:
-			static_cast<void>(
-				InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)));
-			return true;
-		case 2:
-		{
-			Runtime.SetField(Self, FieldId::PricePanelSelection, 1);
-			const GameValue RightInventory = Runtime.Field(Self, FieldId::PricePanelRightInventory);
-			InventoryLogic::SelectCell(Runtime, RightInventory, Runtime.Field(Self, FieldId::PricePanelCurrentPrice));
-			return true;
-		}
-		default:
-			return true;
-		}
-	}
-	case 4:
-	case 4096:
-		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
-		{
-		case 0:
-			static_cast<void>(InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)));
-			return true;
-		case 1:
-			static_cast<void>(
-				InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)));
-			return true;
-		case 2:
-			if (Runtime.Field(Self, FieldId::PricePanelCurrentPrice) > 0)
-			{
-				Runtime.SetField(Self,
-					FieldId::PricePanelCurrentPrice,
-					IntMath::Subtract(Runtime.Field(Self, FieldId::PricePanelCurrentPrice), 1));
-			}
-
-			return true;
-		default:
-			return true;
-		}
-	case 8:
-	case 16384:
-		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
-		{
-		case 0:
-			static_cast<void>(
-				InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)));
-			return true;
-		case 1:
-			static_cast<void>(
-				InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)));
-			return true;
-		case 2:
-			if (Runtime.Field(Self, FieldId::PricePanelCurrentPrice) >= 7)
-			{
-				return true;
-			}
-
-			Runtime.SetField(Self,
-				FieldId::PricePanelCurrentPrice,
-				IntMath::Add(Runtime.Field(Self, FieldId::PricePanelCurrentPrice), 1));
-			return true;
-		default:
-			return true;
-		}
-	case 16:
-	case 32:
-	case 8192:
-	{
-		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
-		{
-		case 0:
-		{
-			if (ItemLogic::IsEmpty(Runtime,
-					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory))) != 0)
-			{
-				return true;
-			}
-
-			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-			const GameValue LeftInventory2 =
-				InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory));
-
-			switch (int(Runtime.Field(Self, FieldId::PricePanelMode)))
-			{
 			case 1:
 			{
-				const GameValue InventoryActions = Runtime.New(Kind::InventoryActions);
-				InventoryActionsLogic::InitializeInventoryActions(
-					Runtime, InventoryActions, 1, ItemLogic::GetDefinitionIndex(Runtime, LeftInventory2));
-				HandleKeySelection = InventoryActions;
-				break;
+				if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)) != 0)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self, FieldId::PricePanelSelection, 2);
+				Runtime.SetField(Self,
+					FieldId::PricePanelCurrentPrice,
+					InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)));
+				return true;
 			}
-			case 3:
+			case 2:
 			{
-				const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-				UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 8, LeftInventory2);
-				HandleKeySelection = UpgradeOptions;
-				break;
+				Runtime.SetField(Self, FieldId::PricePanelSelection, 0);
+				const GameValue LeftInventory = Runtime.Field(Self, FieldId::PricePanelLeftInventory);
+				const GameValue Capacity =
+					InventoryLogic::Capacity(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory));
+				InventoryLogic::SelectCell(Runtime,
+					LeftInventory,
+					IntMath::Subtract(
+						Capacity, IntMath::Subtract(8, Runtime.Field(Self, FieldId::PricePanelCurrentPrice))));
+				return true;
 			}
 			default:
 			{
-				const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-				UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 2, LeftInventory2);
-				HandleKeySelection = UpgradeOptions;
-				break;
+				return true;
 			}
-			}
-
-			SceneLogic::OpenPanel(Runtime, CurrentScene, HandleKeySelection);
-			return true;
 		}
-		case 1:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
+	{
+		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
 		{
-			if (ItemLogic::IsEmpty(Runtime,
-					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory))) != 0)
+			case 0:
+			{
+				if (InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)) != 0)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self, FieldId::PricePanelSelection, 2);
+				Runtime.SetField(Self,
+					FieldId::PricePanelCurrentPrice,
+					InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)));
+				return true;
+			}
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)));
+				return true;
+			}
+			case 2:
+			{
+				Runtime.SetField(Self, FieldId::PricePanelSelection, 1);
+				const GameValue RightInventory = Runtime.Field(Self, FieldId::PricePanelRightInventory);
+				InventoryLogic::SelectCell(
+					Runtime, RightInventory, Runtime.Field(Self, FieldId::PricePanelCurrentPrice));
+				return true;
+			}
+			default:
 			{
 				return true;
 			}
-
-			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-			const GameValue LeftInventory2 =
-				InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory));
-			const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-			UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 3, LeftInventory2);
-			SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
-			return true;
 		}
-		case 2:
+	}
+	else if (ButtonCode == 4 || ButtonCode == 4096)
+	{
+		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
 		{
-			if (Runtime.Field(Self, FieldId::PricePanelCurrentPrice) < 3)
+			case 0:
 			{
-				const GameValue Choices = Runtime.Static(Kind::Consumable, Shared::ConsumableChoices);
+				static_cast<void>(
+					InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)));
+				return true;
+			}
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)));
+				return true;
+			}
+			case 2:
+			{
+				if (Runtime.Field(Self, FieldId::PricePanelCurrentPrice) > 0)
+				{
+					Runtime.SetField(Self,
+						FieldId::PricePanelCurrentPrice,
+						IntMath::Subtract(Runtime.Field(Self, FieldId::PricePanelCurrentPrice), 1));
+				}
 
-				if (Runtime.At(Choices, Runtime.Field(Self, FieldId::PricePanelCurrentPrice)) == 0)
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
+	{
+		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
+		{
+			case 0:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory)));
+				return true;
+			}
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory)));
+				return true;
+			}
+			case 2:
+			{
+				if (Runtime.Field(Self, FieldId::PricePanelCurrentPrice) >= 7)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::PricePanelCurrentPrice,
+					IntMath::Add(Runtime.Field(Self, FieldId::PricePanelCurrentPrice), 1));
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
+	{
+		switch (int(Runtime.Field(Self, FieldId::PricePanelSelection)))
+		{
+			case 0:
+			{
+				if (ItemLogic::IsEmpty(Runtime,
+						InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory))) !=
+					0)
 				{
 					return true;
 				}
 
 				const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-				const GameValue InventoryActions = Runtime.New(Kind::InventoryActions);
-				InventoryActionsLogic::InitializeInventoryActions(
-					Runtime, InventoryActions, 3, Runtime.Field(Self, FieldId::PricePanelCurrentPrice));
-				SceneLogic::OpenPanel(Runtime, CurrentScene, InventoryActions);
-			}
+				const GameValue LeftInventory2 =
+					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelLeftInventory));
 
-			return true;
-		}
-		default:
-			return true;
+				switch (int(Runtime.Field(Self, FieldId::PricePanelMode)))
+				{
+					case 1:
+					{
+						const GameValue InventoryActions = Runtime.New(Kind::InventoryActions);
+						InventoryActionsLogic::InitializeInventoryActions(
+							Runtime, InventoryActions, 1, ItemLogic::GetDefinitionIndex(Runtime, LeftInventory2));
+						HandleKeySelection = InventoryActions;
+						break;
+					}
+					case 3:
+					{
+						const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+						UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 8, LeftInventory2);
+						HandleKeySelection = UpgradeOptions;
+						break;
+					}
+					default:
+					{
+						const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+						UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 2, LeftInventory2);
+						HandleKeySelection = UpgradeOptions;
+						break;
+					}
+				}
+
+				SceneLogic::OpenPanel(Runtime, CurrentScene, HandleKeySelection);
+				return true;
+			}
+			case 1:
+			{
+				if (ItemLogic::IsEmpty(Runtime,
+						InventoryLogic::SelectedItem(
+							Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory))) != 0)
+				{
+					return true;
+				}
+
+				const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+				const GameValue LeftInventory2 =
+					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::PricePanelRightInventory));
+				const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+				UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 3, LeftInventory2);
+				SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
+				return true;
+			}
+			case 2:
+			{
+				if (Runtime.Field(Self, FieldId::PricePanelCurrentPrice) < 3)
+				{
+					const GameValue Choices = Runtime.Static(Kind::Consumable, Shared::ConsumableChoices);
+
+					if (Runtime.At(Choices, Runtime.Field(Self, FieldId::PricePanelCurrentPrice)) == 0)
+					{
+						return true;
+					}
+
+					const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+					const GameValue InventoryActions = Runtime.New(Kind::InventoryActions);
+					InventoryActionsLogic::InitializeInventoryActions(
+						Runtime, InventoryActions, 3, Runtime.Field(Self, FieldId::PricePanelCurrentPrice));
+					SceneLogic::OpenPanel(Runtime, CurrentScene, InventoryActions);
+				}
+
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
 		}
 	}
-	default:
+	else
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
 	}
@@ -1958,144 +2078,145 @@ void PricePanelLogic::InitializePricePanel(Engine& Runtime, GameValue Self, Game
 	Runtime.SetField(Self, FieldId::PricePanelRightInventory, SaveGameLogic::ActiveInventory(Runtime));
 
 	GameValue Inventory = 0;
+
 	switch (int(Runtime.Field(Self, FieldId::PricePanelMode)))
 	{
-	case 0:
-	{
-		const GameValue CreateRows = Runtime.Array(Kind::ArrayOfObject, 24);
-		const GameValue Difference = IntMath::Subtract(SaveGameLogic::CurrentLevel(Runtime), 15);
-		const GameValue Sum = IntMath::Add(SaveGameLogic::CurrentLevel(Runtime), 15);
-		const GameValue Collection = ItemLogic::CollectEquipment(
-			Runtime, Difference, Sum, HeroStatsLogic::GetClassIndex(Runtime, SaveGameLogic::CurrentHero(Runtime)));
-		GameValue RowIndex = 0;
-
-		while (true)
+		case 0:
 		{
-			if (RowIndex < 24)
+			const GameValue CreateRows = Runtime.Array(Kind::ArrayOfObject, 24);
+			const GameValue Difference = IntMath::Subtract(SaveGameLogic::CurrentLevel(Runtime), 15);
+			const GameValue Sum = IntMath::Add(SaveGameLogic::CurrentLevel(Runtime), 15);
+			const GameValue Collection = ItemLogic::CollectEquipment(
+				Runtime, Difference, Sum, HeroStatsLogic::GetClassIndex(Runtime, SaveGameLogic::CurrentHero(Runtime)));
+			GameValue RowIndex = 0;
+
+			while (true)
 			{
-				if (RowIndex < Runtime.Length(Collection))
+				if (RowIndex < 24)
 				{
-					const GameValue CollectionEntry = Runtime.At(Collection, RowIndex);
+					if (RowIndex < Runtime.Length(Collection))
+					{
+						const GameValue CollectionEntry = Runtime.At(Collection, RowIndex);
+						Runtime.Check(CollectionEntry, Kind::Item);
+						Runtime.SetAt(CreateRows, RowIndex, CollectionEntry);
+					}
+					else
+					{
+						Runtime.SetAt(CreateRows, RowIndex, ItemLogic::CreateItem(Runtime));
+					}
+
+					RowIndex = IntMath::Add(RowIndex, 1);
+				}
+				else
+				{
+					break;
+				}
+			}
+
+			Inventory = InventoryLogic::CreateInventory2(Runtime, CreateRows, 8, 3);
+			break;
+		}
+		case 1:
+		{
+			const GameValue CreateRows = Runtime.Array(Kind::ArrayOfObject, 24);
+			GameValue RowIndex = 0;
+
+			while (true)
+			{
+				if (RowIndex < Runtime.Length(CreateRows))
+				{
+					if (RowIndex < 3)
+					{
+						const GameValue Consumable = Runtime.New(Kind::Consumable);
+						ConsumableLogic::InitializeConsumable(Runtime, Consumable, RowIndex);
+						Runtime.SetAt(CreateRows, RowIndex, Consumable);
+					}
+					else
+					{
+						Runtime.SetAt(CreateRows, RowIndex, ItemLogic::CreateItem(Runtime));
+					}
+
+					RowIndex = IntMath::Add(RowIndex, 1);
+				}
+				else
+				{
+					break;
+				}
+			}
+
+			const GameValue Inventory2 = Runtime.New(Kind::Inventory);
+			InventoryLogic::InitializeInventory(Runtime, Inventory2, CreateRows, 8, 3);
+			Inventory = Inventory2;
+			break;
+		}
+		case 2:
+		{
+			const GameValue CreateRows = Runtime.Array(Kind::ArrayOfObject, 24);
+			const GameValue Collection = ItemLogic::CollectItemRewards(Runtime, SaveGameLogic::CurrentClass(Runtime));
+			GameValue Index = 0;
+
+			while (true)
+			{
+				if (Index < 24)
+				{
+					if (Index < Runtime.Length(Collection))
+					{
+						const GameValue CollectionEntry = Runtime.At(Collection, Index);
+						Runtime.Check(CollectionEntry, Kind::Item);
+						Runtime.SetAt(CreateRows, Index, CollectionEntry);
+					}
+					else
+					{
+						Runtime.SetAt(CreateRows, Index, ItemLogic::CreateItem(Runtime));
+					}
+
+					Index = IntMath::Add(Index, 1);
+				}
+				else
+				{
+					break;
+				}
+			}
+
+			Inventory = InventoryLogic::CreateInventory2(Runtime, CreateRows, 8, 3);
+			break;
+		}
+		case 3:
+		{
+			const GameValue CreateRows = Runtime.Array(Kind::ArrayOfObject, 24);
+			const GameValue Collection = ItemLogic::CollectShopItems(Runtime, SaveGameLogic::CurrentClass(Runtime));
+			GameValue RowIndex = 0;
+
+			while (true)
+			{
+				if (RowIndex < 24)
+				{
+					const GameValue Equipment = Runtime.New(Kind::Equipment);
+					EquipmentLogic::InitializeEmptyEquipment(Runtime, Equipment);
+					Runtime.SetAt(CreateRows, RowIndex, Equipment);
+					const GameValue Row = Runtime.At(CreateRows, RowIndex);
+					const GameValue CollectionEntry =
+						Runtime.At(Collection, TextLayoutLogic::RandomBelow(Runtime, Runtime.Length(Collection)));
 					Runtime.Check(CollectionEntry, Kind::Item);
-					Runtime.SetAt(CreateRows, RowIndex, CollectionEntry);
+					Behavior::ItemCopyFrom(Runtime, Row, CollectionEntry);
+					RowIndex = IntMath::Add(RowIndex, 1);
 				}
 				else
 				{
-					Runtime.SetAt(CreateRows, RowIndex, ItemLogic::CreateItem(Runtime));
+					break;
 				}
+			}
 
-				RowIndex = IntMath::Add(RowIndex, 1);
-			}
-			else
-			{
-				break;
-			}
+			Inventory = InventoryLogic::CreateInventory2(Runtime, CreateRows, 8, 3);
+			break;
 		}
-
-		Inventory = InventoryLogic::CreateInventory2(Runtime, CreateRows, 8, 3);
-		break;
-	}
-	case 1:
-	{
-		const GameValue CreateRows = Runtime.Array(Kind::ArrayOfObject, 24);
-		GameValue RowIndex = 0;
-
-		while (true)
+		default:
 		{
-			if (RowIndex < Runtime.Length(CreateRows))
-			{
-				if (RowIndex < 3)
-				{
-					const GameValue Consumable = Runtime.New(Kind::Consumable);
-					ConsumableLogic::InitializeConsumable(Runtime, Consumable, RowIndex);
-					Runtime.SetAt(CreateRows, RowIndex, Consumable);
-				}
-				else
-				{
-					Runtime.SetAt(CreateRows, RowIndex, ItemLogic::CreateItem(Runtime));
-				}
-
-				RowIndex = IntMath::Add(RowIndex, 1);
-			}
-			else
-			{
-				break;
-			}
+			const GameValue Inventory2 = Runtime.New(Kind::Inventory);
+			InventoryLogic::InitializeInventoryGrid(Runtime, Inventory2, 8, 3);
+			Inventory = Inventory2;
+			break;
 		}
-
-		const GameValue Inventory2 = Runtime.New(Kind::Inventory);
-		InventoryLogic::InitializeInventory(Runtime, Inventory2, CreateRows, 8, 3);
-		Inventory = Inventory2;
-		break;
-	}
-	case 2:
-	{
-		const GameValue CreateRows = Runtime.Array(Kind::ArrayOfObject, 24);
-		const GameValue Collection = ItemLogic::CollectItemRewards(Runtime, SaveGameLogic::CurrentClass(Runtime));
-		GameValue Index = 0;
-
-		while (true)
-		{
-			if (Index < 24)
-			{
-				if (Index < Runtime.Length(Collection))
-				{
-					const GameValue CollectionEntry = Runtime.At(Collection, Index);
-					Runtime.Check(CollectionEntry, Kind::Item);
-					Runtime.SetAt(CreateRows, Index, CollectionEntry);
-				}
-				else
-				{
-					Runtime.SetAt(CreateRows, Index, ItemLogic::CreateItem(Runtime));
-				}
-
-				Index = IntMath::Add(Index, 1);
-			}
-			else
-			{
-				break;
-			}
-		}
-
-		Inventory = InventoryLogic::CreateInventory2(Runtime, CreateRows, 8, 3);
-		break;
-	}
-	case 3:
-	{
-		const GameValue CreateRows = Runtime.Array(Kind::ArrayOfObject, 24);
-		const GameValue Collection = ItemLogic::CollectShopItems(Runtime, SaveGameLogic::CurrentClass(Runtime));
-		GameValue RowIndex = 0;
-
-		while (true)
-		{
-			if (RowIndex < 24)
-			{
-				const GameValue Equipment = Runtime.New(Kind::Equipment);
-				EquipmentLogic::InitializeEmptyEquipment(Runtime, Equipment);
-				Runtime.SetAt(CreateRows, RowIndex, Equipment);
-				const GameValue Row = Runtime.At(CreateRows, RowIndex);
-				const GameValue CollectionEntry =
-					Runtime.At(Collection, TextLayoutLogic::RandomBelow(Runtime, Runtime.Length(Collection)));
-				Runtime.Check(CollectionEntry, Kind::Item);
-				Behavior::ItemCopyFrom(Runtime, Row, CollectionEntry);
-				RowIndex = IntMath::Add(RowIndex, 1);
-			}
-			else
-			{
-				break;
-			}
-		}
-
-		Inventory = InventoryLogic::CreateInventory2(Runtime, CreateRows, 8, 3);
-		break;
-	}
-	default:
-	{
-		const GameValue Inventory2 = Runtime.New(Kind::Inventory);
-		InventoryLogic::InitializeInventoryGrid(Runtime, Inventory2, 8, 3);
-		Inventory = Inventory2;
-		break;
-	}
 	}
 
 	Runtime.SetField(Self, FieldId::PricePanelLeftInventory, Inventory);
@@ -2310,10 +2431,9 @@ bool QuantityPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValu
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		const GameValue RepeatStep = Runtime.Field(Self, FieldId::QuantityPanelRepeatStep);
 		Runtime.SetField(Self,
@@ -2322,8 +2442,7 @@ bool QuantityPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValu
 				Runtime, RepeatStep, IntMath::Add(Runtime.Field(Self, FieldId::QuantityPanelQuantity), 1)));
 		return true;
 	}
-	case 2:
-	case 65536:
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		const GameValue RepeatDelay = Runtime.Field(Self, FieldId::QuantityPanelRepeatDelay);
 		Runtime.SetField(Self,
@@ -2332,7 +2451,8 @@ bool QuantityPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValu
 				Runtime, RepeatDelay, IntMath::Subtract(Runtime.Field(Self, FieldId::QuantityPanelQuantity), 1)));
 		return true;
 	}
-	default:
+	else
+	{
 		return true;
 	}
 }
@@ -2564,25 +2684,27 @@ void TradePanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context, G
 
 	switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
 	{
-	case 0:
-	{
-		DrawPart2 =
-			InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory), ScaledX2);
-		DrawPart3 = InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory), 8);
-		DrawPart = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory));
-		break;
-	}
-	case 1:
-	{
-		DrawPart2 =
-			InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory), ScaledX);
-		DrawPart3 =
-			InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory), AdjustedY);
-		DrawPart = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory));
-		break;
-	}
-	default:
-		break;
+		case 0:
+		{
+			DrawPart2 =
+				InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory), ScaledX2);
+			DrawPart3 = InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory), 8);
+			DrawPart = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory));
+			break;
+		}
+		case 1:
+		{
+			DrawPart2 =
+				InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory), ScaledX);
+			DrawPart3 =
+				InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory), AdjustedY);
+			DrawPart = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory));
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	const GameValue AdjustedSelectedValue = IntMath::Subtract(DrawPart2, 2);
@@ -2615,141 +2737,165 @@ bool TradePanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
 		{
-		case 0:
-			static_cast<void>(InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
-			return true;
-		case 1:
-		{
-			if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)) == 0)
+			case 0:
 			{
-				Runtime.SetField(Self, FieldId::TradePanelTradeMode, 0);
-				const GameValue ShopInventory = Runtime.Field(Self, FieldId::TradePanelShopInventory);
-				const GameValue Capacity =
-					InventoryLogic::Capacity(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory));
-				const GameValue Columns =
-					InventoryLogic::GetColumns(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory));
+				static_cast<void>(
+					InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
+				return true;
+			}
+			case 1:
+			{
+				if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)) == 0)
+				{
+					Runtime.SetField(Self, FieldId::TradePanelTradeMode, 0);
+					const GameValue ShopInventory = Runtime.Field(Self, FieldId::TradePanelShopInventory);
+					const GameValue Capacity =
+						InventoryLogic::Capacity(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory));
+					const GameValue Columns =
+						InventoryLogic::GetColumns(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory));
+					InventoryLogic::SelectCell(Runtime,
+						ShopInventory,
+						IntMath::Subtract(Capacity,
+							IntMath::Subtract(Columns,
+								InventoryLogic::GetSelection(
+									Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)))));
+				}
+
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
+	{
+		switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
+		{
+			case 0:
+			{
+				if (InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)) != 0)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self, FieldId::TradePanelTradeMode, 1);
+				const GameValue PlayerInventory = Runtime.Field(Self, FieldId::TradePanelPlayerInventory);
 				InventoryLogic::SelectCell(Runtime,
-					ShopInventory,
-					IntMath::Subtract(Capacity,
-						IntMath::Subtract(Columns,
-							InventoryLogic::GetSelection(
-								Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)))));
+					PlayerInventory,
+					InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
+				return true;
 			}
-
-			return true;
-		}
-		default:
-			return true;
-		}
-	}
-	case 2:
-	case 65536:
-	{
-		switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
-		{
-		case 0:
-		{
-			if (InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)) != 0)
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)));
+				return true;
+			}
+			default:
 			{
 				return true;
 			}
-
-			Runtime.SetField(Self, FieldId::TradePanelTradeMode, 1);
-			const GameValue PlayerInventory = Runtime.Field(Self, FieldId::TradePanelPlayerInventory);
-			InventoryLogic::SelectCell(Runtime,
-				PlayerInventory,
-				InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
-			return true;
-		}
-		case 1:
-			static_cast<void>(
-				InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)));
-			return true;
-		default:
-			return true;
 		}
 	}
-	case 4:
-	case 4096:
-		switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
-		{
-		case 0:
-			static_cast<void>(InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
-			return true;
-		case 1:
-			static_cast<void>(
-				InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)));
-			return true;
-		default:
-			return true;
-		}
-	case 8:
-	case 16384:
-		switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
-		{
-		case 0:
-			static_cast<void>(
-				InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
-			return true;
-		case 1:
-			static_cast<void>(
-				InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)));
-			return true;
-		default:
-			return true;
-		}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 4 || ButtonCode == 4096)
 	{
 		switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
 		{
-		case 0:
-		{
-			if (ItemLogic::IsEmpty(Runtime,
-					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory))) != 0)
+			case 0:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
+				return true;
+			}
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)));
+				return true;
+			}
+			default:
 			{
 				return true;
 			}
-
-			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-			const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-			UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime,
-				UpgradeOptions,
-				7,
-				InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
-			SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
-			return true;
 		}
-		case 1:
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
+	{
+		switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
 		{
-			if (ItemLogic::IsEmpty(Runtime,
-					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory))) ==
-				0)
+			case 0:
 			{
+				static_cast<void>(
+					InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
+				return true;
+			}
+			case 1:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)));
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
+	{
+		switch (int(Runtime.Field(Self, FieldId::TradePanelTradeMode)))
+		{
+			case 0:
+			{
+				if (ItemLogic::IsEmpty(Runtime,
+						InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory))) !=
+					0)
+				{
+					return true;
+				}
+
 				const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
 				const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
 				UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime,
 					UpgradeOptions,
-					6,
-					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)));
+					7,
+					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelShopInventory)));
 				SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
+				return true;
 			}
+			case 1:
+			{
+				if (ItemLogic::IsEmpty(Runtime,
+						InventoryLogic::SelectedItem(
+							Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory))) == 0)
+				{
+					const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+					const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+					UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime,
+						UpgradeOptions,
+						6,
+						InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::TradePanelPlayerInventory)));
+					SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
+				}
 
-			return true;
-		}
-		default:
-			return true;
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
 		}
 	}
-	default:
+	else
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
 	}

@@ -586,34 +586,33 @@ bool CombatLogic::HandleHeldKey(Engine& Runtime, GameValue Scene, GameValue Key)
 	GameValue Player = Runtime.Field(Scene, FieldId::CombatPlayer);
 	int Direction = -1;
 
-	switch (Key)
+	if (Key == 1 || Key == 1024)
 	{
-	case 1:
-	case 1024:
 		Direction = 3;
-		break;
-	case 2:
-	case 65536:
+	}
+	else if (Key == 2 || Key == 65536)
+	{
 		Direction = 1;
-		break;
-	case 4:
-	case 4096:
+	}
+	else if (Key == 4 || Key == 4096)
+	{
 		Direction = 2;
-		break;
-	case 8:
-	case 16384:
+	}
+	else if (Key == 8 || Key == 16384)
+	{
 		Direction = 0;
-		break;
-	case 16:
-	case 8192:
-
+	}
+	else if (Key == 16 || Key == 8192)
+	{
 		if (Behavior::CombatCanAct(Runtime, Scene))
 		{
 			Behavior::BattleUnitAttack(Runtime, Player);
 		}
 
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 
@@ -628,27 +627,36 @@ bool CombatLogic::HandleKey(Engine& Runtime, GameValue Scene, GameValue Key)
 
 	switch (Key)
 	{
-	case 64:
-	{
-		GameValue Menu = Behavior::CombatGetMenu(Runtime, Scene);
-		SceneLogic::OpenPanel(Runtime, Scene, Menu);
-		return true;
-	}
-
-	case 262144:
-		Slot = 0;
-		break;
-	case 524288:
-		Slot = 1;
-		break;
-	case 131072:
-		Slot = 2;
-		break;
-	case 2048:
-		Slot = 3;
-		break;
-	default:
-		return true;
+		case 64:
+		{
+			GameValue Menu = Behavior::CombatGetMenu(Runtime, Scene);
+			SceneLogic::OpenPanel(Runtime, Scene, Menu);
+			return true;
+		}
+		case 262144:
+		{
+			Slot = 0;
+			break;
+		}
+		case 524288:
+		{
+			Slot = 1;
+			break;
+		}
+		case 131072:
+		{
+			Slot = 2;
+			break;
+		}
+		case 2048:
+		{
+			Slot = 3;
+			break;
+		}
+		default:
+		{
+			return true;
+		}
 	}
 
 	if (Behavior::CombatCanAct(Runtime, Scene))
@@ -745,12 +753,17 @@ void CombatLogic::LoadStep(Engine& Runtime, GameValue Self, GameValue StepIndex)
 
 	switch (int(StepIndex))
 	{
-	case 1:
-		CombatLogic::LoadMap(Runtime, Self, Behavior::CombatCreateMapObject(Runtime, Self));
-		Runtime.SetField(Self, FieldId::CombatInterfaceImages, Behavior::CombatCreateInterfaceImages(Runtime, Self));
-		return;
-	default:
-		return;
+		case 1:
+		{
+			CombatLogic::LoadMap(Runtime, Self, Behavior::CombatCreateMapObject(Runtime, Self));
+			Runtime.SetField(
+				Self, FieldId::CombatInterfaceImages, Behavior::CombatCreateInterfaceImages(Runtime, Self));
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1502,50 +1515,52 @@ void SoundPromptLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 
 	switch (int(Runtime.Field(Self, FieldId::SoundPromptStartTicks)))
 	{
-	case 0:
-	{
-		const GameValue Index = IntMath::Multiply(Runtime.Length(DynastyAppLogic::GetStartupMessages(Runtime)), 24);
-		GameValue Index2 = IntMath::ShiftRight(IntMath::Subtract(GameLoopLogic::ScreenHeight(Runtime), Index), 1);
-
-		for (GameValue DrawPart = 0; DrawPart < Runtime.Length(DynastyAppLogic::GetStartupMessages(Runtime));
-			DrawPart = IntMath::Add(DrawPart, 1))
+		case 0:
 		{
-			if (DrawPart == Runtime.Field(Self, FieldId::SoundPromptSelection))
+			const GameValue Index = IntMath::Multiply(Runtime.Length(DynastyAppLogic::GetStartupMessages(Runtime)), 24);
+			GameValue Index2 = IntMath::ShiftRight(IntMath::Subtract(GameLoopLogic::ScreenHeight(Runtime), Index), 1);
+
+			for (GameValue DrawPart = 0; DrawPart < Runtime.Length(DynastyAppLogic::GetStartupMessages(Runtime));
+				DrawPart = IntMath::Add(DrawPart, 1))
 			{
-				DrawingContextLogic::SetColor(Runtime, Context, -1);
-			}
-			else
-			{
-				DrawingContextLogic::SetColor(Runtime, Context, -10197916);
+				if (DrawPart == Runtime.Field(Self, FieldId::SoundPromptSelection))
+				{
+					DrawingContextLogic::SetColor(Runtime, Context, -1);
+				}
+				else
+				{
+					DrawingContextLogic::SetColor(Runtime, Context, -10197916);
+				}
+
+				const GameValue StartupMessages = Runtime.At(DynastyAppLogic::GetStartupMessages(Runtime), DrawPart);
+				DrawingContextLogic::DrawString(Runtime,
+					Context,
+					StartupMessages,
+					IntMath::ShiftRight(PanelLogic::GetWidth(Runtime, Self), 1),
+					Index2,
+					3);
+				Index2 = IntMath::Add(Index2, 24);
 			}
 
-			const GameValue StartupMessages = Runtime.At(DynastyAppLogic::GetStartupMessages(Runtime), DrawPart);
+			break;
+		}
+		case 1:
+		{
+			DrawingContextLogic::SetColor(Runtime, Context, RenderColors::White);
+			const GameValue Text = Runtime.Intern(GameMessages::SoundPromptDrawLabel);
+			const GameValue ScaledValue = IntMath::ShiftRight(PanelLogic::GetWidth(Runtime, Self), 1);
 			DrawingContextLogic::DrawString(Runtime,
 				Context,
-				StartupMessages,
-				IntMath::ShiftRight(PanelLogic::GetWidth(Runtime, Self), 1),
-				Index2,
-				3);
-			Index2 = IntMath::Add(Index2, 24);
+				Text,
+				ScaledValue,
+				IntMath::ShiftRight(IntMath::Subtract(PanelLogic::GetHeight(Runtime, Self), 4), 1),
+				33);
+			break;
 		}
-
-		break;
-	}
-	case 1:
-	{
-		DrawingContextLogic::SetColor(Runtime, Context, RenderColors::White);
-		const GameValue Text = Runtime.Intern(GameMessages::SoundPromptDrawLabel);
-		const GameValue ScaledValue = IntMath::ShiftRight(PanelLogic::GetWidth(Runtime, Self), 1);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			Text,
-			ScaledValue,
-			IntMath::ShiftRight(IntMath::Subtract(PanelLogic::GetHeight(Runtime, Self), 4), 1),
-			33);
-		break;
-	}
-	default:
-		break;
+		default:
+		{
+			break;
+		}
 	}
 
 	DrawingContextLogic::SetColor(Runtime, Context, -1);
@@ -1577,10 +1592,10 @@ bool SoundPromptLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 	GameLoopLogic::ClearHeldKey(Runtime, GameLoopLogic::Instance(Runtime), 16384);
 	GameLoopLogic::ClearHeldKey(Runtime, GameLoopLogic::Instance(Runtime), 65536);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		if (Runtime.Field(Self, FieldId::SoundPromptStartTicks) != 0)
 		{
 			return true;
@@ -1595,8 +1610,8 @@ bool SoundPromptLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 			FieldId::SoundPromptSelection,
 			IntMath::Subtract(Runtime.Field(Self, FieldId::SoundPromptSelection), 1));
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		if (Runtime.Field(Self, FieldId::SoundPromptStartTicks) != 0)
 		{
@@ -1614,22 +1629,26 @@ bool SoundPromptLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 			Self, FieldId::SoundPromptSelection, IntMath::Add(Runtime.Field(Self, FieldId::SoundPromptSelection), 1));
 		return true;
 	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		if (Runtime.Field(Self, FieldId::SoundPromptStartTicks) == 0)
 		{
 			switch (int(Runtime.Field(Self, FieldId::SoundPromptSelection)))
 			{
-			case 0:
-				GameLoopLogic::ClosePauseOverlay(Runtime, GameLoopLogic::Instance(Runtime));
-				return true;
-			case 1:
-				Runtime.SetField(Self, FieldId::SoundPromptStartTicks, 1);
-				return true;
-			default:
-				return true;
+				case 0:
+				{
+					GameLoopLogic::ClosePauseOverlay(Runtime, GameLoopLogic::Instance(Runtime));
+					return true;
+				}
+				case 1:
+				{
+					Runtime.SetField(Self, FieldId::SoundPromptStartTicks, 1);
+					return true;
+				}
+				default:
+				{
+					return true;
+				}
 			}
 		}
 
@@ -1639,7 +1658,8 @@ bool SoundPromptLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 		GameLoopLogic::ClosePauseOverlay(Runtime, GameLoopLogic::Instance(Runtime));
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		if (Runtime.Field(Self, FieldId::SoundPromptStartTicks) == 0)
 		{
 			GameLoopLogic::ClosePauseOverlay(Runtime, GameLoopLogic::Instance(Runtime));
@@ -1650,7 +1670,9 @@ bool SoundPromptLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 		}
 
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -1724,42 +1746,48 @@ void StorySceneLogic::AdvanceIntro(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::StorySceneIntroOffset)))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::StorySceneIntroTicks) < 16777215)
+		case 0:
 		{
-			Runtime.SetField(Self,
-				FieldId::StorySceneIntroTicks,
-				std::min<GameValue>(
-					16777215, IntMath::Add(Runtime.Field(Self, FieldId::StorySceneIntroTicks), 1052688)));
+			if (Runtime.Field(Self, FieldId::StorySceneIntroTicks) < 16777215)
+			{
+				Runtime.SetField(Self,
+					FieldId::StorySceneIntroTicks,
+					std::min<GameValue>(
+						16777215, IntMath::Add(Runtime.Field(Self, FieldId::StorySceneIntroTicks), 1052688)));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::StorySceneIntroOffset, 1);
 			return;
 		}
-
-		Runtime.SetField(Self, FieldId::StorySceneIntroOffset, 1);
-		return;
-	case 1:
-	{
-		const GameValue IntegerOperand = Runtime.Field(Self, FieldId::StorySceneIntroStep);
-
-		if (IntegerOperand < GameLoopLogic::TicksPerSecond(Runtime))
+		case 1:
 		{
-			Runtime.SetField(
-				Self, FieldId::StorySceneIntroStep, IntMath::Add(Runtime.Field(Self, FieldId::StorySceneIntroStep), 1));
+			const GameValue IntegerOperand = Runtime.Field(Self, FieldId::StorySceneIntroStep);
+
+			if (IntegerOperand < GameLoopLogic::TicksPerSecond(Runtime))
+			{
+				Runtime.SetField(Self,
+					FieldId::StorySceneIntroStep,
+					IntMath::Add(Runtime.Field(Self, FieldId::StorySceneIntroStep), 1));
+				return;
+			}
+
+			if (Runtime.Field(Self, FieldId::StorySceneIntroTicks) > 0)
+			{
+				Runtime.SetField(Self,
+					FieldId::StorySceneIntroTicks,
+					std::max<GameValue>(
+						0, IntMath::Subtract(Runtime.Field(Self, FieldId::StorySceneIntroTicks), 1052688)));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::StorySceneIntroOffset, 2);
 			return;
 		}
-
-		if (Runtime.Field(Self, FieldId::StorySceneIntroTicks) > 0)
+		default:
 		{
-			Runtime.SetField(Self,
-				FieldId::StorySceneIntroTicks,
-				std::max<GameValue>(0, IntMath::Subtract(Runtime.Field(Self, FieldId::StorySceneIntroTicks), 1052688)));
 			return;
 		}
-
-		Runtime.SetField(Self, FieldId::StorySceneIntroOffset, 2);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -1871,13 +1899,17 @@ bool StorySceneLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 
 	switch (int(Button))
 	{
-	case 64:
-		StorySceneLogic::FinishEvent(Runtime, Self);
-		Runtime.SetField(Self, FieldId::StorySceneNextEvent, 0);
-		return true;
-	default:
-		static_cast<void>(PanelLogic::HandleKey(Runtime, Self, Button));
-		return true;
+		case 64:
+		{
+			StorySceneLogic::FinishEvent(Runtime, Self);
+			Runtime.SetField(Self, FieldId::StorySceneNextEvent, 0);
+			return true;
+		}
+		default:
+		{
+			static_cast<void>(PanelLogic::HandleKey(Runtime, Self, Button));
+			return true;
+		}
 	}
 }
 
@@ -1960,80 +1992,83 @@ void StorySceneLogic::LoadStep(Engine& Runtime, GameValue Self, GameValue StepIn
 
 	switch (int(StepIndex))
 	{
-	case 1:
-	{
-		const GameValue InteractiveObject = Runtime.New(Kind::InteractiveObject);
-		const GameValue StoryScript = Runtime.Field(Self, FieldId::StorySceneStoryData);
-		InteractiveObjectLogic::InitializeInteractiveObjectFromScriptResource(Runtime,
-			InteractiveObject,
-			ResourceCacheLogic::LoadScriptResource(
-				Runtime, Runtime.Field(StoryScript, FieldId::StoryDataResourceName)));
-		Runtime.SetField(Self, FieldId::StorySceneInteractiveObject, InteractiveObject);
-		Behavior::InteractiveObjectOnAttach(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
-		const GameValue RangeMathF =
-			InteractiveObjectLogic::GetRange(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
-		const GameValue StoryDataEntry = Runtime.At(
-			Runtime.Field(Runtime.Field(Self, FieldId::StorySceneStoryData), FieldId::StoryDataSpeakerIds), 0);
-		const GameValue Index = 0;
-		const GameValue StoryScript2 = Runtime.Field(Self, FieldId::StorySceneStoryData);
-		RangeMathLogic::ClampPosition(Runtime,
-			RangeMathF,
-			StoryDataEntry,
-			Runtime.At(Runtime.Field(StoryScript2, FieldId::StoryDataPortraitIds), Index));
-		const GameValue ActorGroup = InteractiveObjectLogic::CreateActorGroup2(
-			Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject), Self);
-
-		for (GameValue SizeVectorAIndex = 0; SizeVectorAIndex < ActorGroupLogic::ObjectCount(Runtime, ActorGroup);
-			SizeVectorAIndex = IntMath::Add(SizeVectorAIndex, 1))
+		case 1:
 		{
-			Behavior::WorldObjectSetActive(
-				Runtime, ActorGroupLogic::ObjectAt(Runtime, ActorGroup, SizeVectorAIndex), 0);
+			const GameValue InteractiveObject = Runtime.New(Kind::InteractiveObject);
+			const GameValue StoryScript = Runtime.Field(Self, FieldId::StorySceneStoryData);
+			InteractiveObjectLogic::InitializeInteractiveObjectFromScriptResource(Runtime,
+				InteractiveObject,
+				ResourceCacheLogic::LoadScriptResource(
+					Runtime, Runtime.Field(StoryScript, FieldId::StoryDataResourceName)));
+			Runtime.SetField(Self, FieldId::StorySceneInteractiveObject, InteractiveObject);
+			Behavior::InteractiveObjectOnAttach(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
+			const GameValue RangeMathF =
+				InteractiveObjectLogic::GetRange(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
+			const GameValue StoryDataEntry = Runtime.At(
+				Runtime.Field(Runtime.Field(Self, FieldId::StorySceneStoryData), FieldId::StoryDataSpeakerIds), 0);
+			const GameValue Index = 0;
+			const GameValue StoryScript2 = Runtime.Field(Self, FieldId::StorySceneStoryData);
+			RangeMathLogic::ClampPosition(Runtime,
+				RangeMathF,
+				StoryDataEntry,
+				Runtime.At(Runtime.Field(StoryScript2, FieldId::StoryDataPortraitIds), Index));
+			const GameValue ActorGroup = InteractiveObjectLogic::CreateActorGroup2(
+				Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject), Self);
+
+			for (GameValue SizeVectorAIndex = 0; SizeVectorAIndex < ActorGroupLogic::ObjectCount(Runtime, ActorGroup);
+				SizeVectorAIndex = IntMath::Add(SizeVectorAIndex, 1))
+			{
+				Behavior::WorldObjectSetActive(
+					Runtime, ActorGroupLogic::ObjectAt(Runtime, ActorGroup, SizeVectorAIndex), 0);
+			}
+
+			return;
 		}
-
-		return;
-	}
-	case 5:
-	{
-		const GameValue Count =
-			Runtime.Length(Runtime.Field(Runtime.Field(Self, FieldId::StorySceneStoryData), FieldId::StoryDataLines));
-		Runtime.SetField(Self, FieldId::StorySceneStoryObjects, Runtime.Array(Kind::ArrayOfObject, Count));
-
-		for (GameValue Index = 0; Index < Count; Index = IntMath::Add(Index, 1))
+		case 5:
 		{
-			const GameValue StoryObjects = Runtime.Field(Self, FieldId::StorySceneStoryObjects);
-			const GameValue StoryObject = Runtime.New(Kind::StoryObject);
-			StoryObjectLogic::InitializeStoryObject(Runtime, StoryObject, Self, Index);
-			Runtime.SetAt(StoryObjects, Index, StoryObject);
-			Behavior::AnimatedObjectOnAttach(
-				Runtime, Runtime.At(Runtime.Field(Self, FieldId::StorySceneStoryObjects), Index));
-		}
+			const GameValue Count = Runtime.Length(
+				Runtime.Field(Runtime.Field(Self, FieldId::StorySceneStoryData), FieldId::StoryDataLines));
+			Runtime.SetField(Self, FieldId::StorySceneStoryObjects, Runtime.Array(Kind::ArrayOfObject, Count));
 
-		return;
-	}
-	case 7:
-	{
-		for (GameValue RowIndex = 0; RowIndex < Runtime.Length(Runtime.Field(Self, FieldId::StorySceneStoryObjects));
-			RowIndex = IntMath::Add(RowIndex, 1))
+			for (GameValue Index = 0; Index < Count; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue StoryObjects = Runtime.Field(Self, FieldId::StorySceneStoryObjects);
+				const GameValue StoryObject = Runtime.New(Kind::StoryObject);
+				StoryObjectLogic::InitializeStoryObject(Runtime, StoryObject, Self, Index);
+				Runtime.SetAt(StoryObjects, Index, StoryObject);
+				Behavior::AnimatedObjectOnAttach(
+					Runtime, Runtime.At(Runtime.Field(Self, FieldId::StorySceneStoryObjects), Index));
+			}
+
+			return;
+		}
+		case 7:
 		{
-			const GameValue ActorGroupListCAt = InteractiveObjectLogic::GetActorGroupAt(
-				Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject), 1);
-			static_cast<void>(ActorGroupLogic::SelectWorldObject(Runtime,
-				ActorGroupListCAt,
-				Runtime.At(Runtime.Field(Self, FieldId::StorySceneStoryObjects), RowIndex)));
-		}
+			for (GameValue RowIndex = 0;
+				RowIndex < Runtime.Length(Runtime.Field(Self, FieldId::StorySceneStoryObjects));
+				RowIndex = IntMath::Add(RowIndex, 1))
+			{
+				const GameValue ActorGroupListCAt = InteractiveObjectLogic::GetActorGroupAt(
+					Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject), 1);
+				static_cast<void>(ActorGroupLogic::SelectWorldObject(Runtime,
+					ActorGroupListCAt,
+					Runtime.At(Runtime.Field(Self, FieldId::StorySceneStoryObjects), RowIndex)));
+			}
 
-		return;
-	}
-	case 9:
-	{
-		const GameValue Instance = GameLoopLogic::Instance(Runtime);
-		const GameValue LoadingOrder = Runtime.Static(Kind::StoryScene, Shared::StorySceneLoadingOrder);
-		GameLoopLogic::SelectMusic(
-			Runtime, Instance, Runtime.At(LoadingOrder, Runtime.Field(Self, FieldId::StorySceneEventIndex)));
-		return;
-	}
-	default:
-		return;
+			return;
+		}
+		case 9:
+		{
+			const GameValue Instance = GameLoopLogic::Instance(Runtime);
+			const GameValue LoadingOrder = Runtime.Static(Kind::StoryScene, Shared::StorySceneLoadingOrder);
+			GameLoopLogic::SelectMusic(
+				Runtime, Instance, Runtime.At(LoadingOrder, Runtime.Field(Self, FieldId::StorySceneEventIndex)));
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -2062,167 +2097,172 @@ void StorySceneLogic::OnTick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::StorySceneDialogueMode)))
 	{
-	case 0:
-	{
-		InteractiveObjectLogic::Tick(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
-		GameValue Index = 0;
-		GameValue Matches = 0;
-
-		for (GameValue RowIndex = 0; RowIndex < Runtime.Length(Runtime.Field(Self, FieldId::StorySceneStoryObjects));
-			RowIndex = IntMath::Add(RowIndex, 1))
+		case 0:
 		{
-			if (StoryObjectLogic::IsActive(
-					Runtime, Runtime.At(Runtime.Field(Self, FieldId::StorySceneStoryObjects), RowIndex)) != 0)
+			InteractiveObjectLogic::Tick(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
+			GameValue Index = 0;
+			GameValue Matches = 0;
+
+			for (GameValue RowIndex = 0;
+				RowIndex < Runtime.Length(Runtime.Field(Self, FieldId::StorySceneStoryObjects));
+				RowIndex = IntMath::Add(RowIndex, 1))
 			{
-				Index = IntMath::Add(Index, 1);
+				if (StoryObjectLogic::IsActive(
+						Runtime, Runtime.At(Runtime.Field(Self, FieldId::StorySceneStoryObjects), RowIndex)) != 0)
+				{
+					Index = IntMath::Add(Index, 1);
+				}
+				else
+				{
+					const GameValue StoryObjectEntry =
+						Runtime.At(Runtime.Field(Self, FieldId::StorySceneStoryObjects), RowIndex);
+					StoryObjectLogic::LoadEvent(
+						Runtime, StoryObjectEntry, Runtime.Field(Self, FieldId::StorySceneDialogueIndex));
+				}
+			}
+
+			ActorGroupLogic::Enable(Runtime,
+				InteractiveObjectLogic::GetActorGroupAt(
+					Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject), 1));
+			const GameValue RangeMathF =
+				InteractiveObjectLogic::GetRange(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
+			const GameValue StoryScript = Runtime.Field(Self, FieldId::StorySceneStoryData);
+			const GameValue DialogueIndex = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
+			const GameValue SpeakerIdEntry =
+				Runtime.At(Runtime.Field(StoryScript, FieldId::StoryDataSpeakerIds), DialogueIndex);
+			const GameValue StoryScript2 = Runtime.Field(Self, FieldId::StorySceneStoryData);
+			const GameValue DialogueIndex2 = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
+			const GameValue PortraitIdEntry =
+				Runtime.At(Runtime.Field(StoryScript2, FieldId::StoryDataPortraitIds), DialogueIndex2);
+
+			if (RangeMathLogic::GetX(Runtime, RangeMathF) == SpeakerIdEntry &&
+				RangeMathLogic::GetY(Runtime, RangeMathF) == PortraitIdEntry)
+			{
+				Matches = 1;
 			}
 			else
 			{
-				const GameValue StoryObjectEntry =
-					Runtime.At(Runtime.Field(Self, FieldId::StorySceneStoryObjects), RowIndex);
-				StoryObjectLogic::LoadEvent(
-					Runtime, StoryObjectEntry, Runtime.Field(Self, FieldId::StorySceneDialogueIndex));
-			}
-		}
+				GameValue X = RangeMathLogic::GetX(Runtime, RangeMathF);
+				GameValue Y = RangeMathLogic::GetY(Runtime, RangeMathF);
 
-		ActorGroupLogic::Enable(Runtime,
-			InteractiveObjectLogic::GetActorGroupAt(
-				Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject), 1));
-		const GameValue RangeMathF =
-			InteractiveObjectLogic::GetRange(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
-		const GameValue StoryScript = Runtime.Field(Self, FieldId::StorySceneStoryData);
-		const GameValue DialogueIndex = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
-		const GameValue SpeakerIdEntry =
-			Runtime.At(Runtime.Field(StoryScript, FieldId::StoryDataSpeakerIds), DialogueIndex);
-		const GameValue StoryScript2 = Runtime.Field(Self, FieldId::StorySceneStoryData);
-		const GameValue DialogueIndex2 = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
-		const GameValue PortraitIdEntry =
-			Runtime.At(Runtime.Field(StoryScript2, FieldId::StoryDataPortraitIds), DialogueIndex2);
-
-		if (RangeMathLogic::GetX(Runtime, RangeMathF) == SpeakerIdEntry &&
-			RangeMathLogic::GetY(Runtime, RangeMathF) == PortraitIdEntry)
-		{
-			Matches = 1;
-		}
-		else
-		{
-			GameValue X = RangeMathLogic::GetX(Runtime, RangeMathF);
-			GameValue Y = RangeMathLogic::GetY(Runtime, RangeMathF);
-
-			if (RangeMathLogic::GetX(Runtime, RangeMathF) != SpeakerIdEntry)
-			{
-				if (RangeMathLogic::GetX(Runtime, RangeMathF) > SpeakerIdEntry)
+				if (RangeMathLogic::GetX(Runtime, RangeMathF) != SpeakerIdEntry)
 				{
-					X = std::max<GameValue>(SpeakerIdEntry, IntMath::Subtract(X, 4));
+					if (RangeMathLogic::GetX(Runtime, RangeMathF) > SpeakerIdEntry)
+					{
+						X = std::max<GameValue>(SpeakerIdEntry, IntMath::Subtract(X, 4));
+					}
+					else
+					{
+						X = std::min<GameValue>(SpeakerIdEntry, IntMath::Add(X, 4));
+					}
 				}
-				else
+
+				if (RangeMathLogic::GetY(Runtime, RangeMathF) != PortraitIdEntry)
 				{
-					X = std::min<GameValue>(SpeakerIdEntry, IntMath::Add(X, 4));
+					if (RangeMathLogic::GetY(Runtime, RangeMathF) > PortraitIdEntry)
+					{
+						Y = std::max<GameValue>(PortraitIdEntry, IntMath::Subtract(Y, 4));
+					}
+					else
+					{
+						Y = std::min<GameValue>(PortraitIdEntry, IntMath::Add(Y, 4));
+					}
 				}
+
+				RangeMathLogic::ClampPosition(Runtime, RangeMathF, X, Y);
 			}
 
-			if (RangeMathLogic::GetY(Runtime, RangeMathF) != PortraitIdEntry)
-			{
-				if (RangeMathLogic::GetY(Runtime, RangeMathF) > PortraitIdEntry)
-				{
-					Y = std::max<GameValue>(PortraitIdEntry, IntMath::Subtract(Y, 4));
-				}
-				else
-				{
-					Y = std::min<GameValue>(PortraitIdEntry, IntMath::Add(Y, 4));
-				}
-			}
-
-			RangeMathLogic::ClampPosition(Runtime, RangeMathF, X, Y);
-		}
-
-		if (Index < Runtime.Length(Runtime.Field(Self, FieldId::StorySceneStoryObjects)))
-		{
-			return;
-		}
-
-		if (Matches == 0)
-		{
-			return;
-		}
-
-		const GameValue StoryScript3 = Runtime.Field(Self, FieldId::StorySceneStoryData);
-		const GameValue DialogueIndex3 = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
-
-		if (Runtime.At(Runtime.Field(StoryScript3, FieldId::StoryDataEventTimes), DialogueIndex3) < 0)
-		{
-			const GameValue DialogueIndex4 = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
-
-			if (DialogueIndex4 >= Runtime.Field(Self, FieldId::StorySceneDialogueStep))
-			{
-				StorySceneLogic::FinishEvent(Runtime, Self);
-				return;
-			}
-
-			Runtime.SetField(Self, FieldId::StorySceneDialogueMode, 0);
-			StorySceneLogic::StartEvent(Runtime, Self);
-			return;
-		}
-
-		Runtime.SetField(Self, FieldId::StorySceneDialogueMode, 1);
-		const GameValue StoryScript4 = Runtime.Field(Self, FieldId::StorySceneStoryData);
-		const GameValue DialogueIndex5 = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
-		const GameValue EventTimeEntry =
-			Runtime.At(Runtime.Field(StoryScript4, FieldId::StoryDataEventTimes), DialogueIndex5);
-		const GameValue StoryDialogue = Runtime.New(Kind::StoryDialogue);
-		StoryDialogueLogic::InitializeStoryDialogue(Runtime,
-			StoryDialogue,
-			Self,
-			EventTimeEntry,
-			Runtime.At(
-				Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEventTimers),
-				EventTimeEntry));
-		static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, StoryDialogue));
-		return;
-	}
-	case 1:
-		InteractiveObjectLogic::Tick(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
-		return;
-	case 2:
-	{
-		InteractiveObjectLogic::Tick(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
-
-		if (Runtime.Field(Self, FieldId::StorySceneNextEvent) <= 0)
-		{
-			Behavior::StoryScenePrepareStory(Runtime, Self);
-
-			if (Runtime.Field(Self, FieldId::StorySceneEventIndex) != 30)
+			if (Index < Runtime.Length(Runtime.Field(Self, FieldId::StorySceneStoryObjects)))
 			{
 				return;
 			}
 
-			ItemRewardsLogic::UpdateProgress(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 47);
+			if (Matches == 0)
+			{
+				return;
+			}
+
+			const GameValue StoryScript3 = Runtime.Field(Self, FieldId::StorySceneStoryData);
+			const GameValue DialogueIndex3 = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
+
+			if (Runtime.At(Runtime.Field(StoryScript3, FieldId::StoryDataEventTimes), DialogueIndex3) < 0)
+			{
+				const GameValue DialogueIndex4 = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
+
+				if (DialogueIndex4 >= Runtime.Field(Self, FieldId::StorySceneDialogueStep))
+				{
+					StorySceneLogic::FinishEvent(Runtime, Self);
+					return;
+				}
+
+				Runtime.SetField(Self, FieldId::StorySceneDialogueMode, 0);
+				StorySceneLogic::StartEvent(Runtime, Self);
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::StorySceneDialogueMode, 1);
+			const GameValue StoryScript4 = Runtime.Field(Self, FieldId::StorySceneStoryData);
+			const GameValue DialogueIndex5 = Runtime.Field(Self, FieldId::StorySceneDialogueIndex);
+			const GameValue EventTimeEntry =
+				Runtime.At(Runtime.Field(StoryScript4, FieldId::StoryDataEventTimes), DialogueIndex5);
+			const GameValue StoryDialogue = Runtime.New(Kind::StoryDialogue);
+			StoryDialogueLogic::InitializeStoryDialogue(Runtime,
+				StoryDialogue,
+				Self,
+				EventTimeEntry,
+				Runtime.At(Runtime.Field(
+							   Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextEventTimers),
+					EventTimeEntry));
+			static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, StoryDialogue));
 			return;
 		}
+		case 1:
+		{
+			InteractiveObjectLogic::Tick(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
+			return;
+		}
+		case 2:
+		{
+			InteractiveObjectLogic::Tick(Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject));
 
-		Runtime.SetField(Self,
-			FieldId::StorySceneNextEvent,
-			IntMath::Subtract(Runtime.Field(Self, FieldId::StorySceneNextEvent), 1));
-		const GameValue Sum = IntMath::Add(416,
-			TextLayoutLogic::RandomInRange(
-				Runtime, RandomRules::StorySceneOnTickMinimum, RandomRules::StorySceneOnTickMaximum));
-		const GameValue Difference = IntMath::Subtract(
-			243, TextLayoutLogic::RandomInRange(Runtime, 0, RandomRules::StorySceneOnTickMaximumStep2));
-		const GameValue ActorGroupListCAt = InteractiveObjectLogic::GetActorGroupAt(
-			Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject), 2);
-		const GameValue ShadowCurse = Runtime.New(Kind::ShadowCurse);
-		ShadowCurseLogic::InitializeShadowCurseFromText(Runtime,
-			ShadowCurse,
-			Runtime.At(Runtime.Static(Kind::BattleEffect, Shared::BattleEffectFrameTexts), 7),
-			Sum,
-			Difference,
-			0,
-			1);
-		static_cast<void>(ActorGroupLogic::SelectWorldObject(Runtime, ActorGroupListCAt, ShadowCurse));
-		return;
-	}
-	default:
-		return;
+			if (Runtime.Field(Self, FieldId::StorySceneNextEvent) <= 0)
+			{
+				Behavior::StoryScenePrepareStory(Runtime, Self);
+
+				if (Runtime.Field(Self, FieldId::StorySceneEventIndex) != 30)
+				{
+					return;
+				}
+
+				ItemRewardsLogic::UpdateProgress(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 47);
+				return;
+			}
+
+			Runtime.SetField(Self,
+				FieldId::StorySceneNextEvent,
+				IntMath::Subtract(Runtime.Field(Self, FieldId::StorySceneNextEvent), 1));
+			const GameValue Sum = IntMath::Add(416,
+				TextLayoutLogic::RandomInRange(
+					Runtime, RandomRules::StorySceneOnTickMinimum, RandomRules::StorySceneOnTickMaximum));
+			const GameValue Difference = IntMath::Subtract(
+				243, TextLayoutLogic::RandomInRange(Runtime, 0, RandomRules::StorySceneOnTickMaximumStep2));
+			const GameValue ActorGroupListCAt = InteractiveObjectLogic::GetActorGroupAt(
+				Runtime, Runtime.Field(Self, FieldId::StorySceneInteractiveObject), 2);
+			const GameValue ShadowCurse = Runtime.New(Kind::ShadowCurse);
+			ShadowCurseLogic::InitializeShadowCurseFromText(Runtime,
+				ShadowCurse,
+				Runtime.At(Runtime.Static(Kind::BattleEffect, Shared::BattleEffectFrameTexts), 7),
+				Sum,
+				Difference,
+				0,
+				1);
+			static_cast<void>(ActorGroupLogic::SelectWorldObject(Runtime, ActorGroupListCAt, ShadowCurse));
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -2230,45 +2270,50 @@ void StorySceneLogic::PrepareStory(Engine& Runtime, GameValue Self)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Runtime.Field(Self, FieldId::StorySceneEventIndex)))
-	{
-	case 1:
-	{
-		if (SaveGameLogic::CurrentClass(Runtime) < 2)
-		{
-			const GameValue StoryScene = Runtime.New(Kind::StoryScene);
-			StorySceneLogic::InitializeStoryScene(Runtime, StoryScene, 2, 0);
-			GameLoopLogic::RequestScene(Runtime, StoryScene);
-			return;
-		}
+	const int EventIndex = int(Runtime.Field(Self, FieldId::StorySceneEventIndex));
 
-		const GameValue StoryScene2 = Runtime.New(Kind::StoryScene);
-		StorySceneLogic::InitializeStoryScene(Runtime, StoryScene2, 28, 0);
-		GameLoopLogic::RequestScene(Runtime, StoryScene2);
-		return;
-	}
-	case 2:
-	case 28:
+	if (EventIndex == 2 || EventIndex == 28)
 	{
 		const GameValue CombatTutorial = Runtime.New(Kind::CombatTutorial);
 		CombatTutorialLogic::InitializeCombatTutorial(Runtime, CombatTutorial);
 		GameLoopLogic::RequestScene(Runtime, CombatTutorial);
 		return;
 	}
-	case 3:
-	case 29:
+	else if (EventIndex == 3 || EventIndex == 29)
 	{
 		const GameValue StoryScene = Runtime.New(Kind::StoryScene);
 		StorySceneLogic::InitializeStoryScene(Runtime, StoryScene, 4, 0);
 		GameLoopLogic::RequestScene(Runtime, StoryScene);
 		return;
 	}
-	case 4:
-		SaveGameLogic::ClearSlot(Runtime);
-		GameLoopLogic::RequestScene(Runtime, MovementLogic::CreateMovement3(Runtime));
-		return;
-	default:
-		return;
+
+	switch (EventIndex)
+	{
+		case 1:
+		{
+			if (SaveGameLogic::CurrentClass(Runtime) < 2)
+			{
+				const GameValue StoryScene = Runtime.New(Kind::StoryScene);
+				StorySceneLogic::InitializeStoryScene(Runtime, StoryScene, 2, 0);
+				GameLoopLogic::RequestScene(Runtime, StoryScene);
+				return;
+			}
+
+			const GameValue StoryScene2 = Runtime.New(Kind::StoryScene);
+			StorySceneLogic::InitializeStoryScene(Runtime, StoryScene2, 28, 0);
+			GameLoopLogic::RequestScene(Runtime, StoryScene2);
+			return;
+		}
+		case 4:
+		{
+			SaveGameLogic::ClearSlot(Runtime);
+			GameLoopLogic::RequestScene(Runtime, MovementLogic::CreateMovement3(Runtime));
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -2316,232 +2361,234 @@ void StorySlidesLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 
 	switch (int(Runtime.Field(Self, FieldId::StorySlidesPhase)))
 	{
-	case 0:
-	{
-		const GameValue SlideOrder4 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry =
-			IntMath::ShiftRight(Runtime.At(SlideOrder4, Runtime.Field(Self, FieldId::StorySlidesFade)), 1);
-		const GameValue SlideOrder5 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry2 =
-			IntMath::ShiftRight(Runtime.At(SlideOrder5, Runtime.Field(Self, FieldId::StorySlidesFade)), 2);
-		const GameValue SlideOrder6 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		DrawingContextLogic::SetRgb(Runtime,
-			Context,
-			FadeEntry,
-			FadeEntry2,
-			IntMath::ShiftRight(Runtime.At(SlideOrder6, Runtime.Field(Self, FieldId::StorySlidesFade)), 2));
-		const GameValue CurrentCaption = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		const GameValue AdjustedScaledValue = IntMath::Subtract(ScaledScreenWidth, 1);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption,
-			AdjustedScaledValue,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		const GameValue CurrentCaption2 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		const GameValue AdjustedScaledValue2 = IntMath::Add(ScaledScreenWidth, 1);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption2,
-			AdjustedScaledValue2,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		const GameValue CurrentCaption3 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption3,
-			ScaledScreenWidth,
-			IntMath::Subtract(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
-			3);
-		const GameValue CurrentCaption4 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption4,
-			ScaledScreenWidth,
-			IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
-			3);
-		const GameValue SlideOrder7 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry3 = Runtime.At(SlideOrder7, Runtime.Field(Self, FieldId::StorySlidesFade));
-		const GameValue SlideOrder8 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry4 =
-			IntMath::ShiftRight(Runtime.At(SlideOrder8, Runtime.Field(Self, FieldId::StorySlidesFade)), 1);
-		const GameValue SlideOrder9 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		DrawingContextLogic::SetRgb(Runtime,
-			Context,
-			FadeEntry3,
-			FadeEntry4,
-			IntMath::ShiftRight(Runtime.At(SlideOrder9, Runtime.Field(Self, FieldId::StorySlidesFade)), 1));
-		const GameValue CurrentCaption5 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption5,
-			ScaledScreenWidth,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		return;
-	}
-	case 1:
-	{
-		DrawingContextLogic::SetColor(Runtime, Context, RenderColors::Rgb804040);
-		const GameValue CurrentCaption = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		const GameValue AdjustedScaledValue = IntMath::Subtract(ScaledScreenWidth, 1);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption,
-			AdjustedScaledValue,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		const GameValue CurrentCaption2 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		const GameValue AdjustedScaledValue2 = IntMath::Add(ScaledScreenWidth, 1);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption2,
-			AdjustedScaledValue2,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		const GameValue CurrentCaption3 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption3,
-			ScaledScreenWidth,
-			IntMath::Subtract(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
-			3);
-		const GameValue CurrentCaption4 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption4,
-			ScaledScreenWidth,
-			IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
-			3);
-		DrawingContextLogic::SetColor(Runtime, Context, RenderColors::RgbFF8080);
-		const GameValue CurrentCaption5 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption5,
-			ScaledScreenWidth,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		const GameValue SlideOrder4 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry3 = Runtime.At(SlideOrder4, Runtime.Field(Self, FieldId::StorySlidesFade));
-		const GameValue SlideOrder5 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry5 = Runtime.At(SlideOrder5, Runtime.Field(Self, FieldId::StorySlidesFade));
-		const GameValue SlideOrder6 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		DrawingContextLogic::SetRgb(Runtime,
-			Context,
-			FadeEntry3,
-			FadeEntry5,
-			Runtime.At(SlideOrder6, Runtime.Field(Self, FieldId::StorySlidesFade)));
-		GameValue DrawPart = 0;
-
-		while (DrawPart < Runtime.Length(Runtime.Field(Self, FieldId::StorySlidesImages)))
+		case 0:
 		{
-			const GameValue DrawEntry = Runtime.At(Runtime.Field(Self, FieldId::StorySlidesImages), DrawPart);
-			const GameValue TextOffset = IntMath::Add(
-				Runtime.Field(Self, FieldId::StorySlidesTextOffset), LayoutRules::StorySlidesDrawTextOffsetOffset);
+			const GameValue SlideOrder4 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry =
+				IntMath::ShiftRight(Runtime.At(SlideOrder4, Runtime.Field(Self, FieldId::StorySlidesFade)), 1);
+			const GameValue SlideOrder5 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry2 =
+				IntMath::ShiftRight(Runtime.At(SlideOrder5, Runtime.Field(Self, FieldId::StorySlidesFade)), 2);
+			const GameValue SlideOrder6 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			DrawingContextLogic::SetRgb(Runtime,
+				Context,
+				FadeEntry,
+				FadeEntry2,
+				IntMath::ShiftRight(Runtime.At(SlideOrder6, Runtime.Field(Self, FieldId::StorySlidesFade)), 2));
+			const GameValue CurrentCaption = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			const GameValue AdjustedScaledValue = IntMath::Subtract(ScaledScreenWidth, 1);
 			DrawingContextLogic::DrawString(Runtime,
 				Context,
-				DrawEntry,
-				ScaledScreenWidth,
-				IntMath::Add(
-					TextOffset, IntMath::Multiply(DrawPart, Runtime.FontHeight(DrawingContextLogic::GetFont(Runtime)))),
+				CurrentCaption,
+				AdjustedScaledValue,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
 				3);
-			DrawPart = IntMath::Add(DrawPart, 1);
-		}
-
-		return;
-	}
-	case 2:
-	{
-		const GameValue SlideOrder4 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry =
-			IntMath::ShiftRight(Runtime.At(SlideOrder4, Runtime.Field(Self, FieldId::StorySlidesFade)), 1);
-		const GameValue SlideOrder5 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry2 =
-			IntMath::ShiftRight(Runtime.At(SlideOrder5, Runtime.Field(Self, FieldId::StorySlidesFade)), 2);
-		const GameValue SlideOrder6 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		DrawingContextLogic::SetRgb(Runtime,
-			Context,
-			FadeEntry,
-			FadeEntry2,
-			IntMath::ShiftRight(Runtime.At(SlideOrder6, Runtime.Field(Self, FieldId::StorySlidesFade)), 2));
-		const GameValue CurrentCaption = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		const GameValue AdjustedScaledValue = IntMath::Subtract(ScaledScreenWidth, 1);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption,
-			AdjustedScaledValue,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		const GameValue CurrentCaption2 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		const GameValue AdjustedScaledValue2 = IntMath::Add(ScaledScreenWidth, 1);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption2,
-			AdjustedScaledValue2,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		const GameValue CurrentCaption3 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption3,
-			ScaledScreenWidth,
-			IntMath::Subtract(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
-			3);
-		const GameValue CurrentCaption4 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption4,
-			ScaledScreenWidth,
-			IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
-			3);
-		const GameValue SlideOrder7 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry3 = Runtime.At(SlideOrder7, Runtime.Field(Self, FieldId::StorySlidesFade));
-		const GameValue SlideOrder8 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry4 =
-			IntMath::ShiftRight(Runtime.At(SlideOrder8, Runtime.Field(Self, FieldId::StorySlidesFade)), 1);
-		const GameValue SlideOrder9 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		DrawingContextLogic::SetRgb(Runtime,
-			Context,
-			FadeEntry3,
-			FadeEntry4,
-			IntMath::ShiftRight(Runtime.At(SlideOrder9, Runtime.Field(Self, FieldId::StorySlidesFade)), 1));
-		const GameValue CurrentCaption5 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			CurrentCaption5,
-			ScaledScreenWidth,
-			Runtime.Field(Self, FieldId::StorySlidesTextOffset),
-			3);
-		const GameValue SlideOrder = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry5 = Runtime.At(SlideOrder, Runtime.Field(Self, FieldId::StorySlidesFade));
-		const GameValue SlideOrder2 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		const GameValue FadeEntry6 = Runtime.At(SlideOrder2, Runtime.Field(Self, FieldId::StorySlidesFade));
-		const GameValue SlideOrder3 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
-		DrawingContextLogic::SetRgb(Runtime,
-			Context,
-			FadeEntry5,
-			FadeEntry6,
-			Runtime.At(SlideOrder3, Runtime.Field(Self, FieldId::StorySlidesFade)));
-
-		for (GameValue DrawPart = 0; DrawPart < Runtime.Length(Runtime.Field(Self, FieldId::StorySlidesImages));
-			DrawPart = IntMath::Add(DrawPart, 1))
-		{
-			const GameValue DrawEntry = Runtime.At(Runtime.Field(Self, FieldId::StorySlidesImages), DrawPart);
-			const GameValue TextOffset = IntMath::Add(
-				Runtime.Field(Self, FieldId::StorySlidesTextOffset), LayoutRules::StorySlidesDrawTextOffsetOffset);
+			const GameValue CurrentCaption2 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			const GameValue AdjustedScaledValue2 = IntMath::Add(ScaledScreenWidth, 1);
 			DrawingContextLogic::DrawString(Runtime,
 				Context,
-				DrawEntry,
-				ScaledScreenWidth,
-				IntMath::Add(
-					TextOffset, IntMath::Multiply(DrawPart, Runtime.FontHeight(DrawingContextLogic::GetFont(Runtime)))),
+				CurrentCaption2,
+				AdjustedScaledValue2,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
 				3);
+			const GameValue CurrentCaption3 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption3,
+				ScaledScreenWidth,
+				IntMath::Subtract(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
+				3);
+			const GameValue CurrentCaption4 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption4,
+				ScaledScreenWidth,
+				IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
+				3);
+			const GameValue SlideOrder7 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry3 = Runtime.At(SlideOrder7, Runtime.Field(Self, FieldId::StorySlidesFade));
+			const GameValue SlideOrder8 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry4 =
+				IntMath::ShiftRight(Runtime.At(SlideOrder8, Runtime.Field(Self, FieldId::StorySlidesFade)), 1);
+			const GameValue SlideOrder9 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			DrawingContextLogic::SetRgb(Runtime,
+				Context,
+				FadeEntry3,
+				FadeEntry4,
+				IntMath::ShiftRight(Runtime.At(SlideOrder9, Runtime.Field(Self, FieldId::StorySlidesFade)), 1));
+			const GameValue CurrentCaption5 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption5,
+				ScaledScreenWidth,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
+				3);
+			return;
 		}
+		case 1:
+		{
+			DrawingContextLogic::SetColor(Runtime, Context, RenderColors::Rgb804040);
+			const GameValue CurrentCaption = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			const GameValue AdjustedScaledValue = IntMath::Subtract(ScaledScreenWidth, 1);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption,
+				AdjustedScaledValue,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
+				3);
+			const GameValue CurrentCaption2 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			const GameValue AdjustedScaledValue2 = IntMath::Add(ScaledScreenWidth, 1);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption2,
+				AdjustedScaledValue2,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
+				3);
+			const GameValue CurrentCaption3 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption3,
+				ScaledScreenWidth,
+				IntMath::Subtract(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
+				3);
+			const GameValue CurrentCaption4 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption4,
+				ScaledScreenWidth,
+				IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
+				3);
+			DrawingContextLogic::SetColor(Runtime, Context, RenderColors::RgbFF8080);
+			const GameValue CurrentCaption5 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption5,
+				ScaledScreenWidth,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
+				3);
+			const GameValue SlideOrder4 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry3 = Runtime.At(SlideOrder4, Runtime.Field(Self, FieldId::StorySlidesFade));
+			const GameValue SlideOrder5 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry5 = Runtime.At(SlideOrder5, Runtime.Field(Self, FieldId::StorySlidesFade));
+			const GameValue SlideOrder6 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			DrawingContextLogic::SetRgb(Runtime,
+				Context,
+				FadeEntry3,
+				FadeEntry5,
+				Runtime.At(SlideOrder6, Runtime.Field(Self, FieldId::StorySlidesFade)));
+			GameValue DrawPart = 0;
 
-		return;
-	}
-	default:
-		return;
+			while (DrawPart < Runtime.Length(Runtime.Field(Self, FieldId::StorySlidesImages)))
+			{
+				const GameValue DrawEntry = Runtime.At(Runtime.Field(Self, FieldId::StorySlidesImages), DrawPart);
+				const GameValue TextOffset = IntMath::Add(
+					Runtime.Field(Self, FieldId::StorySlidesTextOffset), LayoutRules::StorySlidesDrawTextOffsetOffset);
+				DrawingContextLogic::DrawString(Runtime,
+					Context,
+					DrawEntry,
+					ScaledScreenWidth,
+					IntMath::Add(TextOffset,
+						IntMath::Multiply(DrawPart, Runtime.FontHeight(DrawingContextLogic::GetFont(Runtime)))),
+					3);
+				DrawPart = IntMath::Add(DrawPart, 1);
+			}
+
+			return;
+		}
+		case 2:
+		{
+			const GameValue SlideOrder4 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry =
+				IntMath::ShiftRight(Runtime.At(SlideOrder4, Runtime.Field(Self, FieldId::StorySlidesFade)), 1);
+			const GameValue SlideOrder5 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry2 =
+				IntMath::ShiftRight(Runtime.At(SlideOrder5, Runtime.Field(Self, FieldId::StorySlidesFade)), 2);
+			const GameValue SlideOrder6 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			DrawingContextLogic::SetRgb(Runtime,
+				Context,
+				FadeEntry,
+				FadeEntry2,
+				IntMath::ShiftRight(Runtime.At(SlideOrder6, Runtime.Field(Self, FieldId::StorySlidesFade)), 2));
+			const GameValue CurrentCaption = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			const GameValue AdjustedScaledValue = IntMath::Subtract(ScaledScreenWidth, 1);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption,
+				AdjustedScaledValue,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
+				3);
+			const GameValue CurrentCaption2 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			const GameValue AdjustedScaledValue2 = IntMath::Add(ScaledScreenWidth, 1);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption2,
+				AdjustedScaledValue2,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
+				3);
+			const GameValue CurrentCaption3 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption3,
+				ScaledScreenWidth,
+				IntMath::Subtract(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
+				3);
+			const GameValue CurrentCaption4 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption4,
+				ScaledScreenWidth,
+				IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesTextOffset), 1),
+				3);
+			const GameValue SlideOrder7 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry3 = Runtime.At(SlideOrder7, Runtime.Field(Self, FieldId::StorySlidesFade));
+			const GameValue SlideOrder8 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry4 =
+				IntMath::ShiftRight(Runtime.At(SlideOrder8, Runtime.Field(Self, FieldId::StorySlidesFade)), 1);
+			const GameValue SlideOrder9 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			DrawingContextLogic::SetRgb(Runtime,
+				Context,
+				FadeEntry3,
+				FadeEntry4,
+				IntMath::ShiftRight(Runtime.At(SlideOrder9, Runtime.Field(Self, FieldId::StorySlidesFade)), 1));
+			const GameValue CurrentCaption5 = Runtime.Field(Self, FieldId::StorySlidesCurrentCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				CurrentCaption5,
+				ScaledScreenWidth,
+				Runtime.Field(Self, FieldId::StorySlidesTextOffset),
+				3);
+			const GameValue SlideOrder = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry5 = Runtime.At(SlideOrder, Runtime.Field(Self, FieldId::StorySlidesFade));
+			const GameValue SlideOrder2 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			const GameValue FadeEntry6 = Runtime.At(SlideOrder2, Runtime.Field(Self, FieldId::StorySlidesFade));
+			const GameValue SlideOrder3 = Runtime.Field(Self, FieldId::StorySlidesSlideOrder);
+			DrawingContextLogic::SetRgb(Runtime,
+				Context,
+				FadeEntry5,
+				FadeEntry6,
+				Runtime.At(SlideOrder3, Runtime.Field(Self, FieldId::StorySlidesFade)));
+
+			for (GameValue DrawPart = 0; DrawPart < Runtime.Length(Runtime.Field(Self, FieldId::StorySlidesImages));
+				DrawPart = IntMath::Add(DrawPart, 1))
+			{
+				const GameValue DrawEntry = Runtime.At(Runtime.Field(Self, FieldId::StorySlidesImages), DrawPart);
+				const GameValue TextOffset = IntMath::Add(
+					Runtime.Field(Self, FieldId::StorySlidesTextOffset), LayoutRules::StorySlidesDrawTextOffsetOffset);
+				DrawingContextLogic::DrawString(Runtime,
+					Context,
+					DrawEntry,
+					ScaledScreenWidth,
+					IntMath::Add(TextOffset,
+						IntMath::Multiply(DrawPart, Runtime.FontHeight(DrawingContextLogic::GetFont(Runtime)))),
+					3);
+			}
+
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -2551,50 +2598,52 @@ void StorySlidesLogic::FinishStory(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::StorySlidesSlideIndex)))
 	{
-	case 0:
-	{
-		const GameValue StoryScene = Runtime.New(Kind::StoryScene);
-		StorySceneLogic::InitializeStoryScene(Runtime, StoryScene, 1, 0);
-		GameLoopLogic::RequestScene(Runtime, StoryScene);
-		return;
-	}
-	case 1:
-	{
-		if (SaveGameLogic::GetDifficulty(Runtime) <= 1)
+		case 0:
 		{
-			const GameValue Sum = IntMath::Add(SaveGameLogic::GetDifficulty(Runtime), 1);
-
-			if (SaveGameLogic::CurrentProgress(Runtime) >= Sum)
+			const GameValue StoryScene = Runtime.New(Kind::StoryScene);
+			StorySceneLogic::InitializeStoryScene(Runtime, StoryScene, 1, 0);
+			GameLoopLogic::RequestScene(Runtime, StoryScene);
+			return;
+		}
+		case 1:
+		{
+			if (SaveGameLogic::GetDifficulty(Runtime) <= 1)
 			{
+				const GameValue Sum = IntMath::Add(SaveGameLogic::GetDifficulty(Runtime), 1);
+
+				if (SaveGameLogic::CurrentProgress(Runtime) >= Sum)
+				{
+					return;
+				}
+
+				SaveGameLogic::SetProgress(Runtime, Sum);
+				const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+				const GameValue Notification = Runtime.New(Kind::Notification);
+				const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
+
+				const GameValue TextBuilder = Runtime.AppendText(TextBuffer,
+					Runtime.At(Runtime.Static(Kind::DifficultyPicker, Shared::DifficultyPickerDifficultyNames), Sum));
+				const GameValue TextBuilder2 = Runtime.AppendText(TextBuilder,
+					Runtime.At(Runtime.Static(Kind::DifficultyPicker, Shared::DifficultyPickerDescriptions), Sum));
+				NotificationLogic::InitializeNotification(Runtime,
+					Notification,
+					Self,
+					Runtime.FinishText(
+						Runtime.AppendText(TextBuilder2, Runtime.Intern(GameMessages::StorySlidesFinishStoryLabel))),
+					0);
+				SceneLogic::OpenPanel(Runtime, CurrentScene, Notification);
 				return;
 			}
 
-			SaveGameLogic::SetProgress(Runtime, Sum);
-			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-			const GameValue Notification = Runtime.New(Kind::Notification);
-			const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
-
-			const GameValue TextBuilder = Runtime.AppendText(TextBuffer,
-				Runtime.At(Runtime.Static(Kind::DifficultyPicker, Shared::DifficultyPickerDifficultyNames), Sum));
-			const GameValue TextBuilder2 = Runtime.AppendText(TextBuilder,
-				Runtime.At(Runtime.Static(Kind::DifficultyPicker, Shared::DifficultyPickerDescriptions), Sum));
-			NotificationLogic::InitializeNotification(Runtime,
-				Notification,
-				Self,
-				Runtime.FinishText(
-					Runtime.AppendText(TextBuilder2, Runtime.Intern(GameMessages::StorySlidesFinishStoryLabel))),
-				0);
-			SceneLogic::OpenPanel(Runtime, CurrentScene, Notification);
+			const GameValue TitleScene = Runtime.New(Kind::TitleScene);
+			TitleSceneLogic::InitializeTitleScene(Runtime, TitleScene);
+			GameLoopLogic::RequestScene(Runtime, TitleScene);
 			return;
 		}
-
-		const GameValue TitleScene = Runtime.New(Kind::TitleScene);
-		TitleSceneLogic::InitializeTitleScene(Runtime, TitleScene);
-		GameLoopLogic::RequestScene(Runtime, TitleScene);
-		return;
-	}
-	default:
-		return;
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -2667,71 +2716,79 @@ void StorySlidesLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::StorySlidesPhase)))
 	{
-	case 0:
-	{
-		const GameValue Fade = Runtime.Field(Self, FieldId::StorySlidesFade);
-
-		if (Fade < IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::StorySlidesSlideOrder)), 1))
+		case 0:
 		{
-			Runtime.SetField(
-				Self, FieldId::StorySlidesFade, IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesFade), 1));
-			return;
-		}
+			const GameValue Fade = Runtime.Field(Self, FieldId::StorySlidesFade);
 
-		Runtime.SetField(Self, FieldId::StorySlidesPhase, 1);
-		Runtime.SetField(Self, FieldId::StorySlidesFade, 0);
-		return;
-	}
-	case 1:
-	{
-		const GameValue Fade = Runtime.Field(Self, FieldId::StorySlidesFade);
+			if (Fade < IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::StorySlidesSlideOrder)), 1))
+			{
+				Runtime.SetField(
+					Self, FieldId::StorySlidesFade, IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesFade), 1));
+				return;
+			}
 
-		if (Fade < IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::StorySlidesSlideOrder)), 1))
-		{
-			Runtime.SetField(
-				Self, FieldId::StorySlidesFade, IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesFade), 1));
-			return;
-		}
-
-		Runtime.SetField(Self, FieldId::StorySlidesPhase, 2);
-		return;
-	}
-	case 2:
-	{
-		if (Runtime.Field(Self, FieldId::StorySlidesWaitTime) < 64)
-		{
-			Runtime.SetField(
-				Self, FieldId::StorySlidesWaitTime, IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesWaitTime), 1));
-			return;
-		}
-
-		if (Runtime.Field(Self, FieldId::StorySlidesFade) > 0)
-		{
-			Runtime.SetField(
-				Self, FieldId::StorySlidesFade, IntMath::Subtract(Runtime.Field(Self, FieldId::StorySlidesFade), 1));
-			return;
-		}
-
-		const GameValue Slide = Runtime.Field(Self, FieldId::StorySlidesSlide);
-		const GameValue Captions = Runtime.Field(Self, FieldId::StorySlidesCaptions);
-
-		if (Slide < IntMath::Subtract(
-						Runtime.Length(Runtime.At(Captions, Runtime.Field(Self, FieldId::StorySlidesSlideIndex))), 1))
-		{
-			StorySlidesLogic::SetSlide(Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesSlide), 1));
-			Runtime.SetField(Self, FieldId::StorySlidesPhase, 0);
-			Runtime.SetField(Self, FieldId::StorySlidesWaitTime, 0);
+			Runtime.SetField(Self, FieldId::StorySlidesPhase, 1);
 			Runtime.SetField(Self, FieldId::StorySlidesFade, 0);
 			return;
 		}
+		case 1:
+		{
+			const GameValue Fade = Runtime.Field(Self, FieldId::StorySlidesFade);
 
-		StorySlidesLogic::FinishStory(Runtime, Self);
-		return;
-	}
-	case 9:
-		GameLoopLogic::SelectMusic(Runtime, GameLoopLogic::Instance(Runtime), 0);
-		return;
-	default:
-		return;
+			if (Fade < IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::StorySlidesSlideOrder)), 1))
+			{
+				Runtime.SetField(
+					Self, FieldId::StorySlidesFade, IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesFade), 1));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::StorySlidesPhase, 2);
+			return;
+		}
+		case 2:
+		{
+			if (Runtime.Field(Self, FieldId::StorySlidesWaitTime) < 64)
+			{
+				Runtime.SetField(Self,
+					FieldId::StorySlidesWaitTime,
+					IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesWaitTime), 1));
+				return;
+			}
+
+			if (Runtime.Field(Self, FieldId::StorySlidesFade) > 0)
+			{
+				Runtime.SetField(Self,
+					FieldId::StorySlidesFade,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::StorySlidesFade), 1));
+				return;
+			}
+
+			const GameValue Slide = Runtime.Field(Self, FieldId::StorySlidesSlide);
+			const GameValue Captions = Runtime.Field(Self, FieldId::StorySlidesCaptions);
+
+			if (Slide <
+				IntMath::Subtract(
+					Runtime.Length(Runtime.At(Captions, Runtime.Field(Self, FieldId::StorySlidesSlideIndex))), 1))
+			{
+				StorySlidesLogic::SetSlide(
+					Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::StorySlidesSlide), 1));
+				Runtime.SetField(Self, FieldId::StorySlidesPhase, 0);
+				Runtime.SetField(Self, FieldId::StorySlidesWaitTime, 0);
+				Runtime.SetField(Self, FieldId::StorySlidesFade, 0);
+				return;
+			}
+
+			StorySlidesLogic::FinishStory(Runtime, Self);
+			return;
+		}
+		case 9:
+		{
+			GameLoopLogic::SelectMusic(Runtime, GameLoopLogic::Instance(Runtime), 0);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }

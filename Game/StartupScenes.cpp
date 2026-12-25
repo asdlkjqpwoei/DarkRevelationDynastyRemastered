@@ -14,14 +14,16 @@ void LogoSceneLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 
 	switch (int(Runtime.Field(Self, FieldId::LogoSceneDisplayTicks)))
 	{
-	case 0:
-	{
-		const GameValue LogoSequenceD = Runtime.Field(Self, FieldId::LogoSceneLogoSequence);
-		LogoSequenceLogic::Render(Runtime, LogoSequenceD, DrawingContextLogic::GetGraphics(Runtime, Context));
-		return;
-	}
-	default:
-		return;
+		case 0:
+		{
+			const GameValue LogoSequenceD = Runtime.Field(Self, FieldId::LogoSceneLogoSequence);
+			LogoSequenceLogic::Render(Runtime, LogoSequenceD, DrawingContextLogic::GetGraphics(Runtime, Context));
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -31,39 +33,43 @@ bool LogoSceneLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 
 	switch (int(Runtime.Field(Self, FieldId::LogoSceneDisplayTicks)))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::LogoSceneLogoSequence) == 0)
+		case 0:
+		{
+			if (Runtime.Field(Self, FieldId::LogoSceneLogoSequence) == 0)
+			{
+				return true;
+			}
+
+			if (Button == 32)
+			{
+				if (LogoSequenceLogic::StartAudio(Runtime, Runtime.Field(Self, FieldId::LogoSceneLogoSequence)) == 0)
+				{
+					return true;
+				}
+
+				MusicPlayerLogic::Enable(Runtime);
+			}
+			else
+			{
+				if (Button != 64)
+				{
+					return true;
+				}
+
+				if (LogoSequenceLogic::IsComplete(Runtime, Runtime.Field(Self, FieldId::LogoSceneLogoSequence)) == 0)
+				{
+					return true;
+				}
+
+				MusicPlayerLogic::Disable(Runtime);
+			}
+
+			return true;
+		}
+		default:
 		{
 			return true;
 		}
-
-		if (Button == 32)
-		{
-			if (LogoSequenceLogic::StartAudio(Runtime, Runtime.Field(Self, FieldId::LogoSceneLogoSequence)) == 0)
-			{
-				return true;
-			}
-
-			MusicPlayerLogic::Enable(Runtime);
-		}
-		else
-		{
-			if (Button != 64)
-			{
-				return true;
-			}
-
-			if (LogoSequenceLogic::IsComplete(Runtime, Runtime.Field(Self, FieldId::LogoSceneLogoSequence)) == 0)
-			{
-				return true;
-			}
-
-			MusicPlayerLogic::Disable(Runtime);
-		}
-
-		return true;
-	default:
-		return true;
 	}
 }
 
@@ -118,20 +124,22 @@ void LogoSceneLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::LogoSceneDisplayTicks)))
 	{
-	case 0:
-	{
-		if (LogoSequenceLogic::Advance(Runtime, Runtime.Field(Self, FieldId::LogoSceneLogoSequence)) == 0)
+		case 0:
+		{
+			if (LogoSequenceLogic::Advance(Runtime, Runtime.Field(Self, FieldId::LogoSceneLogoSequence)) == 0)
+			{
+				return;
+			}
+
+			const GameValue TitleScene = Runtime.New(Kind::TitleScene);
+			TitleSceneLogic::InitializeTitleScene(Runtime, TitleScene);
+			GameLoopLogic::RequestScene(Runtime, TitleScene);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		const GameValue TitleScene = Runtime.New(Kind::TitleScene);
-		TitleSceneLogic::InitializeTitleScene(Runtime, TitleScene);
-		GameLoopLogic::RequestScene(Runtime, TitleScene);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -141,52 +149,57 @@ bool LogoSequenceLogic::Advance(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::LogoSequenceCurrentFrame)))
 	{
-	case 0:
-	{
-		const GameValue Now = Runtime.GameTime();
+		case 0:
+		{
+			const GameValue Now = Runtime.GameTime();
 
-		if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::LogoSequenceFrameTime)),
-				DisplayRules::LogoSequenceAdvanceBase) <= 0)
+			if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::LogoSequenceFrameTime)),
+					DisplayRules::LogoSequenceAdvanceBase) <= 0)
+			{
+				return false;
+			}
+
+			Runtime.SetField(Self, FieldId::LogoSequenceCurrentFrame, 1);
+			Runtime.SetField(Self, FieldId::LogoSequenceFrameTime, Runtime.GameTime());
+			return false;
+		}
+		case 2:
+		{
+			const GameValue Now = Runtime.GameTime();
+
+			if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::LogoSequenceFrameTime)), 500) <
+				0)
+			{
+				return false;
+			}
+
+			for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
+			{
+				NineSliceLogic::Advance(
+					Runtime, Runtime.At(Runtime.Field(Self, FieldId::LogoSequenceNineSlices), Index));
+			}
+
+			if (NineSliceLogic::GetFrame(
+					Runtime, Runtime.At(Runtime.Field(Self, FieldId::LogoSequenceNineSlices), 2)) != 3)
+			{
+				return false;
+			}
+
+			if (Runtime.Field(Self, FieldId::LogoSequenceFinished) != 0)
+			{
+				const GameValue Now2 = Runtime.GameTime();
+				return LongMath::Compare(LongMath::Subtract(Now2, Runtime.Field(Self, FieldId::LogoSequenceFrameTime)),
+						   DisplayRules::LogoSequenceAdvanceBase) > 0;
+			}
+
+			Runtime.SetField(Self, FieldId::LogoSequenceFrameTime, Runtime.GameTime());
+			Runtime.SetField(Self, FieldId::LogoSequenceFinished, 1);
+			return false;
+		}
+		default:
 		{
 			return false;
 		}
-
-		Runtime.SetField(Self, FieldId::LogoSequenceCurrentFrame, 1);
-		Runtime.SetField(Self, FieldId::LogoSequenceFrameTime, Runtime.GameTime());
-		return false;
-	}
-	case 2:
-	{
-		const GameValue Now = Runtime.GameTime();
-
-		if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::LogoSequenceFrameTime)), 500) < 0)
-		{
-			return false;
-		}
-
-		for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
-		{
-			NineSliceLogic::Advance(Runtime, Runtime.At(Runtime.Field(Self, FieldId::LogoSequenceNineSlices), Index));
-		}
-
-		if (NineSliceLogic::GetFrame(Runtime, Runtime.At(Runtime.Field(Self, FieldId::LogoSequenceNineSlices), 2)) != 3)
-		{
-			return false;
-		}
-
-		if (Runtime.Field(Self, FieldId::LogoSequenceFinished) != 0)
-		{
-			const GameValue Now2 = Runtime.GameTime();
-			return LongMath::Compare(LongMath::Subtract(Now2, Runtime.Field(Self, FieldId::LogoSequenceFrameTime)),
-					   DisplayRules::LogoSequenceAdvanceBase) > 0;
-		}
-
-		Runtime.SetField(Self, FieldId::LogoSequenceFrameTime, Runtime.GameTime());
-		Runtime.SetField(Self, FieldId::LogoSequenceFinished, 1);
-		return false;
-	}
-	default:
-		return false;
 	}
 }
 
@@ -303,10 +316,9 @@ void LogoSequenceLogic::Render(Engine& Runtime, GameValue Self, GameValue Canvas
 	const GameValue PositionX = Runtime.Field(Self, FieldId::LogoSequencePositionX);
 	Runtime.FillRectangle(Canvas, 0, 0, PositionX, Runtime.Field(Self, FieldId::LogoSequencePositionY));
 
-	switch (int(Runtime.Field(Self, FieldId::LogoSequenceCurrentFrame)))
-	{
-	case 0:
-	case 1:
+	const int FrameNumber = int(Runtime.Field(Self, FieldId::LogoSequenceCurrentFrame));
+
+	if (FrameNumber == 0 || FrameNumber == 1)
 	{
 		const GameValue Width = Runtime.Field(Self, FieldId::LogoSequencePositionX);
 		const GameValue Height = Runtime.Field(Self, FieldId::LogoSequencePositionY);
@@ -335,7 +347,7 @@ void LogoSequenceLogic::Render(Engine& Runtime, GameValue Self, GameValue Canvas
 			Canvas, Runtime.Hint(GameMessages::LogoSequenceRenderLabel3), (3 * Width - 2 * Inset) / 4, Top + 36, 17);
 		return;
 	}
-	case 2:
+	else if (FrameNumber == 2)
 	{
 		const GameValue PositionX2 = IntMath::ShiftRight(Runtime.Field(Self, FieldId::LogoSequencePositionX), 1);
 		const GameValue PositionX3 = IntMath::ShiftRight(Runtime.Field(Self, FieldId::LogoSequencePositionY), 1);
@@ -354,9 +366,8 @@ void LogoSequenceLogic::Render(Engine& Runtime, GameValue Self, GameValue Canvas
 
 		return;
 	}
-	default:
-		return;
-	}
+
+	return;
 }
 
 void LogoSequenceLogic::SetLogo(Engine& Runtime, GameValue Self, GameValue SpriteImage)
@@ -592,10 +603,10 @@ bool TitleSceneLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 		return true;
 	}
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 4 || ButtonCode == 4096)
 	{
-	case 4:
-	case 4096:
 		if (Runtime.Field(Self, FieldId::TitleSceneSelection) > 0)
 		{
 			Runtime.SetField(Self,
@@ -608,8 +619,8 @@ bool TitleSceneLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 			FieldId::TitleSceneSelection,
 			IntMath::Subtract(Runtime.Length(Runtime.Static(Kind::TitleScene, Shared::TitleSceneMenuText)), 1));
 		return true;
-	case 8:
-	case 16384:
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
 	{
 		const GameValue Selection = Runtime.Field(Self, FieldId::TitleSceneSelection);
 
@@ -626,61 +637,65 @@ bool TitleSceneLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 
 		return true;
 	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		switch (int(Runtime.Field(Self, FieldId::TitleSceneSelection)))
 		{
-		case 0:
-		{
-			const GameValue HeroPicker = Runtime.New(Kind::HeroPicker);
-			HeroPickerLogic::InitializeHeroPicker(Runtime, HeroPicker, 0);
-			static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, HeroPicker));
-			return true;
-		}
-		case 1:
-		{
-			const GameValue LoadSlotPanel = Runtime.New(Kind::LoadSlotPanel);
-			LoadSlotPanelLogic::InitializeLoadSlotPanel(Runtime, LoadSlotPanel, 0);
-			SceneLogic::OpenPanel(Runtime, Self, LoadSlotPanel);
-			return true;
-		}
-		case 2:
-		{
-			const GameValue VolumePanel = Runtime.New(Kind::VolumePanel);
-			VolumePanelLogic::InitializeVolumePanel(Runtime, VolumePanel);
-			static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, VolumePanel));
-			return true;
-		}
-		case 3:
-		{
-			const GameValue HelpPanel = Runtime.New(Kind::HelpPanel);
-			HelpPanelLogic::InitializeHelpPanel(Runtime, HelpPanel);
-			static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, HelpPanel));
-			return true;
-		}
-		case 4:
-		{
-			const GameValue AboutPanel = Runtime.New(Kind::AboutPanel);
-			AboutPanelLogic::InitializeAboutPanel(Runtime, AboutPanel);
-			static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, AboutPanel));
-			return true;
-		}
-		case 5:
-		{
-			const GameValue Exit = Runtime.New(Kind::ExitAction);
-			ChoiceActionLogic::InitializeChoiceAction(Runtime, Exit, Runtime.Intern(GameMessages::TitleConfirmExit), 1);
-			SceneLogic::OpenPanel(Runtime, Self, Exit);
-			return true;
-		}
-		default:
-			return true;
+			case 0:
+			{
+				const GameValue HeroPicker = Runtime.New(Kind::HeroPicker);
+				HeroPickerLogic::InitializeHeroPicker(Runtime, HeroPicker, 0);
+				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, HeroPicker));
+				return true;
+			}
+			case 1:
+			{
+				const GameValue LoadSlotPanel = Runtime.New(Kind::LoadSlotPanel);
+				LoadSlotPanelLogic::InitializeLoadSlotPanel(Runtime, LoadSlotPanel, 0);
+				SceneLogic::OpenPanel(Runtime, Self, LoadSlotPanel);
+				return true;
+			}
+			case 2:
+			{
+				const GameValue VolumePanel = Runtime.New(Kind::VolumePanel);
+				VolumePanelLogic::InitializeVolumePanel(Runtime, VolumePanel);
+				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, VolumePanel));
+				return true;
+			}
+			case 3:
+			{
+				const GameValue HelpPanel = Runtime.New(Kind::HelpPanel);
+				HelpPanelLogic::InitializeHelpPanel(Runtime, HelpPanel);
+				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, HelpPanel));
+				return true;
+			}
+			case 4:
+			{
+				const GameValue AboutPanel = Runtime.New(Kind::AboutPanel);
+				AboutPanelLogic::InitializeAboutPanel(Runtime, AboutPanel);
+				static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, AboutPanel));
+				return true;
+			}
+			case 5:
+			{
+				const GameValue Exit = Runtime.New(Kind::ExitAction);
+				ChoiceActionLogic::InitializeChoiceAction(
+					Runtime, Exit, Runtime.Intern(GameMessages::TitleConfirmExit), 1);
+				SceneLogic::OpenPanel(Runtime, Self, Exit);
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
 		}
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -739,52 +754,66 @@ void TitleSceneLogic::LoadStep(Engine& Runtime, GameValue Self, GameValue StepIn
 
 	switch (int(StepIndex))
 	{
-	case 1:
-		Runtime.SetField(Self,
-			FieldId::TitleSceneBackground,
-			GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgCoverBackgroundPng)));
-		Runtime.SetField(Self,
-			FieldId::TitleScenePressAnyKey,
-			GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgCoverAnykeyPng)));
-		return;
-	case 3:
-		Runtime.SetField(Self,
-			FieldId::TitleSceneArrow,
-			GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgCoverArrowPng)));
-		return;
-	case 4:
-		return;
-	case 5:
-		Runtime.SetField(Self,
-			FieldId::TitleSceneAnimatedObjects,
-			Runtime.Array(
-				Kind::ArrayOfObject, Runtime.Length(Runtime.Static(Kind::SaveGame, Shared::SaveGamePreviewImages))));
-		return;
-	case 8:
-	{
-		for (GameValue RowIndex = 0; RowIndex < Runtime.Length(Runtime.Field(Self, FieldId::TitleSceneAnimatedObjects));
-			RowIndex = IntMath::Add(RowIndex, 1))
+		case 1:
 		{
-			const GameValue AnimatedObjects = Runtime.Field(Self, FieldId::TitleSceneAnimatedObjects);
-			const GameValue AnimatedObject = Runtime.New(Kind::AnimatedObject);
-			AnimatedObjectLogic::InitializeAnimatedObject(Runtime,
-				AnimatedObject,
-				Runtime.At(Runtime.Static(Kind::SaveGame, Shared::SaveGamePreviewImages), RowIndex),
-				0,
-				0,
-				0);
-			Runtime.SetAt(AnimatedObjects, RowIndex, AnimatedObject);
-			Behavior::AnimatedObjectOnAttach(
-				Runtime, Runtime.At(Runtime.Field(Self, FieldId::TitleSceneAnimatedObjects), RowIndex));
+			Runtime.SetField(Self,
+				FieldId::TitleSceneBackground,
+				GameLoopLogic::LoadBitmapResource(
+					Runtime, Runtime.Intern(ResourceNames::PathResImgCoverBackgroundPng)));
+			Runtime.SetField(Self,
+				FieldId::TitleScenePressAnyKey,
+				GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgCoverAnykeyPng)));
+			return;
 		}
+		case 3:
+		{
+			Runtime.SetField(Self,
+				FieldId::TitleSceneArrow,
+				GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgCoverArrowPng)));
+			return;
+		}
+		case 4:
+		{
+			return;
+		}
+		case 5:
+		{
+			Runtime.SetField(Self,
+				FieldId::TitleSceneAnimatedObjects,
+				Runtime.Array(Kind::ArrayOfObject,
+					Runtime.Length(Runtime.Static(Kind::SaveGame, Shared::SaveGamePreviewImages))));
+			return;
+		}
+		case 8:
+		{
+			for (GameValue RowIndex = 0;
+				RowIndex < Runtime.Length(Runtime.Field(Self, FieldId::TitleSceneAnimatedObjects));
+				RowIndex = IntMath::Add(RowIndex, 1))
+			{
+				const GameValue AnimatedObjects = Runtime.Field(Self, FieldId::TitleSceneAnimatedObjects);
+				const GameValue AnimatedObject = Runtime.New(Kind::AnimatedObject);
+				AnimatedObjectLogic::InitializeAnimatedObject(Runtime,
+					AnimatedObject,
+					Runtime.At(Runtime.Static(Kind::SaveGame, Shared::SaveGamePreviewImages), RowIndex),
+					0,
+					0,
+					0);
+				Runtime.SetAt(AnimatedObjects, RowIndex, AnimatedObject);
+				Behavior::AnimatedObjectOnAttach(
+					Runtime, Runtime.At(Runtime.Field(Self, FieldId::TitleSceneAnimatedObjects), RowIndex));
+			}
 
-		return;
-	}
-	case 9:
-		GameLoopLogic::SelectMusic(Runtime, GameLoopLogic::Instance(Runtime), 0);
-		return;
-	default:
-		return;
+			return;
+		}
+		case 9:
+		{
+			GameLoopLogic::SelectMusic(Runtime, GameLoopLogic::Instance(Runtime), 0);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1159,25 +1188,30 @@ bool WorldMapSceneLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValu
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		MapImagesLogic::SelectStage(Runtime, Runtime.Field(Self, FieldId::WorldMapSceneMapImages), 0, -8);
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
+	{
 		MapImagesLogic::SelectStage(Runtime, Runtime.Field(Self, FieldId::WorldMapSceneMapImages), 0, 8);
 		return true;
-	case 4:
-	case 4096:
+	}
+	else if (ButtonCode == 4 || ButtonCode == 4096)
+	{
 		MapImagesLogic::SelectStage(Runtime, Runtime.Field(Self, FieldId::WorldMapSceneMapImages), -8, 0);
 		return true;
-	case 8:
-	case 16384:
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
+	{
 		MapImagesLogic::SelectStage(Runtime, Runtime.Field(Self, FieldId::WorldMapSceneMapImages), 8, 0);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -1186,11 +1220,9 @@ bool WorldMapSceneLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Bu
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 16:
-	case 32:
-	case 8192:
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		if (Runtime.Field(Self, FieldId::WorldMapSceneSelectedStage) < 0)
 		{
@@ -1210,14 +1242,15 @@ bool WorldMapSceneLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Bu
 		static_cast<void>(PanelStackLogic::AddPanel(Runtime, Self, ImagePanel));
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
 	{
 		const GameValue GameMenu = Runtime.New(Kind::GameMenu);
 		GameMenuLogic::InitializeGameMenu(Runtime, GameMenu, 0);
 		SceneLogic::OpenPanel(Runtime, Self, GameMenu);
 		return true;
 	}
-	default:
+	else
+	{
 		return true;
 	}
 }
@@ -1270,85 +1303,89 @@ void WorldMapSceneLogic::LoadStep(Engine& Runtime, GameValue Self, GameValue Ste
 
 	switch (int(StepIndex))
 	{
-	case 1:
-	{
-		Runtime.SetField(Self,
-			FieldId::WorldMapSceneWorldImage,
-			GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgMapWorldPng)));
-		Runtime.SetField(Self,
-			FieldId::WorldMapSceneFlagImage,
-			GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgMapFlagPng)));
-		Runtime.SetField(Self,
-			FieldId::WorldMapSceneStageLabels,
-			GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgMapWorldZidiPng)));
-
-		for (GameValue Index = 0; Index < Runtime.Length(Runtime.Field(Self, FieldId::WorldMapSceneUnlockedStages));
-			Index = IntMath::Add(Index, 1))
+		case 1:
 		{
-			Runtime.SetAt(Runtime.Field(Self, FieldId::WorldMapSceneUnlockedStages), Index, int8_t(1));
-		}
+			Runtime.SetField(Self,
+				FieldId::WorldMapSceneWorldImage,
+				GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgMapWorldPng)));
+			Runtime.SetField(Self,
+				FieldId::WorldMapSceneFlagImage,
+				GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgMapFlagPng)));
+			Runtime.SetField(Self,
+				FieldId::WorldMapSceneStageLabels,
+				GameLoopLogic::LoadBitmapResource(Runtime, Runtime.Intern(ResourceNames::PathResImgMapWorldZidiPng)));
 
-		Runtime.SetAt(Runtime.Field(Self, FieldId::WorldMapSceneUnlockedStages), 0, int8_t(0));
-
-		for (GameValue Index2 = 0;
-			Index2 < Runtime.Length(Runtime.Field(
-						 Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextStageProgress));
-			Index2 = IntMath::Add(Index2, 1))
-		{
-			if ((ItemRewardsLogic::HasReward(Runtime, SaveGameLogic::ReadItemRewards(Runtime), Index2) == 0) &&
-				(Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
-								FieldId::GameTextStageProgress),
-					 Index2) != 0))
+			for (GameValue Index = 0; Index < Runtime.Length(Runtime.Field(Self, FieldId::WorldMapSceneUnlockedStages));
+				Index = IntMath::Add(Index, 1))
 			{
-				const GameValue UnlockedStages = Runtime.Field(Self, FieldId::WorldMapSceneUnlockedStages);
-				Runtime.SetAt(UnlockedStages,
-					Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
-								   FieldId::GameTextStageProgress),
-						Index2),
-					int8_t(0));
+				Runtime.SetAt(Runtime.Field(Self, FieldId::WorldMapSceneUnlockedStages), Index, int8_t(1));
 			}
-		}
 
-		AnimatedObjectLogic::StartAction(Runtime, Runtime.Field(Self, FieldId::WorldMapSceneAnimatedObject), 1);
-		Behavior::AnimatedObjectOnAttach(Runtime, Runtime.Field(Self, FieldId::WorldMapSceneAnimatedObject));
-		return;
-	}
-	case 3:
-	{
-		const GameValue RangeMath = Runtime.New(Kind::RangeMath);
-		const GameValue Bounds = Runtime.New(Kind::Bounds);
-		const GameValue ScreenWidth = GameLoopLogic::ScreenWidth(Runtime);
-		BoundsLogic::InitializeBounds(Runtime, Bounds, 0, 0, ScreenWidth, GameLoopLogic::ScreenWidth(Runtime));
-		const GameValue Bounds2 = Runtime.New(Kind::Bounds);
-		const GameValue ImageWidth = Runtime.BitmapWidth(Runtime.Field(Self, FieldId::WorldMapSceneWorldImage));
-		BoundsLogic::InitializeBounds(Runtime,
-			Bounds2,
-			0,
-			0,
-			ImageWidth,
-			Runtime.BitmapHeight(Runtime.Field(Self, FieldId::WorldMapSceneWorldImage)));
-		RangeMathLogic::InitializeRangeMath(Runtime, RangeMath, Bounds, Bounds2);
-		Runtime.SetField(Self, FieldId::WorldMapSceneRangeMath, RangeMath);
-		const GameValue MapImages = Runtime.New(Kind::MapImages);
-		const GameValue Instance =
-			Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextMapMarkers);
-		const GameValue SelectedStageEntry =
-			Runtime.At(Runtime.At(Instance, Runtime.Field(Self, FieldId::WorldMapSceneSelectedStage)), 0);
-		const GameValue Instance2 =
-			Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextMapMarkers);
-		MapImagesLogic::InitializeMapImages(Runtime,
-			MapImages,
-			Self,
-			SelectedStageEntry,
-			Runtime.At(Runtime.At(Instance2, Runtime.Field(Self, FieldId::WorldMapSceneSelectedStage)), 1));
-		Runtime.SetField(Self, FieldId::WorldMapSceneMapImages, MapImages);
-		return;
-	}
-	case 9:
-		GameLoopLogic::SelectMusic(Runtime, GameLoopLogic::Instance(Runtime), 1);
-		return;
-	default:
-		return;
+			Runtime.SetAt(Runtime.Field(Self, FieldId::WorldMapSceneUnlockedStages), 0, int8_t(0));
+
+			for (GameValue Index2 = 0;
+				Index2 < Runtime.Length(Runtime.Field(
+							 Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextStageProgress));
+				Index2 = IntMath::Add(Index2, 1))
+			{
+				if ((ItemRewardsLogic::HasReward(Runtime, SaveGameLogic::ReadItemRewards(Runtime), Index2) == 0) &&
+					(Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
+									FieldId::GameTextStageProgress),
+						 Index2) != 0))
+				{
+					const GameValue UnlockedStages = Runtime.Field(Self, FieldId::WorldMapSceneUnlockedStages);
+					Runtime.SetAt(UnlockedStages,
+						Runtime.At(Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance),
+									   FieldId::GameTextStageProgress),
+							Index2),
+						int8_t(0));
+				}
+			}
+
+			AnimatedObjectLogic::StartAction(Runtime, Runtime.Field(Self, FieldId::WorldMapSceneAnimatedObject), 1);
+			Behavior::AnimatedObjectOnAttach(Runtime, Runtime.Field(Self, FieldId::WorldMapSceneAnimatedObject));
+			return;
+		}
+		case 3:
+		{
+			const GameValue RangeMath = Runtime.New(Kind::RangeMath);
+			const GameValue Bounds = Runtime.New(Kind::Bounds);
+			const GameValue ScreenWidth = GameLoopLogic::ScreenWidth(Runtime);
+			BoundsLogic::InitializeBounds(Runtime, Bounds, 0, 0, ScreenWidth, GameLoopLogic::ScreenWidth(Runtime));
+			const GameValue Bounds2 = Runtime.New(Kind::Bounds);
+			const GameValue ImageWidth = Runtime.BitmapWidth(Runtime.Field(Self, FieldId::WorldMapSceneWorldImage));
+			BoundsLogic::InitializeBounds(Runtime,
+				Bounds2,
+				0,
+				0,
+				ImageWidth,
+				Runtime.BitmapHeight(Runtime.Field(Self, FieldId::WorldMapSceneWorldImage)));
+			RangeMathLogic::InitializeRangeMath(Runtime, RangeMath, Bounds, Bounds2);
+			Runtime.SetField(Self, FieldId::WorldMapSceneRangeMath, RangeMath);
+			const GameValue MapImages = Runtime.New(Kind::MapImages);
+			const GameValue Instance =
+				Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextMapMarkers);
+			const GameValue SelectedStageEntry =
+				Runtime.At(Runtime.At(Instance, Runtime.Field(Self, FieldId::WorldMapSceneSelectedStage)), 0);
+			const GameValue Instance2 =
+				Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextMapMarkers);
+			MapImagesLogic::InitializeMapImages(Runtime,
+				MapImages,
+				Self,
+				SelectedStageEntry,
+				Runtime.At(Runtime.At(Instance2, Runtime.Field(Self, FieldId::WorldMapSceneSelectedStage)), 1));
+			Runtime.SetField(Self, FieldId::WorldMapSceneMapImages, MapImages);
+			return;
+		}
+		case 9:
+		{
+			GameLoopLogic::SelectMusic(Runtime, GameLoopLogic::Instance(Runtime), 1);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 

@@ -110,23 +110,31 @@ void BreakableObjectLogic::OnActionFinished(Engine& Runtime, GameValue Self, Gam
 
 	switch (int(Action))
 	{
-	case 0:
-		return;
-	case 1:
-		if (Runtime.Field(Self, FieldId::BreakableObjectBreakStep) > 0)
+		case 0:
 		{
-			AnimatedObjectLogic::StartAction(Runtime, Self, 0);
 			return;
 		}
+		case 1:
+		{
+			if (Runtime.Field(Self, FieldId::BreakableObjectBreakStep) > 0)
+			{
+				AnimatedObjectLogic::StartAction(Runtime, Self, 0);
+				return;
+			}
 
-		AnimatedObjectLogic::StartAction(Runtime, Self, 2);
-		return;
-	case 2:
-		Behavior::WorldObjectSetActive(Runtime, Self, 0);
-		Behavior::CombatRemoveBreakableReference(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), Self);
-		return;
-	default:
-		return;
+			AnimatedObjectLogic::StartAction(Runtime, Self, 2);
+			return;
+		}
+		case 2:
+		{
+			Behavior::WorldObjectSetActive(Runtime, Self, 0);
+			Behavior::CombatRemoveBreakableReference(Runtime, BattleObjectLogic::GetCombat(Runtime, Self), Self);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -533,32 +541,36 @@ GameValue InteractiveObjectLogic::QueryTile(Engine& Runtime,
 
 	switch (int(Height))
 	{
-	case 0:
-	{
-		QueryTileResult = IntMath::Add(TileX, Width);
-		Runtime.SetField(Bounds, FieldId::BoundsX, IntMath::Add(Runtime.Field(Bounds, FieldId::BoundsX), Width));
-		break;
-	}
-	case 1:
-	{
-		QueryTileResult = IntMath::Add(TileY, Width);
-		Runtime.SetField(Bounds, FieldId::BoundsY, IntMath::Add(Runtime.Field(Bounds, FieldId::BoundsY), Width));
-		break;
-	}
-	case 2:
-	{
-		QueryTileResult = IntMath::Subtract(TileX, Width);
-		Runtime.SetField(Bounds, FieldId::BoundsX, IntMath::Subtract(Runtime.Field(Bounds, FieldId::BoundsX), Width));
-		break;
-	}
-	case 3:
-	{
-		QueryTileResult = IntMath::Subtract(TileY, Width);
-		Runtime.SetField(Bounds, FieldId::BoundsY, IntMath::Subtract(Runtime.Field(Bounds, FieldId::BoundsY), Width));
-		break;
-	}
-	default:
-		break;
+		case 0:
+		{
+			QueryTileResult = IntMath::Add(TileX, Width);
+			Runtime.SetField(Bounds, FieldId::BoundsX, IntMath::Add(Runtime.Field(Bounds, FieldId::BoundsX), Width));
+			break;
+		}
+		case 1:
+		{
+			QueryTileResult = IntMath::Add(TileY, Width);
+			Runtime.SetField(Bounds, FieldId::BoundsY, IntMath::Add(Runtime.Field(Bounds, FieldId::BoundsY), Width));
+			break;
+		}
+		case 2:
+		{
+			QueryTileResult = IntMath::Subtract(TileX, Width);
+			Runtime.SetField(
+				Bounds, FieldId::BoundsX, IntMath::Subtract(Runtime.Field(Bounds, FieldId::BoundsX), Width));
+			break;
+		}
+		case 3:
+		{
+			QueryTileResult = IntMath::Subtract(TileY, Width);
+			Runtime.SetField(
+				Bounds, FieldId::BoundsY, IntMath::Subtract(Runtime.Field(Bounds, FieldId::BoundsY), Width));
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	for (GameValue Index3 = 0;
@@ -584,50 +596,54 @@ GameValue InteractiveObjectLogic::QueryTile(Engine& Runtime,
 			{
 				switch (int(Height))
 				{
-				case 0:
-				{
-					QueryTileResult = std::min<GameValue>(QueryTileResult,
-						IntMath::Subtract(
-							Runtime.At(
-								Runtime.At(Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3),
-								0),
-							Index));
-					break;
-				}
-				case 1:
-				{
-					QueryTileResult = std::min<GameValue>(QueryTileResult,
-						IntMath::Subtract(
-							Runtime.At(
-								Runtime.At(Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3),
-								1),
-							Index2));
-					break;
-				}
-				case 2:
-				{
-					const GameValue EventRangeEntry4 = Runtime.At(
-						Runtime.At(Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3), 0);
-					QueryTileResult = std::max<GameValue>(QueryTileResult,
-						IntMath::Add(EventRangeEntry4,
-							Runtime.At(
-								Runtime.At(Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3),
-								2)));
-					break;
-				}
-				case 3:
-				{
-					const GameValue EventRangeEntry4 = Runtime.At(
-						Runtime.At(Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3), 1);
-					QueryTileResult = std::max<GameValue>(QueryTileResult,
-						IntMath::Add(EventRangeEntry4,
-							Runtime.At(
-								Runtime.At(Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3),
-								3)));
-					break;
-				}
-				default:
-					break;
+					case 0:
+					{
+						QueryTileResult = std::min<GameValue>(QueryTileResult,
+							IntMath::Subtract(Runtime.At(Runtime.At(Runtime.Field(ScriptResourceA,
+																		FieldId::ScriptResourceEventRanges),
+															 Index3),
+												  0),
+								Index));
+						break;
+					}
+					case 1:
+					{
+						QueryTileResult = std::min<GameValue>(QueryTileResult,
+							IntMath::Subtract(Runtime.At(Runtime.At(Runtime.Field(ScriptResourceA,
+																		FieldId::ScriptResourceEventRanges),
+															 Index3),
+												  1),
+								Index2));
+						break;
+					}
+					case 2:
+					{
+						const GameValue EventRangeEntry4 = Runtime.At(
+							Runtime.At(Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3), 0);
+						QueryTileResult = std::max<GameValue>(QueryTileResult,
+							IntMath::Add(EventRangeEntry4,
+								Runtime.At(
+									Runtime.At(
+										Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3),
+									2)));
+						break;
+					}
+					case 3:
+					{
+						const GameValue EventRangeEntry4 = Runtime.At(
+							Runtime.At(Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3), 1);
+						QueryTileResult = std::max<GameValue>(QueryTileResult,
+							IntMath::Add(EventRangeEntry4,
+								Runtime.At(
+									Runtime.At(
+										Runtime.Field(ScriptResourceA, FieldId::ScriptResourceEventRanges), Index3),
+									3)));
+						break;
+					}
+					default:
+					{
+						break;
+					}
 				}
 			}
 		}
@@ -637,32 +653,62 @@ GameValue InteractiveObjectLogic::QueryTile(Engine& Runtime,
 	{
 		switch (int(Height))
 		{
-		case 0:
-		case 1:
-			return TextLayoutLogic::Minimum(Runtime,
-				QueryTileResult,
-				MapLayerLogic::QueryTile(Runtime,
-					Runtime.Field(Self, FieldId::InteractiveObjectMapLayer),
-					TileX,
-					TileY,
-					Index,
-					Index2,
-					Width,
-					Height));
-		case 2:
-		case 3:
-			return TextLayoutLogic::Maximum(Runtime,
-				QueryTileResult,
-				MapLayerLogic::QueryTile(Runtime,
-					Runtime.Field(Self, FieldId::InteractiveObjectMapLayer),
-					TileX,
-					TileY,
-					Index,
-					Index2,
-					Width,
-					Height));
-		default:
-			break;
+			case 0:
+			{
+				return TextLayoutLogic::Minimum(Runtime,
+					QueryTileResult,
+					MapLayerLogic::QueryTile(Runtime,
+						Runtime.Field(Self, FieldId::InteractiveObjectMapLayer),
+						TileX,
+						TileY,
+						Index,
+						Index2,
+						Width,
+						Height));
+			}
+			case 1:
+			{
+				return TextLayoutLogic::Minimum(Runtime,
+					QueryTileResult,
+					MapLayerLogic::QueryTile(Runtime,
+						Runtime.Field(Self, FieldId::InteractiveObjectMapLayer),
+						TileX,
+						TileY,
+						Index,
+						Index2,
+						Width,
+						Height));
+			}
+			case 2:
+			{
+				return TextLayoutLogic::Maximum(Runtime,
+					QueryTileResult,
+					MapLayerLogic::QueryTile(Runtime,
+						Runtime.Field(Self, FieldId::InteractiveObjectMapLayer),
+						TileX,
+						TileY,
+						Index,
+						Index2,
+						Width,
+						Height));
+			}
+			case 3:
+			{
+				return TextLayoutLogic::Maximum(Runtime,
+					QueryTileResult,
+					MapLayerLogic::QueryTile(Runtime,
+						Runtime.Field(Self, FieldId::InteractiveObjectMapLayer),
+						TileX,
+						TileY,
+						Index,
+						Index2,
+						Width,
+						Height));
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -1099,15 +1145,16 @@ bool QuestMarkerLogic::CheckTrigger(Engine& Runtime, GameValue Self, GameValue H
 
 		Runtime.SetField(Self, FieldId::QuestMarkerTriggered, 1);
 
-		switch (int(AnimatedObjectLogic::GetRoomIndex(Runtime, Self)))
+		const int RoomIndex = int(AnimatedObjectLogic::GetRoomIndex(Runtime, Self));
+
+		if (RoomIndex == 99 || RoomIndex == 100 || RoomIndex == 101)
 		{
-		case 99:
-		case 100:
-		case 101:
 			HeroActorLogic::EnableActionFlag(
 				Runtime, CombatLogic::GetPlayer(Runtime, BattleObjectLogic::GetCombat(Runtime, Self)));
 			return true;
-		default:
+		}
+		else
+		{
 			return true;
 		}
 	}
@@ -1119,15 +1166,16 @@ bool QuestMarkerLogic::CheckTrigger(Engine& Runtime, GameValue Self, GameValue H
 
 	Runtime.SetField(Self, FieldId::QuestMarkerTriggered, 0);
 
-	switch (int(AnimatedObjectLogic::GetRoomIndex(Runtime, Self)))
+	const int RoomIndex = int(AnimatedObjectLogic::GetRoomIndex(Runtime, Self));
+
+	if (RoomIndex == 99 || RoomIndex == 100 || RoomIndex == 101)
 	{
-	case 99:
-	case 100:
-	case 101:
 		HeroActorLogic::ClearActionFlag(
 			Runtime, CombatLogic::GetPlayer(Runtime, BattleObjectLogic::GetCombat(Runtime, Self)));
 		return false;
-	default:
+	}
+	else
+	{
 		return false;
 	}
 }
@@ -1180,12 +1228,26 @@ void QuestMarkerLogic::DrawContent(Engine& Runtime, GameValue Self, GameValue Co
 
 	switch (int(RoomIndex))
 	{
-	case -1:
-		return;
-	case 99:
-		if (ItemRewardsLogic::RewardType(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) == 0)
+		case -1:
 		{
-			if (ItemRewardsLogic::RewardValue(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) < 2)
+			return;
+		}
+		case 99:
+		{
+			if (ItemRewardsLogic::RewardType(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) == 0)
+			{
+				if (ItemRewardsLogic::RewardValue(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) < 2)
+				{
+					return;
+				}
+
+				Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
+				Behavior::WorldObjectDraw(
+					Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
+				return;
+			}
+
+			if (ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 0) >= 26)
 			{
 				return;
 			}
@@ -1195,46 +1257,27 @@ void QuestMarkerLogic::DrawContent(Engine& Runtime, GameValue Self, GameValue Co
 				Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
 			return;
 		}
-
-		if (ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 0) >= 26)
+		case 100:
 		{
-			return;
-		}
-
-		Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
-		Behavior::WorldObjectDraw(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
-		return;
-	case 100:
-		if (ItemRewardsLogic::RewardType(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) == 0)
-		{
-			if (ItemRewardsLogic::RewardValue(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) < 0)
+			if (ItemRewardsLogic::RewardType(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) == 0)
 			{
+				if (ItemRewardsLogic::RewardValue(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) < 0)
+				{
+					return;
+				}
+
+				if (ItemRewardsLogic::RewardValue(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) > 1)
+				{
+					return;
+				}
+
+				Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
+				Behavior::WorldObjectDraw(
+					Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
 				return;
 			}
 
-			if (ItemRewardsLogic::RewardValue(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) > 1)
-			{
-				return;
-			}
-
-			Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
-			Behavior::WorldObjectDraw(
-				Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
-			return;
-		}
-
-		if (ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 0) != 26)
-		{
-			return;
-		}
-
-		Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
-		Behavior::WorldObjectDraw(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
-		return;
-	case 101:
-		if (ItemRewardsLogic::RewardType(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) == 0)
-		{
-			if (ItemRewardsLogic::RewardValue(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) != -1)
+			if (ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 0) != 26)
 			{
 				return;
 			}
@@ -1244,52 +1287,71 @@ void QuestMarkerLogic::DrawContent(Engine& Runtime, GameValue Self, GameValue Co
 				Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
 			return;
 		}
-
-		if (ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 0) >= 26)
+		case 101:
 		{
-			return;
-		}
+			if (ItemRewardsLogic::RewardType(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) == 0)
+			{
+				if (ItemRewardsLogic::RewardValue(Runtime, SaveGameLogic::ReadItemRewards(Runtime)) != -1)
+				{
+					return;
+				}
 
-		Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
-		Behavior::WorldObjectDraw(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
-		return;
-	default:
-	{
-		if (ItemRewardsLogic::MeetsCondition(Runtime, SaveGameLogic::ReadItemRewards(Runtime), RoomIndex) != 0)
-		{
-			const GameValue AnimatedObjectB = Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject);
-			Behavior::WorldObjectSetPosition(
-				Runtime, AnimatedObjectB, 0, IntMath::Subtract(0, BattleObjectLogic::GetDrawState(Runtime, Self)), 0);
+				Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
+				Behavior::WorldObjectDraw(
+					Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
+				return;
+			}
+
+			if (ItemRewardsLogic::RewardParameter(Runtime, SaveGameLogic::ReadItemRewards(Runtime), 0) >= 26)
+			{
+				return;
+			}
+
 			Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
 			Behavior::WorldObjectDraw(
 				Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
+			return;
+		}
+		default:
+		{
+			if (ItemRewardsLogic::MeetsCondition(Runtime, SaveGameLogic::ReadItemRewards(Runtime), RoomIndex) != 0)
+			{
+				const GameValue AnimatedObjectB = Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject);
+				Behavior::WorldObjectSetPosition(Runtime,
+					AnimatedObjectB,
+					0,
+					IntMath::Subtract(0, BattleObjectLogic::GetDrawState(Runtime, Self)),
+					0);
+				Behavior::AnimatedObjectTick(Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject));
+				Behavior::WorldObjectDraw(
+					Runtime, Runtime.Field(Self, FieldId::QuestMarkerAnimatedObject), Context, RangeMath);
+
+				if (Runtime.Field(Self, FieldId::QuestMarkerTriggered) == 0)
+				{
+					return;
+				}
+
+				const GameValue AdjustedRangeMath =
+					IntMath::Add(IntMath::Subtract(0, RangeMathLogic::GetX(Runtime, RangeMath)), 12);
+				InterfaceSkinLogic::Draw2(Runtime,
+					Context,
+					AdjustedRangeMath,
+					IntMath::Subtract(IntMath::Subtract(0, RangeMathLogic::GetY(Runtime, RangeMath)), 56));
+				return;
+			}
 
 			if (Runtime.Field(Self, FieldId::QuestMarkerTriggered) == 0)
 			{
 				return;
 			}
 
-			const GameValue AdjustedRangeMath =
-				IntMath::Add(IntMath::Subtract(0, RangeMathLogic::GetX(Runtime, RangeMath)), 12);
+			const GameValue AdjustedRangeMath2 = IntMath::Subtract(0, RangeMathLogic::GetX(Runtime, RangeMath));
 			InterfaceSkinLogic::Draw2(Runtime,
 				Context,
-				AdjustedRangeMath,
+				AdjustedRangeMath2,
 				IntMath::Subtract(IntMath::Subtract(0, RangeMathLogic::GetY(Runtime, RangeMath)), 56));
 			return;
 		}
-
-		if (Runtime.Field(Self, FieldId::QuestMarkerTriggered) == 0)
-		{
-			return;
-		}
-
-		const GameValue AdjustedRangeMath2 = IntMath::Subtract(0, RangeMathLogic::GetX(Runtime, RangeMath));
-		InterfaceSkinLogic::Draw2(Runtime,
-			Context,
-			AdjustedRangeMath2,
-			IntMath::Subtract(IntMath::Subtract(0, RangeMathLogic::GetY(Runtime, RangeMath)), 56));
-		return;
-	}
 	}
 }
 

@@ -101,10 +101,10 @@ bool BattlefieldPickerLogic::HandleKey(Engine& Runtime, GameValue Self, GameValu
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		if (Runtime.Field(Self, FieldId::BattlefieldPickerSelectedStage) > 0)
 		{
 			Runtime.SetField(Self,
@@ -117,8 +117,8 @@ bool BattlefieldPickerLogic::HandleKey(Engine& Runtime, GameValue Self, GameValu
 			FieldId::BattlefieldPickerSelectedStage,
 			IntMath::Subtract(Runtime.Length(Runtime.Static(Kind::Campaign, Shared::CampaignStageNames)), 1));
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		const GameValue SelectedStage = Runtime.Field(Self, FieldId::BattlefieldPickerSelectedStage);
 
@@ -136,9 +136,7 @@ bool BattlefieldPickerLogic::HandleKey(Engine& Runtime, GameValue Self, GameValu
 
 		return true;
 	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		const GameValue CurrentLevel = SaveGameLogic::CurrentLevel(Runtime);
 		const GameValue StageOptions = Runtime.Static(Kind::Campaign, Shared::CampaignStageOptions);
@@ -162,10 +160,13 @@ bool BattlefieldPickerLogic::HandleKey(Engine& Runtime, GameValue Self, GameValu
 		SceneLogic::OpenPanel(Runtime, CurrentScene2, ChoiceAction);
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		static_cast<void>(PanelLogic::HandleKey(Runtime, Self, Button));
 		return true;
 	}
@@ -350,10 +351,9 @@ bool FastTravelPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue 
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		if (Runtime.Field(Self, FieldId::FastTravelPanelRow) <= 0)
 		{
@@ -366,8 +366,7 @@ bool FastTravelPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue 
 		MiniMapPanelLogic::SetViewport(Runtime, Self, Column2, Runtime.Field(Self, FieldId::FastTravelPanelRow));
 		return true;
 	}
-	case 2:
-	case 65536:
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		const GameValue Row = Runtime.Field(Self, FieldId::FastTravelPanelRow);
 
@@ -383,8 +382,7 @@ bool FastTravelPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue 
 		MiniMapPanelLogic::SetViewport(Runtime, Self, Column2, Runtime.Field(Self, FieldId::FastTravelPanelRow));
 		return true;
 	}
-	case 4:
-	case 4096:
+	else if (ButtonCode == 4 || ButtonCode == 4096)
 	{
 		if (Runtime.Field(Self, FieldId::FastTravelPanelColumn) <= 0)
 		{
@@ -398,8 +396,7 @@ bool FastTravelPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue 
 		MiniMapPanelLogic::SetViewport(Runtime, Self, Column2, Runtime.Field(Self, FieldId::FastTravelPanelRow));
 		return true;
 	}
-	case 8:
-	case 16384:
+	else if (ButtonCode == 8 || ButtonCode == 16384)
 	{
 		const GameValue Column2 = Runtime.Field(Self, FieldId::FastTravelPanelColumn);
 
@@ -415,9 +412,7 @@ bool FastTravelPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue 
 		MiniMapPanelLogic::SetViewport(Runtime, Self, Column, Runtime.Field(Self, FieldId::FastTravelPanelRow));
 		return true;
 	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		const GameValue CurrentRoom = Runtime.Field(Self, FieldId::FastTravelPanelCurrentRoom);
 
@@ -492,10 +487,13 @@ bool FastTravelPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue 
 		Behavior::CombatEnterRoom(Runtime, MiniMapPanelLogic::GetCombat(Runtime, Self), StartRoom);
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -889,17 +887,17 @@ bool MiniMapPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		Runtime.SetField(Self,
 			FieldId::MiniMapPanelScrollY,
 			TextLayoutLogic::Maximum(
 				Runtime, 0, IntMath::Subtract(Runtime.Field(Self, FieldId::MiniMapPanelScrollY), 8)));
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		const GameValue VerticalStep = Runtime.Field(Self, FieldId::MiniMapPanelVerticalStep);
 		Runtime.SetField(Self,
@@ -908,15 +906,15 @@ bool MiniMapPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue
 				Runtime, VerticalStep, IntMath::Add(Runtime.Field(Self, FieldId::MiniMapPanelScrollY), 8)));
 		return true;
 	}
-	case 4:
-	case 4096:
+	else if (ButtonCode == 4 || ButtonCode == 4096)
+	{
 		Runtime.SetField(Self,
 			FieldId::MiniMapPanelScrollX,
 			TextLayoutLogic::Maximum(
 				Runtime, 0, IntMath::Subtract(Runtime.Field(Self, FieldId::MiniMapPanelScrollX), 8)));
 		return true;
-	case 8:
-	case 16384:
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
 	{
 		const GameValue HorizontalStep = Runtime.Field(Self, FieldId::MiniMapPanelHorizontalStep);
 		Runtime.SetField(Self,
@@ -925,7 +923,8 @@ bool MiniMapPanelLogic::HandleHeldKey(Engine& Runtime, GameValue Self, GameValue
 				Runtime, HorizontalStep, IntMath::Add(Runtime.Field(Self, FieldId::MiniMapPanelScrollX), 8)));
 		return true;
 	}
-	default:
+	else
+	{
 		return true;
 	}
 }
@@ -934,16 +933,15 @@ bool MiniMapPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue But
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 64 || ButtonCode == 8192 || ButtonCode == 1048576)
 	{
-	case 16:
-	case 32:
-	case 64:
-	case 8192:
-	case 1048576:
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -1246,18 +1244,16 @@ bool QuestPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 16:
-	case 32:
-	case 8192:
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		const GameValue Campaign = Runtime.New(Kind::Campaign);
 		CampaignLogic::InitializeCampaign(Runtime, Campaign, Runtime.Field(Self, FieldId::QuestPanelSelection));
 		GameLoopLogic::RequestScene(Runtime, Campaign);
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
 	{
 		Behavior::PanelClose(Runtime, Self);
 		const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
@@ -1267,7 +1263,8 @@ bool QuestPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 		SceneLogic::OpenPanel(Runtime, CurrentScene, BattlefieldPicker);
 		return true;
 	}
-	default:
+	else
+	{
 		static_cast<void>(PanelLogic::HandleKey(Runtime, Self, Button));
 		return true;
 	}
@@ -1538,10 +1535,9 @@ bool StagePickerLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		if (Runtime.Field(Self, FieldId::StagePickerStageIndex) <= 0)
 		{
@@ -1564,8 +1560,7 @@ bool StagePickerLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 			IntMath::Subtract(Runtime.Field(Self, FieldId::StagePickerStageIndex), 1));
 		return true;
 	}
-	case 2:
-	case 65536:
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		const GameValue StageIndex = Runtime.Field(Self, FieldId::StagePickerStageIndex);
 
@@ -1588,9 +1583,7 @@ bool StagePickerLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 			Self, FieldId::StagePickerStageIndex, IntMath::Add(Runtime.Field(Self, FieldId::StagePickerStageIndex), 1));
 		return true;
 	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		const GameValue ItemRewardsO = SaveGameLogic::ReadItemRewards(Runtime);
 		const GameValue StageOrder2 = Runtime.Field(Self, FieldId::StagePickerStageOrder);
@@ -1654,10 +1647,13 @@ bool StagePickerLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 				Runtime, Runtime.At(StageOrder, Runtime.Field(Self, FieldId::StagePickerStageIndex))));
 		return true;
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }
@@ -1771,11 +1767,9 @@ void VictoryPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 		PanelLogic::GetWidth(Runtime, Self),
 		LayoutRules::VictoryPanelDraw7OriginY);
 
-	switch (int(Runtime.Field(Self, FieldId::VictoryPanelResultType)))
-	{
-	case 0:
-	case 1:
-	case 2:
+	const int ResultType = int(Runtime.Field(Self, FieldId::VictoryPanelResultType));
+
+	if (ResultType == 0 || ResultType == 1 || ResultType == 2)
 	{
 		const GameValue CaptureClip = DrawingContextLogic::CaptureClip(Runtime, Context);
 		const GameValue Width = PanelLogic::GetWidth(Runtime, Self);
@@ -1801,7 +1795,7 @@ void VictoryPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 		DrawingContextLogic::RestoreClip(Runtime, Context, CaptureClip);
 		return;
 	}
-	case 3:
+	else if (ResultType == 3)
 	{
 		DrawingContextLogic::SetColor(Runtime, Context, -1);
 
@@ -1827,9 +1821,8 @@ void VictoryPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 		DrawingContextLogic::DrawString(Runtime, Context, RewardEntry3, ScaledValue2, IntMath::Add(ScaledValue, 1), 17);
 		return;
 	}
-	default:
-		return;
-	}
+
+	return;
 }
 
 void VictoryPanelLogic::InitializeVictoryPanel(Engine& Runtime, GameValue Self, GameValue Campaign)
@@ -1918,58 +1911,70 @@ void VictoryPanelLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::VictoryPanelResultType)))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::VictoryPanelScore) > 0)
+		case 0:
 		{
-			Runtime.SetField(Self,
-				FieldId::VictoryPanelScore,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::VictoryPanelScore), 32));
+			if (Runtime.Field(Self, FieldId::VictoryPanelScore) > 0)
+			{
+				Runtime.SetField(Self,
+					FieldId::VictoryPanelScore,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::VictoryPanelScore), 32));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::VictoryPanelResultType, 1);
 			return;
 		}
-
-		Runtime.SetField(Self, FieldId::VictoryPanelResultType, 1);
-		return;
-	case 1:
-		if (Runtime.Field(Self, FieldId::VictoryPanelRewardIndex) > 0)
+		case 1:
 		{
-			Runtime.SetField(Self,
-				FieldId::VictoryPanelRewardIndex,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::VictoryPanelRewardIndex), 1));
+			if (Runtime.Field(Self, FieldId::VictoryPanelRewardIndex) > 0)
+			{
+				Runtime.SetField(Self,
+					FieldId::VictoryPanelRewardIndex,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::VictoryPanelRewardIndex), 1));
+				return;
+			}
+
+			Runtime.SetField(Self, FieldId::VictoryPanelResultType, 2);
 			return;
 		}
-
-		Runtime.SetField(Self, FieldId::VictoryPanelResultType, 2);
-		return;
-	case 2:
-		if (Runtime.Field(Self, FieldId::VictoryPanelScore) < 128)
+		case 2:
 		{
-			Runtime.SetField(
-				Self, FieldId::VictoryPanelScore, IntMath::Add(Runtime.Field(Self, FieldId::VictoryPanelScore), 32));
+			if (Runtime.Field(Self, FieldId::VictoryPanelScore) < 128)
+			{
+				Runtime.SetField(Self,
+					FieldId::VictoryPanelScore,
+					IntMath::Add(Runtime.Field(Self, FieldId::VictoryPanelScore), 32));
+				return;
+			}
+
+			if (Runtime.Field(Self, FieldId::VictoryPanelShowRewards) != 0)
+			{
+				Runtime.SetField(Self,
+					FieldId::VictoryPanelRewardIndex,
+					IntMath::ShiftLeft(GameLoopLogic::TicksPerSecond(Runtime), 1));
+				Runtime.SetField(Self, FieldId::VictoryPanelResultType, 3);
+				return;
+			}
+
+			Behavior::PanelClose(Runtime, Self);
 			return;
 		}
-
-		if (Runtime.Field(Self, FieldId::VictoryPanelShowRewards) != 0)
+		case 3:
 		{
-			Runtime.SetField(
-				Self, FieldId::VictoryPanelRewardIndex, IntMath::ShiftLeft(GameLoopLogic::TicksPerSecond(Runtime), 1));
-			Runtime.SetField(Self, FieldId::VictoryPanelResultType, 3);
+			if (Runtime.Field(Self, FieldId::VictoryPanelRewardIndex) > 0)
+			{
+				Runtime.SetField(Self,
+					FieldId::VictoryPanelRewardIndex,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::VictoryPanelRewardIndex), 1));
+				return;
+			}
+
+			Behavior::PanelClose(Runtime, Self);
 			return;
 		}
-
-		Behavior::PanelClose(Runtime, Self);
-		return;
-	case 3:
-		if (Runtime.Field(Self, FieldId::VictoryPanelRewardIndex) > 0)
+		default:
 		{
-			Runtime.SetField(Self,
-				FieldId::VictoryPanelRewardIndex,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::VictoryPanelRewardIndex), 1));
 			return;
 		}
-
-		Behavior::PanelClose(Runtime, Self);
-		return;
-	default:
-		return;
 	}
 }

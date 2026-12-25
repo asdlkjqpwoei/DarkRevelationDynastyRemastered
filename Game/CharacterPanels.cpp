@@ -166,50 +166,55 @@ void EquipmentPreviewLogic::Draw(Engine& Runtime, GameValue Self, GameValue Cont
 
 	switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
 	{
-	case 0:
-	{
-		Index4 = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory));
-		const GameValue ColumnOffset =
-			InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory), ScaledX);
-		InterfaceSkinLogic::Draw12(Runtime,
-			Context,
-			ColumnOffset,
-			InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory), 152),
-			LayoutRules::EquipmentPreviewDraw12OriginX,
-			LayoutRules::EquipmentPreviewDraw12OriginY);
-		break;
-	}
-	case 1:
-	{
-		const GameValue Items = Runtime.Field(Self, FieldId::EquipmentPreviewItems);
-		Index4 = Runtime.At(Items, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem));
-		const GameValue HitRegions = Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewHitRegions);
-		const GameValue SelectedItemEntry = IntMath::Subtract(
-			IntMath::Add(
-				90, Runtime.At(Runtime.At(HitRegions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 0)),
-			12);
-		const GameValue HitRegions2 = Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewHitRegions);
-		InterfaceSkinLogic::Draw12(Runtime,
-			Context,
-			SelectedItemEntry,
-			IntMath::Subtract(
-				IntMath::Add(2,
-					Runtime.At(Runtime.At(HitRegions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 1)),
-				12),
-			LayoutRules::EquipmentPreviewDraw12OriginX,
-			LayoutRules::EquipmentPreviewDraw12OriginY);
-		break;
-	}
-	case 2:
-		InterfaceSkinLogic::Draw12(Runtime,
-			Context,
-			IntMath::Add(ScaledX, IntMath::Multiply(Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem), 22)),
-			LayoutRules::EquipmentPreviewDraw12Y,
-			LayoutRules::EquipmentPreviewDraw12OriginX,
-			LayoutRules::EquipmentPreviewDraw12OriginY);
-		break;
-	default:
-		break;
+		case 0:
+		{
+			Index4 = InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory));
+			const GameValue ColumnOffset =
+				InventoryLogic::ColumnOffset(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory), ScaledX);
+			InterfaceSkinLogic::Draw12(Runtime,
+				Context,
+				ColumnOffset,
+				InventoryLogic::RowOffset(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory), 152),
+				LayoutRules::EquipmentPreviewDraw12OriginX,
+				LayoutRules::EquipmentPreviewDraw12OriginY);
+			break;
+		}
+		case 1:
+		{
+			const GameValue Items = Runtime.Field(Self, FieldId::EquipmentPreviewItems);
+			Index4 = Runtime.At(Items, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem));
+			const GameValue HitRegions = Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewHitRegions);
+			const GameValue SelectedItemEntry = IntMath::Subtract(
+				IntMath::Add(90,
+					Runtime.At(Runtime.At(HitRegions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 0)),
+				12);
+			const GameValue HitRegions2 = Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewHitRegions);
+			InterfaceSkinLogic::Draw12(Runtime,
+				Context,
+				SelectedItemEntry,
+				IntMath::Subtract(
+					IntMath::Add(2,
+						Runtime.At(
+							Runtime.At(HitRegions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 1)),
+					12),
+				LayoutRules::EquipmentPreviewDraw12OriginX,
+				LayoutRules::EquipmentPreviewDraw12OriginY);
+			break;
+		}
+		case 2:
+		{
+			InterfaceSkinLogic::Draw12(Runtime,
+				Context,
+				IntMath::Add(ScaledX, IntMath::Multiply(Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem), 22)),
+				LayoutRules::EquipmentPreviewDraw12Y,
+				LayoutRules::EquipmentPreviewDraw12OriginX,
+				LayoutRules::EquipmentPreviewDraw12OriginY);
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	const GameValue Index5 =
@@ -282,266 +287,290 @@ bool EquipmentPreviewLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
-	{
-		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
-		{
-		case 0:
-			if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)) != 0)
-			{
-				return true;
-			}
+	const int ButtonCode = int(Button);
 
-			Runtime.SetField(Self, FieldId::EquipmentPreviewSelectionMode, 2);
-			Runtime.SetField(Self,
-				FieldId::EquipmentPreviewFirstItem,
-				InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)));
-			return true;
-		case 1:
-		{
-			const GameValue SlotPositions =
-				Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
-
-			if (Runtime.At(Runtime.At(SlotPositions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 0) <
-				0)
-			{
-				return true;
-			}
-
-			const GameValue SlotPositions2 =
-				Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
-			Runtime.SetField(Self,
-				FieldId::EquipmentPreviewSelectedItem,
-				Runtime.At(Runtime.At(SlotPositions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 0));
-			return true;
-		}
-		case 2:
-			Runtime.SetField(Self, FieldId::EquipmentPreviewSelectionMode, 1);
-			return true;
-		default:
-			return true;
-		}
-	}
-	case 2:
-	case 65536:
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
 		{
-		case 0:
-			if (InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)) != 0)
+			case 0:
 			{
-				return true;
-			}
+				if (InventoryLogic::MoveUp(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)) != 0)
+				{
+					return true;
+				}
 
-			Runtime.SetField(Self,
-				FieldId::EquipmentPreviewFirstItem,
-				std::min<GameValue>(
-					InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)),
-					2));
-			return true;
-		case 1:
-		{
-			if (Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem) >= 4)
-			{
 				Runtime.SetField(Self, FieldId::EquipmentPreviewSelectionMode, 2);
-				return true;
-			}
-
-			const GameValue SlotPositions =
-				Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
-
-			if (Runtime.At(Runtime.At(SlotPositions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 1) <
-				0)
-			{
-				return true;
-			}
-
-			const GameValue SlotPositions2 =
-				Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
-			Runtime.SetField(Self,
-				FieldId::EquipmentPreviewSelectedItem,
-				Runtime.At(Runtime.At(SlotPositions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 1));
-			return true;
-		}
-		case 2:
-		{
-			Runtime.SetField(Self, FieldId::EquipmentPreviewSelectionMode, 0);
-			const GameValue InventoryH = Runtime.Field(Self, FieldId::EquipmentPreviewInventory);
-			InventoryLogic::SelectCell(Runtime, InventoryH, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem));
-			return true;
-		}
-		default:
-			return true;
-		}
-	}
-	case 4:
-	case 4096:
-	{
-		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
-		{
-		case 0:
-			static_cast<void>(
-				InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)));
-			return true;
-		case 1:
-		{
-			const GameValue SlotPositions =
-				Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
-
-			if (Runtime.At(Runtime.At(SlotPositions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 2) <
-				0)
-			{
-				return true;
-			}
-
-			const GameValue SlotPositions2 =
-				Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
-			Runtime.SetField(Self,
-				FieldId::EquipmentPreviewSelectedItem,
-				Runtime.At(Runtime.At(SlotPositions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 2));
-			return true;
-		}
-		case 2:
-			if (Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem) > 0)
-			{
 				Runtime.SetField(Self,
 					FieldId::EquipmentPreviewFirstItem,
-					IntMath::Subtract(Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem), 1));
-			}
-
-			return true;
-		default:
-			return true;
-		}
-	}
-	case 8:
-	case 16384:
-	{
-		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
-		{
-		case 0:
-			static_cast<void>(
-				InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)));
-			return true;
-		case 1:
-		{
-			const GameValue SlotPositions =
-				Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
-
-			if (Runtime.At(Runtime.At(SlotPositions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 3) <
-				0)
-			{
+					InventoryLogic::SelectedColumn(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)));
 				return true;
 			}
-
-			const GameValue SlotPositions2 =
-				Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
-			Runtime.SetField(Self,
-				FieldId::EquipmentPreviewSelectedItem,
-				Runtime.At(Runtime.At(SlotPositions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 3));
-			return true;
-		}
-		case 2:
-			if (Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem) >= 7)
+			case 1:
 			{
-				return true;
-			}
+				const GameValue SlotPositions =
+					Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
 
-			Runtime.SetField(Self,
-				FieldId::EquipmentPreviewFirstItem,
-				IntMath::Add(Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem), 1));
-			return true;
-		default:
-			return true;
-		}
-	}
-	case 16:
-	case 32:
-	case 8192:
-	{
-		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
-		{
-		case 0:
-		{
-			const GameValue Inventory =
-				InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory));
-
-			if (ItemLogic::IsEmpty(Runtime, Inventory) != 0)
-			{
-				return true;
-			}
-
-			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-			const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-			UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 0, Inventory);
-			SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
-			return true;
-		}
-		case 1:
-		{
-			const GameValue Items = Runtime.Field(Self, FieldId::EquipmentPreviewItems);
-			const GameValue SelectedItemEntry =
-				Runtime.At(Items, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem));
-
-			if (ItemLogic::IsEmpty(Runtime, SelectedItemEntry) != 0)
-			{
-				return true;
-			}
-
-			const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-			const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
-			UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 1, SelectedItemEntry);
-			SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
-			return true;
-		}
-		case 2:
-		{
-			const GameValue FirstItem = Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem);
-
-			if (FirstItem < Runtime.Length(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices)))
-			{
-				if (SaveGameLogic::ItemCount(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem)) > 0)
+				if (Runtime.At(
+						Runtime.At(SlotPositions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 0) < 0)
 				{
-					if (Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem) < 3)
+					return true;
+				}
+
+				const GameValue SlotPositions2 =
+					Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
+				Runtime.SetField(Self,
+					FieldId::EquipmentPreviewSelectedItem,
+					Runtime.At(
+						Runtime.At(SlotPositions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 0));
+				return true;
+			}
+			case 2:
+			{
+				Runtime.SetField(Self, FieldId::EquipmentPreviewSelectionMode, 1);
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
+	{
+		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
+		{
+			case 0:
+			{
+				if (InventoryLogic::MoveDown(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)) != 0)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::EquipmentPreviewFirstItem,
+					std::min<GameValue>(InventoryLogic::SelectedColumn(
+											Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)),
+						2));
+				return true;
+			}
+			case 1:
+			{
+				if (Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem) >= 4)
+				{
+					Runtime.SetField(Self, FieldId::EquipmentPreviewSelectionMode, 2);
+					return true;
+				}
+
+				const GameValue SlotPositions =
+					Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
+
+				if (Runtime.At(
+						Runtime.At(SlotPositions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 1) < 0)
+				{
+					return true;
+				}
+
+				const GameValue SlotPositions2 =
+					Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
+				Runtime.SetField(Self,
+					FieldId::EquipmentPreviewSelectedItem,
+					Runtime.At(
+						Runtime.At(SlotPositions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 1));
+				return true;
+			}
+			case 2:
+			{
+				Runtime.SetField(Self, FieldId::EquipmentPreviewSelectionMode, 0);
+				const GameValue InventoryH = Runtime.Field(Self, FieldId::EquipmentPreviewInventory);
+				InventoryLogic::SelectCell(
+					Runtime, InventoryH, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem));
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 4 || ButtonCode == 4096)
+	{
+		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
+		{
+			case 0:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveLeft(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)));
+				return true;
+			}
+			case 1:
+			{
+				const GameValue SlotPositions =
+					Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
+
+				if (Runtime.At(
+						Runtime.At(SlotPositions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 2) < 0)
+				{
+					return true;
+				}
+
+				const GameValue SlotPositions2 =
+					Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
+				Runtime.SetField(Self,
+					FieldId::EquipmentPreviewSelectedItem,
+					Runtime.At(
+						Runtime.At(SlotPositions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 2));
+				return true;
+			}
+			case 2:
+			{
+				if (Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem) > 0)
+				{
+					Runtime.SetField(Self,
+						FieldId::EquipmentPreviewFirstItem,
+						IntMath::Subtract(Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem), 1));
+				}
+
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
+	{
+		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
+		{
+			case 0:
+			{
+				static_cast<void>(
+					InventoryLogic::MoveRight(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory)));
+				return true;
+			}
+			case 1:
+			{
+				const GameValue SlotPositions =
+					Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
+
+				if (Runtime.At(
+						Runtime.At(SlotPositions, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 3) < 0)
+				{
+					return true;
+				}
+
+				const GameValue SlotPositions2 =
+					Runtime.Static(Kind::EquipmentPreview, Shared::EquipmentPreviewSlotPositions);
+				Runtime.SetField(Self,
+					FieldId::EquipmentPreviewSelectedItem,
+					Runtime.At(
+						Runtime.At(SlotPositions2, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem)), 3));
+				return true;
+			}
+			case 2:
+			{
+				if (Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem) >= 7)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::EquipmentPreviewFirstItem,
+					IntMath::Add(Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem), 1));
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
+	{
+		switch (int(Runtime.Field(Self, FieldId::EquipmentPreviewSelectionMode)))
+		{
+			case 0:
+			{
+				const GameValue Inventory =
+					InventoryLogic::SelectedItem(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewInventory));
+
+				if (ItemLogic::IsEmpty(Runtime, Inventory) != 0)
+				{
+					return true;
+				}
+
+				const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+				const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+				UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 0, Inventory);
+				SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
+				return true;
+			}
+			case 1:
+			{
+				const GameValue Items = Runtime.Field(Self, FieldId::EquipmentPreviewItems);
+				const GameValue SelectedItemEntry =
+					Runtime.At(Items, Runtime.Field(Self, FieldId::EquipmentPreviewSelectedItem));
+
+				if (ItemLogic::IsEmpty(Runtime, SelectedItemEntry) != 0)
+				{
+					return true;
+				}
+
+				const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+				const GameValue UpgradeOptions = Runtime.New(Kind::UpgradeOptions);
+				UpgradeOptionsLogic::InitializeUpgradeOptions(Runtime, UpgradeOptions, 1, SelectedItemEntry);
+				SceneLogic::OpenPanel(Runtime, CurrentScene, UpgradeOptions);
+				return true;
+			}
+			case 2:
+			{
+				const GameValue FirstItem = Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem);
+
+				if (FirstItem < Runtime.Length(Runtime.Static(Kind::Consumable, Shared::ConsumableChoices)))
+				{
+					if (SaveGameLogic::ItemCount(Runtime, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem)) > 0)
 					{
-						const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-						const GameValue InventoryActions = Runtime.New(Kind::InventoryActions);
+						if (Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem) < 3)
+						{
+							const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+							const GameValue InventoryActions = Runtime.New(Kind::InventoryActions);
+							InventoryActionsLogic::InitializeInventoryActions(
+								Runtime, InventoryActions, 0, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem));
+							SceneLogic::OpenPanel(Runtime, CurrentScene, InventoryActions);
+							return true;
+						}
+
+						const GameValue CurrentScene2 = GameLoopLogic::CurrentScene(Runtime);
+						const GameValue InventoryActions2 = Runtime.New(Kind::InventoryActions);
 						InventoryActionsLogic::InitializeInventoryActions(
-							Runtime, InventoryActions, 0, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem));
-						SceneLogic::OpenPanel(Runtime, CurrentScene, InventoryActions);
+							Runtime, InventoryActions2, 2, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem));
+						SceneLogic::OpenPanel(Runtime, CurrentScene2, InventoryActions2);
 						return true;
 					}
 
-					const GameValue CurrentScene2 = GameLoopLogic::CurrentScene(Runtime);
-					const GameValue InventoryActions2 = Runtime.New(Kind::InventoryActions);
+					if (Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem) >= 3)
+					{
+						return true;
+					}
+
+					const GameValue CurrentScene3 = GameLoopLogic::CurrentScene(Runtime);
+					const GameValue InventoryActions3 = Runtime.New(Kind::InventoryActions);
 					InventoryActionsLogic::InitializeInventoryActions(
-						Runtime, InventoryActions2, 2, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem));
-					SceneLogic::OpenPanel(Runtime, CurrentScene2, InventoryActions2);
-					return true;
+						Runtime, InventoryActions3, 2, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem));
+					SceneLogic::OpenPanel(Runtime, CurrentScene3, InventoryActions3);
 				}
 
-				if (Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem) >= 3)
-				{
-					return true;
-				}
-
-				const GameValue CurrentScene3 = GameLoopLogic::CurrentScene(Runtime);
-				const GameValue InventoryActions3 = Runtime.New(Kind::InventoryActions);
-				InventoryActionsLogic::InitializeInventoryActions(
-					Runtime, InventoryActions3, 2, Runtime.Field(Self, FieldId::EquipmentPreviewFirstItem));
-				SceneLogic::OpenPanel(Runtime, CurrentScene3, InventoryActions3);
+				return true;
 			}
-
-			return true;
-		}
-		default:
-			return true;
+			default:
+			{
+				return true;
+			}
 		}
 	}
-	default:
+	else
+	{
 		static_cast<void>(HeroPanelLogic::HandleKey(Runtime, Self, Button));
 		return true;
 	}
@@ -836,11 +865,15 @@ bool HeroPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Button
 
 	switch (int(Button))
 	{
-	case 64:
-		Behavior::PanelClose(Runtime, Self);
-		return true;
-	default:
-		return true;
+		case 64:
+		{
+			Behavior::PanelClose(Runtime, Self);
+			return true;
+		}
+		default:
+		{
+			return true;
+		}
 	}
 }
 
@@ -1251,62 +1284,69 @@ GameValue SkillDefinitionLogic::FormatEffect(Engine& Runtime, GameValue Self, Ga
 
 		switch (int(StringCharAt))
 		{
-		case 124:
-		{
-			Index = IntMath::Add(Index, 1);
+			case 124:
+			{
+				Index = IntMath::Add(Index, 1);
 
-			switch (int(Runtime.CharacterAt(Text, Index)))
-			{
-			case 42:
-			{
-				Index = IntMath::Add(Index, 1);
-				const GameValue AdjustedText = IntMath::Subtract(Runtime.CharacterAt(Text, Index), 48);
-				const GameValue EffectAtLevel2 =
-					SkillDefinitionLogic::EffectAtLevel(Runtime, Self, EffectIndex, AdjustedText);
-				static_cast<void>(Runtime.AppendNumber(TextBuffer,
-					IntMath::Multiply(EffectAtLevel2,
-						std::max<GameValue>(1,
-							SkillDefinitionLogic::DefinitionValue(
-								Runtime, SkillDefinitionLogic::DefinitionIndex(Runtime, Self), AdjustedText)))));
-				break;
-			}
-			case 43:
-			{
-				Index = IntMath::Add(Index, 1);
-				const GameValue AdjustedText = IntMath::Subtract(Runtime.CharacterAt(Text, Index), 48);
-				const GameValue EffectAtLevel2 =
-					SkillDefinitionLogic::EffectAtLevel(Runtime, Self, EffectIndex, AdjustedText);
-				static_cast<void>(Runtime.AppendNumber(TextBuffer,
-					IntMath::Add(EffectAtLevel2,
-						SkillDefinitionLogic::DefinitionValue(
-							Runtime, SkillDefinitionLogic::DefinitionIndex(Runtime, Self), AdjustedText))));
-				break;
-			}
-			case 61:
-			{
-				const GameValue EffectAtLevel2 = SkillDefinitionLogic::EffectAtLevel(Runtime, Self, EffectIndex, 0);
-				const GameValue ScaledEffectAtLevel2 = IntMath::Multiply(EffectAtLevel2,
-					std::max<GameValue>(1,
-						SkillDefinitionLogic::DefinitionValue(
-							Runtime, SkillDefinitionLogic::DefinitionIndex(Runtime, Self), 0)));
-				const GameValue EffectAtLevel = SkillDefinitionLogic::EffectAtLevel(Runtime, Self, EffectIndex, 1);
-				static_cast<void>(Runtime.AppendNumber(TextBuffer,
-					IntMath::Add(ScaledEffectAtLevel2,
-						IntMath::Multiply(EffectAtLevel,
+				switch (int(Runtime.CharacterAt(Text, Index)))
+				{
+					case 42:
+					{
+						Index = IntMath::Add(Index, 1);
+						const GameValue AdjustedText = IntMath::Subtract(Runtime.CharacterAt(Text, Index), 48);
+						const GameValue EffectAtLevel2 =
+							SkillDefinitionLogic::EffectAtLevel(Runtime, Self, EffectIndex, AdjustedText);
+						static_cast<void>(Runtime.AppendNumber(TextBuffer,
+							IntMath::Multiply(EffectAtLevel2,
+								std::max<GameValue>(1,
+									SkillDefinitionLogic::DefinitionValue(Runtime,
+										SkillDefinitionLogic::DefinitionIndex(Runtime, Self),
+										AdjustedText)))));
+						break;
+					}
+					case 43:
+					{
+						Index = IntMath::Add(Index, 1);
+						const GameValue AdjustedText = IntMath::Subtract(Runtime.CharacterAt(Text, Index), 48);
+						const GameValue EffectAtLevel2 =
+							SkillDefinitionLogic::EffectAtLevel(Runtime, Self, EffectIndex, AdjustedText);
+						static_cast<void>(Runtime.AppendNumber(TextBuffer,
+							IntMath::Add(EffectAtLevel2,
+								SkillDefinitionLogic::DefinitionValue(
+									Runtime, SkillDefinitionLogic::DefinitionIndex(Runtime, Self), AdjustedText))));
+						break;
+					}
+					case 61:
+					{
+						const GameValue EffectAtLevel2 =
+							SkillDefinitionLogic::EffectAtLevel(Runtime, Self, EffectIndex, 0);
+						const GameValue ScaledEffectAtLevel2 = IntMath::Multiply(EffectAtLevel2,
 							std::max<GameValue>(1,
 								SkillDefinitionLogic::DefinitionValue(
-									Runtime, SkillDefinitionLogic::DefinitionIndex(Runtime, Self), 1))))));
+									Runtime, SkillDefinitionLogic::DefinitionIndex(Runtime, Self), 0)));
+						const GameValue EffectAtLevel =
+							SkillDefinitionLogic::EffectAtLevel(Runtime, Self, EffectIndex, 1);
+						static_cast<void>(Runtime.AppendNumber(TextBuffer,
+							IntMath::Add(ScaledEffectAtLevel2,
+								IntMath::Multiply(EffectAtLevel,
+									std::max<GameValue>(1,
+										SkillDefinitionLogic::DefinitionValue(
+											Runtime, SkillDefinitionLogic::DefinitionIndex(Runtime, Self), 1))))));
+						break;
+					}
+					default:
+					{
+						break;
+					}
+				}
+
 				break;
 			}
 			default:
+			{
+				static_cast<void>(Runtime.AppendCharacter(TextBuffer, StringCharAt));
 				break;
 			}
-
-			break;
-		}
-		default:
-			static_cast<void>(Runtime.AppendCharacter(TextBuffer, StringCharAt));
-			break;
 		}
 	}
 
@@ -1723,22 +1763,25 @@ void SkillPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context, G
 
 	switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
 	{
-	case 0:
-	{
-		const GameValue CurrentHero = SaveGameLogic::CurrentHero(Runtime);
-		const GameValue SkillOrder = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
-		DrawPart = HeroStatsLogic::GetSkillAt(
-			Runtime, CurrentHero, Runtime.At(SkillOrder, Runtime.Field(Self, FieldId::SkillPanelSelection)));
-		break;
-	}
-	case 1:
-	{
-		const GameValue CurrentHero = SaveGameLogic::CurrentHero(Runtime);
-		DrawPart = HeroStatsLogic::SkillAt(Runtime, CurrentHero, Runtime.Field(Self, FieldId::SkillPanelCurrentLevel));
-		break;
-	}
-	default:
-		break;
+		case 0:
+		{
+			const GameValue CurrentHero = SaveGameLogic::CurrentHero(Runtime);
+			const GameValue SkillOrder = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
+			DrawPart = HeroStatsLogic::GetSkillAt(
+				Runtime, CurrentHero, Runtime.At(SkillOrder, Runtime.Field(Self, FieldId::SkillPanelSelection)));
+			break;
+		}
+		case 1:
+		{
+			const GameValue CurrentHero = SaveGameLogic::CurrentHero(Runtime);
+			DrawPart =
+				HeroStatsLogic::SkillAt(Runtime, CurrentHero, Runtime.Field(Self, FieldId::SkillPanelCurrentLevel));
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	const GameValue AdjustedX = IntMath::Subtract(X, LayoutRules::SkillPanelDrawXOffset);
@@ -1860,143 +1903,154 @@ bool SkillPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
-	{
-	case 1:
-	case 1024:
-	{
-		switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
-		{
-		case 0:
-		{
-			if (Runtime.Divide(Runtime.Field(Self, FieldId::SkillPanelSelection), 4) <= 0)
-			{
-				return true;
-			}
+	const int ButtonCode = int(Button);
 
-			const GameValue SkillOrder2 = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
-
-			if (Runtime.At(SkillOrder2, IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelSelection), 4)) < 0)
-			{
-				return true;
-			}
-
-			Runtime.SetField(Self,
-				FieldId::SkillPanelSelection,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelSelection), 4));
-			return true;
-		}
-		case 1:
-			Runtime.SetField(Self, FieldId::SkillPanelSkillMode, 0);
-			return true;
-		default:
-			return true;
-		}
-	}
-	case 2:
-	case 65536:
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
 		switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
 		{
-		case 0:
-		{
-			if (Runtime.Divide(Runtime.Field(Self, FieldId::SkillPanelSelection), 4) < 2)
+			case 0:
 			{
+				if (Runtime.Divide(Runtime.Field(Self, FieldId::SkillPanelSelection), 4) <= 0)
+				{
+					return true;
+				}
+
 				const GameValue SkillOrder2 = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
 
-				if (Runtime.At(SkillOrder2, IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelSelection), 4)) < 0)
+				if (Runtime.At(SkillOrder2, IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelSelection), 4)) <
+					0)
 				{
 					return true;
 				}
 
 				Runtime.SetField(Self,
 					FieldId::SkillPanelSelection,
-					IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelSelection), 4));
+					IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelSelection), 4));
+				return true;
 			}
-
-			return true;
-		}
-		default:
-			return true;
+			case 1:
+			{
+				Runtime.SetField(Self, FieldId::SkillPanelSkillMode, 0);
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
 		}
 	}
-	case 4:
-	case 4096:
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
 		{
-		case 0:
-		{
-			if (Runtime.Remainder(Runtime.Field(Self, FieldId::SkillPanelSelection), 4) <= 0)
+			case 0:
+			{
+				if (Runtime.Divide(Runtime.Field(Self, FieldId::SkillPanelSelection), 4) < 2)
+				{
+					const GameValue SkillOrder2 = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
+
+					if (Runtime.At(SkillOrder2, IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelSelection), 4)) < 0)
+					{
+						return true;
+					}
+
+					Runtime.SetField(Self,
+						FieldId::SkillPanelSelection,
+						IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelSelection), 4));
+				}
+
+				return true;
+			}
+			default:
 			{
 				return true;
 			}
-
-			const GameValue SkillOrder2 = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
-
-			if (Runtime.At(SkillOrder2, IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelSelection), 1)) < 0)
-			{
-				return true;
-			}
-
-			Runtime.SetField(Self,
-				FieldId::SkillPanelSelection,
-				IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelSelection), 1));
-			return true;
 		}
-		case 1:
-			if (Runtime.Field(Self, FieldId::SkillPanelCurrentLevel) > 0)
+	}
+	else if (ButtonCode == 4 || ButtonCode == 4096)
+	{
+		switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
+		{
+			case 0:
 			{
+				if (Runtime.Remainder(Runtime.Field(Self, FieldId::SkillPanelSelection), 4) <= 0)
+				{
+					return true;
+				}
+
+				const GameValue SkillOrder2 = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
+
+				if (Runtime.At(SkillOrder2, IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelSelection), 1)) <
+					0)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::SkillPanelSelection,
+					IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelSelection), 1));
+				return true;
+			}
+			case 1:
+			{
+				if (Runtime.Field(Self, FieldId::SkillPanelCurrentLevel) > 0)
+				{
+					Runtime.SetField(Self,
+						FieldId::SkillPanelCurrentLevel,
+						IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelCurrentLevel), 1));
+				}
+
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
+		}
+	}
+	else if (ButtonCode == 8 || ButtonCode == 16384)
+	{
+		switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
+		{
+			case 0:
+			{
+				if (Runtime.Remainder(Runtime.Field(Self, FieldId::SkillPanelSelection), 4) >= 3)
+				{
+					return true;
+				}
+
+				const GameValue SkillOrder2 = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
+
+				if (Runtime.At(SkillOrder2, IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelSelection), 1)) < 0)
+				{
+					return true;
+				}
+
+				Runtime.SetField(Self,
+					FieldId::SkillPanelSelection,
+					IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelSelection), 1));
+				return true;
+			}
+			case 1:
+			{
+				if (Runtime.Field(Self, FieldId::SkillPanelCurrentLevel) >= 3)
+				{
+					return true;
+				}
+
 				Runtime.SetField(Self,
 					FieldId::SkillPanelCurrentLevel,
-					IntMath::Subtract(Runtime.Field(Self, FieldId::SkillPanelCurrentLevel), 1));
+					IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelCurrentLevel), 1));
+				return true;
 			}
-
-			return true;
-		default:
-			return true;
+			default:
+			{
+				return true;
+			}
 		}
 	}
-	case 8:
-	case 16384:
-	{
-		switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
-		{
-		case 0:
-		{
-			if (Runtime.Remainder(Runtime.Field(Self, FieldId::SkillPanelSelection), 4) >= 3)
-			{
-				return true;
-			}
-
-			const GameValue SkillOrder2 = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
-
-			if (Runtime.At(SkillOrder2, IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelSelection), 1)) < 0)
-			{
-				return true;
-			}
-
-			Runtime.SetField(
-				Self, FieldId::SkillPanelSelection, IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelSelection), 1));
-			return true;
-		}
-		case 1:
-			if (Runtime.Field(Self, FieldId::SkillPanelCurrentLevel) >= 3)
-			{
-				return true;
-			}
-
-			Runtime.SetField(Self,
-				FieldId::SkillPanelCurrentLevel,
-				IntMath::Add(Runtime.Field(Self, FieldId::SkillPanelCurrentLevel), 1));
-			return true;
-		default:
-			return true;
-		}
-	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
 	{
 		const GameValue CurrentHero = SaveGameLogic::CurrentHero(Runtime);
 		const GameValue SkillOrder2 = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
@@ -2005,53 +2059,65 @@ bool SkillPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 
 		switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
 		{
-		case 0:
-		{
-			if (SkillDefinitionLogic::Level(Runtime, SkillDefinitionListAmAt) <= 0 ||
-				SkillDefinitionLogic::HasFirstFlag(Runtime, SkillDefinitionListAmAt) == 0)
+			case 0:
 			{
-				const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
-				const GameValue SkillActions = Runtime.New(Kind::SkillActions);
-				SkillActionsLogic::InitializeSkillActions(Runtime, SkillActions, 0, SkillDefinitionListAmAt);
-				SceneLogic::OpenPanel(Runtime, CurrentScene, SkillActions);
+				if (SkillDefinitionLogic::Level(Runtime, SkillDefinitionListAmAt) <= 0 ||
+					SkillDefinitionLogic::HasFirstFlag(Runtime, SkillDefinitionListAmAt) == 0)
+				{
+					const GameValue CurrentScene = GameLoopLogic::CurrentScene(Runtime);
+					const GameValue SkillActions = Runtime.New(Kind::SkillActions);
+					SkillActionsLogic::InitializeSkillActions(Runtime, SkillActions, 0, SkillDefinitionListAmAt);
+					SceneLogic::OpenPanel(Runtime, CurrentScene, SkillActions);
+					return true;
+				}
+
+				const GameValue CurrentScene2 = GameLoopLogic::CurrentScene(Runtime);
+				const GameValue ShortcutPicker = Runtime.New(Kind::ShortcutPicker);
+				ShortcutPickerLogic::InitializeShortcutPicker(
+					Runtime, ShortcutPicker, Self, 1, SkillDefinitionListAmAt);
+				SceneLogic::OpenPanel(Runtime, CurrentScene2, ShortcutPicker);
 				return true;
 			}
-
-			const GameValue CurrentScene2 = GameLoopLogic::CurrentScene(Runtime);
-			const GameValue ShortcutPicker = Runtime.New(Kind::ShortcutPicker);
-			ShortcutPickerLogic::InitializeShortcutPicker(Runtime, ShortcutPicker, Self, 1, SkillDefinitionListAmAt);
-			SceneLogic::OpenPanel(Runtime, CurrentScene2, ShortcutPicker);
-			return true;
-		}
-		case 1:
-		{
-			const GameValue CurrentHero2 = SaveGameLogic::CurrentHero(Runtime);
-			const GameValue CurrentLevel = Runtime.Field(Self, FieldId::SkillPanelCurrentLevel);
-			const GameValue SkillOrder = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
-			HeroStatsLogic::AssignShortcut(Runtime,
-				CurrentHero2,
-				CurrentLevel,
-				Runtime.At(SkillOrder, Runtime.Field(Self, FieldId::SkillPanelSelection)));
-			Runtime.SetField(Self, FieldId::SkillPanelSkillMode, 0);
-			return true;
-		}
-		default:
-			return true;
+			case 1:
+			{
+				const GameValue CurrentHero2 = SaveGameLogic::CurrentHero(Runtime);
+				const GameValue CurrentLevel = Runtime.Field(Self, FieldId::SkillPanelCurrentLevel);
+				const GameValue SkillOrder = Runtime.Field(Self, FieldId::SkillPanelSkillOrder);
+				HeroStatsLogic::AssignShortcut(Runtime,
+					CurrentHero2,
+					CurrentLevel,
+					Runtime.At(SkillOrder, Runtime.Field(Self, FieldId::SkillPanelSelection)));
+				Runtime.SetField(Self, FieldId::SkillPanelSkillMode, 0);
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
 		}
 	}
-	case 64:
+	else if (ButtonCode == 64)
+	{
 		switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
 		{
-		case 0:
-			static_cast<void>(HeroPanelLogic::HandleKey(Runtime, Self, 64));
-			return true;
-		case 1:
-			Runtime.SetField(Self, FieldId::SkillPanelSkillMode, 0);
-			return true;
-		default:
-			return true;
+			case 0:
+			{
+				static_cast<void>(HeroPanelLogic::HandleKey(Runtime, Self, 64));
+				return true;
+			}
+			case 1:
+			{
+				Runtime.SetField(Self, FieldId::SkillPanelSkillMode, 0);
+				return true;
+			}
+			default:
+			{
+				return true;
+			}
 		}
-	default:
+	}
+	else
+	{
 		static_cast<void>(HeroPanelLogic::HandleKey(Runtime, Self, Button));
 		return true;
 	}
@@ -2151,68 +2217,70 @@ bool SkillPanelLogic::PointerDown(Engine& Runtime, GameValue Self, GameValue Poi
 
 	switch (int(Runtime.Field(Self, FieldId::SkillPanelSkillMode)))
 	{
-	case 0:
-	{
-		GameValue Index = 0;
-
-		while (Index < 3)
+		case 0:
 		{
-			const GameValue AdjustedIndex =
-				IntMath::Add(IntMath::Subtract(IntMath::Add(40, IntMath::Multiply(Index, 40)), 12), 27);
+			GameValue Index = 0;
 
-			for (GameValue Index2 = 0; Index2 < 4; Index2 = IntMath::Add(Index2, 1))
+			while (Index < 3)
 			{
-				const GameValue AdjustedIndex2 =
-					IntMath::Add(IntMath::Subtract(IntMath::Add(80, IntMath::Multiply(Index2, 40)), 12), 12);
+				const GameValue AdjustedIndex =
+					IntMath::Add(IntMath::Subtract(IntMath::Add(40, IntMath::Multiply(Index, 40)), 12), 27);
 
-				if (PointerX >= AdjustedIndex2 && PointerY >= AdjustedIndex &&
-					PointerX < IntMath::Add(AdjustedIndex2, 24) && PointerY < IntMath::Add(AdjustedIndex, 24))
+				for (GameValue Index2 = 0; Index2 < 4; Index2 = IntMath::Add(Index2, 1))
 				{
-					const GameValue AdjustedIndex3 = IntMath::Add(IntMath::ShiftLeft(Index, 2), Index2);
+					const GameValue AdjustedIndex2 =
+						IntMath::Add(IntMath::Subtract(IntMath::Add(80, IntMath::Multiply(Index2, 40)), 12), 12);
 
-					if (Runtime.At(Runtime.Field(Self, FieldId::SkillPanelSkillOrder), AdjustedIndex3) >= 0)
+					if (PointerX >= AdjustedIndex2 && PointerY >= AdjustedIndex &&
+						PointerX < IntMath::Add(AdjustedIndex2, 24) && PointerY < IntMath::Add(AdjustedIndex, 24))
 					{
-						if (Runtime.Field(Self, FieldId::SkillPanelSelection) == AdjustedIndex3)
+						const GameValue AdjustedIndex3 = IntMath::Add(IntMath::ShiftLeft(Index, 2), Index2);
+
+						if (Runtime.At(Runtime.Field(Self, FieldId::SkillPanelSkillOrder), AdjustedIndex3) >= 0)
 						{
-							static_cast<void>(SkillPanelLogic::HandleKey(Runtime, Self, 16));
+							if (Runtime.Field(Self, FieldId::SkillPanelSelection) == AdjustedIndex3)
+							{
+								static_cast<void>(SkillPanelLogic::HandleKey(Runtime, Self, 16));
+							}
+							else
+							{
+								Runtime.SetField(Self, FieldId::SkillPanelSelection, AdjustedIndex3);
+							}
 						}
-						else
-						{
-							Runtime.SetField(Self, FieldId::SkillPanelSelection, AdjustedIndex3);
-						}
+					}
+				}
+
+				Index = IntMath::Add(Index, 1);
+			}
+
+			break;
+		}
+		case 1:
+		{
+			for (GameValue Index = 0; Index < 4; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue AdjustedIndex = IntMath::Add(112, IntMath::Multiply(Index, 24));
+
+				if (PointerX >= AdjustedIndex && PointerY >= 181 && PointerX < IntMath::Add(AdjustedIndex, 24) &&
+					PointerY < 205)
+				{
+					if (Runtime.Field(Self, FieldId::SkillPanelCurrentLevel) == Index)
+					{
+						static_cast<void>(SkillPanelLogic::HandleKey(Runtime, Self, 16));
+					}
+					else
+					{
+						Runtime.SetField(Self, FieldId::SkillPanelCurrentLevel, Index);
 					}
 				}
 			}
 
-			Index = IntMath::Add(Index, 1);
+			break;
 		}
-
-		break;
-	}
-	case 1:
-	{
-		for (GameValue Index = 0; Index < 4; Index = IntMath::Add(Index, 1))
+		default:
 		{
-			const GameValue AdjustedIndex = IntMath::Add(112, IntMath::Multiply(Index, 24));
-
-			if (PointerX >= AdjustedIndex && PointerY >= 181 && PointerX < IntMath::Add(AdjustedIndex, 24) &&
-				PointerY < 205)
-			{
-				if (Runtime.Field(Self, FieldId::SkillPanelCurrentLevel) == Index)
-				{
-					static_cast<void>(SkillPanelLogic::HandleKey(Runtime, Self, 16));
-				}
-				else
-				{
-					Runtime.SetField(Self, FieldId::SkillPanelCurrentLevel, Index);
-				}
-			}
+			break;
 		}
-
-		break;
-	}
-	default:
-		break;
 	}
 
 	return HeroPanelLogic::PointerDown(Runtime, Self, PointerX, PointerY);
@@ -2687,10 +2755,10 @@ bool StatsPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		if (Runtime.Field(Self, FieldId::StatsPanelSelectedAttribute) <= 0)
 		{
 			return true;
@@ -2700,8 +2768,9 @@ bool StatsPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 			FieldId::StatsPanelSelectedAttribute,
 			IntMath::Subtract(Runtime.Field(Self, FieldId::StatsPanelSelectedAttribute), 1));
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
+	{
 		if (Runtime.Field(Self, FieldId::StatsPanelSelectedAttribute) >= 3)
 		{
 			return true;
@@ -2711,12 +2780,14 @@ bool StatsPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butto
 			FieldId::StatsPanelSelectedAttribute,
 			IntMath::Add(Runtime.Field(Self, FieldId::StatsPanelSelectedAttribute), 1));
 		return true;
-	case 16:
-	case 32:
-	case 8192:
+	}
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
+	{
 		StatsPanelLogic::AllocatePoint(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		static_cast<void>(HeroPanelLogic::HandleKey(Runtime, Self, Button));
 		return true;
 	}

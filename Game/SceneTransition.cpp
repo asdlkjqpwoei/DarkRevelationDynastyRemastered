@@ -96,67 +96,74 @@ void SceneTransitionLogic::Tick(Engine& Runtime, GameValue Transition)
 
 		switch (Runtime.Field(Transition, FieldId::SceneTransitionPhase))
 		{
-		case Begin:
-		{
-			if (!Runtime.Field(Transition, FieldId::SceneTransitionOverlay))
+			case Begin:
 			{
-				GameValue Width = GameLoopLogic::ScreenWidth(Runtime);
-				Runtime.SetField(
-					Transition, FieldId::SceneTransitionOverlay, Runtime.Array(Kind::ArrayOfInt, Width * StripHeight));
-			}
+				if (!Runtime.Field(Transition, FieldId::SceneTransitionOverlay))
+				{
+					GameValue Width = GameLoopLogic::ScreenWidth(Runtime);
+					Runtime.SetField(Transition,
+						FieldId::SceneTransitionOverlay,
+						Runtime.Array(Kind::ArrayOfInt, Width * StripHeight));
+				}
 
-			bool FirstScene = !GameLoopLogic::GetActiveScene(Runtime, Loop);
-			Runtime.SetField(Transition, FieldId::SceneTransitionPhase, FirstScene ? Loading : FadeOut);
-			Runtime.SetField(Transition, FieldId::SceneTransitionOpacity, FirstScene ? 255 : 0);
-			break;
-		}
-		case FadeOut:
-			if (Opacity + 32 < 255)
+				bool FirstScene = !GameLoopLogic::GetActiveScene(Runtime, Loop);
+				Runtime.SetField(Transition, FieldId::SceneTransitionPhase, FirstScene ? Loading : FadeOut);
+				Runtime.SetField(Transition, FieldId::SceneTransitionOpacity, FirstScene ? 255 : 0);
+				break;
+			}
+			case FadeOut:
 			{
-				SetOpacity(Runtime, Transition, Opacity + 32);
+				if (Opacity + 32 < 255)
+				{
+					SetOpacity(Runtime, Transition, Opacity + 32);
+				}
+				else
+				{
+					Runtime.SetField(Transition, FieldId::SceneTransitionOpacity, 255);
+					UnloadScene(Runtime, Loop);
+				}
+
+				if (!GameLoopLogic::GetActiveScene(Runtime, Loop))
+				{
+					Runtime.SetField(Transition, FieldId::SceneTransitionPhase, Loading);
+					Runtime.SetField(Transition, FieldId::SceneTransitionOpacity, 255);
+				}
+
+				break;
 			}
-			else
+			case Loading:
 			{
-				Runtime.SetField(Transition, FieldId::SceneTransitionOpacity, 255);
-				UnloadScene(Runtime, Loop);
+				LoadScene(Runtime, Transition, Loop);
+				break;
 			}
-
-			if (!GameLoopLogic::GetActiveScene(Runtime, Loop))
+			case FadeIn:
 			{
-				Runtime.SetField(Transition, FieldId::SceneTransitionPhase, Loading);
-				Runtime.SetField(Transition, FieldId::SceneTransitionOpacity, 255);
+				SetOpacity(Runtime, Transition, std::max<GameValue>(0, Opacity - 32));
+
+				if (Opacity <= 32)
+				{
+					Runtime.SetField(Transition, FieldId::SceneTransitionPhase, Begin);
+					GameLoopLogic::FinishTransition(Runtime, Loop, 0);
+					Runtime.SetField(Transition, FieldId::SceneTransitionOverlay, 0);
+				}
+
+				break;
 			}
-
-			break;
-		case Loading:
-			LoadScene(Runtime, Transition, Loop);
-			break;
-		case FadeIn:
-			SetOpacity(Runtime, Transition, std::max<GameValue>(0, Opacity - 32));
-
-			if (Opacity <= 32)
+			case Intro:
 			{
-				Runtime.SetField(Transition, FieldId::SceneTransitionPhase, Begin);
-				GameLoopLogic::FinishTransition(Runtime, Loop, 0);
-				Runtime.SetField(Transition, FieldId::SceneTransitionOverlay, 0);
-			}
+				GameValue Scene = GameLoopLogic::GetActiveScene(Runtime, Loop);
 
-			break;
-		case Intro:
-		{
-			GameValue Scene = GameLoopLogic::GetActiveScene(Runtime, Loop);
+				if (Behavior::SceneHasIntro(Runtime, Scene))
+				{
+					Behavior::SceneAdvanceIntro(Runtime, Scene);
+				}
+				else
+				{
+					Runtime.SetField(Transition, FieldId::SceneTransitionPhase, FadeIn);
+				}
 
-			if (Behavior::SceneHasIntro(Runtime, Scene))
-			{
-				Behavior::SceneAdvanceIntro(Runtime, Scene);
+				break;
 			}
-			else
-			{
-				Runtime.SetField(Transition, FieldId::SceneTransitionPhase, FadeIn);
-			}
-
-			break;
-		}
 		}
 	}
 

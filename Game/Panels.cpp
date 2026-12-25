@@ -94,41 +94,47 @@ void RewardDialogLogic::Grant(Engine& Runtime, GameValue Self, GameValue RewardI
 
 	switch (RewardIndex)
 	{
-	case 3:
-		SaveGameLogic::AddGold(Runtime, RewardRules::GoldPack);
-		SaveGameLogic::AddItemCount(Runtime, 2, RewardRules::PackItems);
-		break;
-	case 4:
-	{
-		SaveGameLogic::AddGold(Runtime, RewardRules::LevelPackGold);
-		const GameValue Scene = GameLoopLogic::CurrentScene(Runtime);
-		const bool InCombat = Runtime.Is(Scene, Kind::Combat);
-
-		for (int Level = 0; Level < RewardRules::LevelPackLevels; ++Level)
+		case 3:
 		{
-			const GameValue Hero = SaveGameLogic::CurrentHero(Runtime);
-			const GameValue RequiredExperience = HeroStatsLogic::GetExperienceThreshold(Runtime, Hero);
-
-			if (InCombat)
-			{
-				const GameValue Player = CombatLogic::GetPlayer(Runtime, Scene);
-				HeroActorLogic::AwardExperience(Runtime, Player, RequiredExperience);
-			}
-			else
-			{
-				HeroStatsLogic::GainExperience(Runtime, Hero, RequiredExperience);
-			}
+			SaveGameLogic::AddGold(Runtime, RewardRules::GoldPack);
+			SaveGameLogic::AddItemCount(Runtime, 2, RewardRules::PackItems);
+			break;
 		}
+		case 4:
+		{
+			SaveGameLogic::AddGold(Runtime, RewardRules::LevelPackGold);
+			const GameValue Scene = GameLoopLogic::CurrentScene(Runtime);
+			const bool InCombat = Runtime.Is(Scene, Kind::Combat);
 
-		break;
-	}
-	case 5:
-		SaveGameLogic::SelectSlot(Runtime, IntMath::Add(SaveGameLogic::SlotValue(Runtime), 5));
-		HeroStatsLogic::ResetShortcuts(Runtime);
-		HeroStatsLogic::RecalculateEquipmentStats(Runtime, SaveGameLogic::CurrentHero(Runtime));
-		break;
-	default:
-		return;
+			for (int Level = 0; Level < RewardRules::LevelPackLevels; ++Level)
+			{
+				const GameValue Hero = SaveGameLogic::CurrentHero(Runtime);
+				const GameValue RequiredExperience = HeroStatsLogic::GetExperienceThreshold(Runtime, Hero);
+
+				if (InCombat)
+				{
+					const GameValue Player = CombatLogic::GetPlayer(Runtime, Scene);
+					HeroActorLogic::AwardExperience(Runtime, Player, RequiredExperience);
+				}
+				else
+				{
+					HeroStatsLogic::GainExperience(Runtime, Hero, RequiredExperience);
+				}
+			}
+
+			break;
+		}
+		case 5:
+		{
+			SaveGameLogic::SelectSlot(Runtime, IntMath::Add(SaveGameLogic::SlotValue(Runtime), 5));
+			HeroStatsLogic::ResetShortcuts(Runtime);
+			HeroStatsLogic::RecalculateEquipmentStats(Runtime, SaveGameLogic::CurrentHero(Runtime));
+			break;
+		}
+		default:
+		{
+			return;
+		}
 	}
 
 	SaveGameLogic::SaveHeroSlots(Runtime);

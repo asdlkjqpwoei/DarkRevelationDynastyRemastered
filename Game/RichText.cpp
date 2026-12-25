@@ -556,6 +556,7 @@ void RichTextLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context, Gam
 		GameValue Index = Runtime.Field(Self, FieldId::RichTextLayoutWidth);
 
 		GameValue Count = 0;
+
 		while (Index <= Runtime.Field(Self, FieldId::RichTextRevealColumn))
 		{
 			if (Index < Runtime.Field(Self, FieldId::RichTextRevealColumn))
@@ -725,100 +726,102 @@ void RichTextLogic::SetText(
 	{
 		switch (int(Runtime.At(StringToCharArray, StringToCharArrayIndex)))
 		{
-		case 124:
-		{
-			if (Matches != 0)
+			case 124:
 			{
-				Matches = 0;
-			}
-			else
-			{
-				StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
-
-				if (StringToCharArrayIndex < Count)
+				if (Matches != 0)
 				{
-					if (Runtime.At(StringToCharArray, StringToCharArrayIndex) != 99)
+					Matches = 0;
+				}
+				else
+				{
+					StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
+
+					if (StringToCharArrayIndex < Count)
 					{
-						if (Runtime.At(StringToCharArray, StringToCharArrayIndex) != 114)
+						if (Runtime.At(StringToCharArray, StringToCharArrayIndex) != 99)
 						{
+							if (Runtime.At(StringToCharArray, StringToCharArrayIndex) != 114)
+							{
+								continue;
+							}
+
+							StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
+							Total = 0;
+							const GameValue TextHeight = Runtime.Field(TextRun, FieldId::TextRunTextHeight);
+							Runtime.SetField(TextRun,
+								FieldId::TextRunTextHeight,
+								IntMath::Add(TextHeight, Runtime.FontHeight(Font)));
+							Runtime.AppendElement(Collection, Collection3);
+							Collection3 = Runtime.New(Kind::Vector);
+							Runtime.ClearCollection(Collection3);
 							continue;
 						}
 
+						Matches = 1;
 						StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
-						Total = 0;
-						const GameValue TextHeight = Runtime.Field(TextRun, FieldId::TextRunTextHeight);
-						Runtime.SetField(
-							TextRun, FieldId::TextRunTextHeight, IntMath::Add(TextHeight, Runtime.FontHeight(Font)));
-						Runtime.AppendElement(Collection, Collection3);
-						Collection3 = Runtime.New(Kind::Vector);
-						Runtime.ClearCollection(Collection3);
-						continue;
-					}
+						const GameValue MathMin = std::min<GameValue>(Count, IntMath::Add(StringToCharArrayIndex, 6));
+						const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
 
-					Matches = 1;
-					StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
-					const GameValue MathMin = std::min<GameValue>(Count, IntMath::Add(StringToCharArrayIndex, 6));
-					const GameValue TextBuffer = Runtime.New(Kind::StringBuffer);
-
-					while (StringToCharArrayIndex < MathMin)
-					{
-						static_cast<void>(
-							Runtime.AppendCharacter(TextBuffer, Runtime.At(StringToCharArray, StringToCharArrayIndex)));
-						StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
-					}
-
-					try
-					{
-						SetTextInput2 = Runtime.ParseInteger(Runtime.FinishText(TextBuffer), 16);
-					}
-
-					catch (const Fault& Error)
-					{
-						const GameValue CaughtException = Error.ExceptionHandle;
-
-						if (!Runtime.Is(Error.ExceptionHandle, Kind::Exception))
+						while (StringToCharArrayIndex < MathMin)
 						{
-							throw;
+							static_cast<void>(Runtime.AppendCharacter(
+								TextBuffer, Runtime.At(StringToCharArray, StringToCharArrayIndex)));
+							StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
 						}
 
-						Runtime.LogException(CaughtException);
+						try
+						{
+							SetTextInput2 = Runtime.ParseInteger(Runtime.FinishText(TextBuffer), 16);
+						}
+
+						catch (const Fault& Error)
+						{
+							const GameValue CaughtException = Error.ExceptionHandle;
+
+							if (!Runtime.Is(Error.ExceptionHandle, Kind::Exception))
+							{
+								throw;
+							}
+
+							Runtime.LogException(CaughtException);
+						}
+
+						continue;
 					}
-
-					continue;
 				}
-			}
 
-			break;
-		}
-		default:
-		{
-			if (IntMath::Add(Total,
-					Runtime.CharacterWidth(Font, Runtime.At(StringToCharArray, StringToCharArrayIndex))) > TextLength)
+				break;
+			}
+			default:
 			{
-				Total = 0;
-				const GameValue TextHeight = Runtime.Field(TextRun, FieldId::TextRunTextHeight);
-				Runtime.SetField(
-					TextRun, FieldId::TextRunTextHeight, IntMath::Add(TextHeight, Runtime.FontHeight(Font)));
-				Runtime.AppendElement(Collection, Collection3);
-				Collection3 = Runtime.New(Kind::Vector);
-				Runtime.ClearCollection(Collection3);
-			}
+				if (IntMath::Add(
+						Total, Runtime.CharacterWidth(Font, Runtime.At(StringToCharArray, StringToCharArrayIndex))) >
+					TextLength)
+				{
+					Total = 0;
+					const GameValue TextHeight = Runtime.Field(TextRun, FieldId::TextRunTextHeight);
+					Runtime.SetField(
+						TextRun, FieldId::TextRunTextHeight, IntMath::Add(TextHeight, Runtime.FontHeight(Font)));
+					Runtime.AppendElement(Collection, Collection3);
+					Collection3 = Runtime.New(Kind::Vector);
+					Runtime.ClearCollection(Collection3);
+				}
 
-			const GameValue SetTextCells = Runtime.Array(Kind::ArrayOfInt, 2);
-			Runtime.SetAt(SetTextCells, 0, Runtime.At(StringToCharArray, StringToCharArrayIndex));
-			const GameValue Matches2 = Matches == 0;
-			const GameValue Index = 1;
-			const GameValue SetTextStep = Matches2 == 0 ? SetTextInput2 : SetTextInput;
-			Runtime.SetAt(SetTextCells, Index, SetTextStep);
-			Runtime.AppendElement(Collection3, SetTextCells);
-			Total = IntMath::Add(
-				Total, Runtime.CharacterWidth(Font, Runtime.At(StringToCharArray, StringToCharArrayIndex)));
-			Runtime.SetField(TextRun,
-				FieldId::TextRunTextWidth,
-				std::max<GameValue>(Runtime.Field(TextRun, FieldId::TextRunTextWidth), Total));
-			StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
-			break;
-		}
+				const GameValue SetTextCells = Runtime.Array(Kind::ArrayOfInt, 2);
+				Runtime.SetAt(SetTextCells, 0, Runtime.At(StringToCharArray, StringToCharArrayIndex));
+				const GameValue Matches2 = Matches == 0;
+				const GameValue Index = 1;
+				const GameValue SetTextStep = Matches2 == 0 ? SetTextInput2 : SetTextInput;
+				Runtime.SetAt(SetTextCells, Index, SetTextStep);
+				Runtime.AppendElement(Collection3, SetTextCells);
+				Total = IntMath::Add(
+					Total, Runtime.CharacterWidth(Font, Runtime.At(StringToCharArray, StringToCharArrayIndex)));
+				Runtime.SetField(TextRun,
+					FieldId::TextRunTextWidth,
+					std::max<GameValue>(Runtime.Field(TextRun, FieldId::TextRunTextWidth), Total));
+				StringToCharArrayIndex = IntMath::Add(StringToCharArrayIndex, 1);
+				break;
+			}
 		}
 	}
 
@@ -1168,10 +1171,9 @@ void TextPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 	const GameValue Width = PanelLogic::GetWidth(Runtime, Self);
 	DrawingContextLogic::FillRectangle(Runtime, Context, 0, 0, Width, PanelLogic::GetHeight(Runtime, Self));
 
-	switch (int(Runtime.Field(Self, FieldId::TextPanelDisplayMode)))
-	{
-	case 0:
-	case 1:
+	const int DisplayMode = int(Runtime.Field(Self, FieldId::TextPanelDisplayMode));
+
+	if (DisplayMode == 0 || DisplayMode == 1)
 	{
 		DrawingContextLogic::DrawImage(Runtime,
 			Context,
@@ -1194,9 +1196,8 @@ void TextPanelLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 			1);
 		return;
 	}
-	default:
-		return;
-	}
+
+	return;
 }
 
 void TextPanelLogic::InitializeTextPanel(Engine& Runtime, GameValue Self, GameValue MovementTarget, GameValue TextWidth)
@@ -1225,58 +1226,60 @@ void TextPanelLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::TextPanelDisplayMode)))
 	{
-	case 0:
-	{
-		Runtime.SetField(Self,
-			FieldId::TextPanelRevealTicks,
-			std::min<GameValue>(255, IntMath::Add(Runtime.Field(Self, FieldId::TextPanelRevealTicks), 32)));
-
-		if (Runtime.Field(Self, FieldId::TextPanelRevealTicks) < 255)
+		case 0:
 		{
-			GameValue Index = 0;
+			Runtime.SetField(Self,
+				FieldId::TextPanelRevealTicks,
+				std::min<GameValue>(255, IntMath::Add(Runtime.Field(Self, FieldId::TextPanelRevealTicks), 32)));
 
-			while (Index < Runtime.Length(Runtime.Field(Self, FieldId::TextPanelLineOffsets)))
+			if (Runtime.Field(Self, FieldId::TextPanelRevealTicks) < 255)
+			{
+				GameValue Index = 0;
+
+				while (Index < Runtime.Length(Runtime.Field(Self, FieldId::TextPanelLineOffsets)))
+				{
+					const GameValue LineOffsets = Runtime.Field(Self, FieldId::TextPanelLineOffsets);
+					Runtime.SetAt(
+						LineOffsets, Index, IntMath::ShiftLeft(Runtime.Field(Self, FieldId::TextPanelRevealTicks), 24));
+					Index = IntMath::Add(Index, 1);
+				}
+
+				return;
+			}
+
+			const GameValue MovementTargetA = Runtime.Field(Self, FieldId::TextPanelMovementTarget);
+			MovementTargetLogic::CreateMapObject2(
+				Runtime, MovementTargetA, Runtime.Field(Self, FieldId::TextPanelTextWidth));
+			SceneLogic::DrawInitialFrame(Runtime, Runtime.Field(Self, FieldId::TextPanelMovementTarget));
+			Runtime.SetField(Self, FieldId::TextPanelDisplayMode, 1);
+			return;
+		}
+		case 1:
+		{
+			Runtime.SetField(Self,
+				FieldId::TextPanelRevealTicks,
+				std::max<GameValue>(0, IntMath::Subtract(Runtime.Field(Self, FieldId::TextPanelRevealTicks), 32)));
+
+			if (Runtime.Field(Self, FieldId::TextPanelRevealTicks) <= 0)
+			{
+				Behavior::PanelClose(Runtime, Self);
+				return;
+			}
+
+			for (GameValue Index = 0; Index < Runtime.Length(Runtime.Field(Self, FieldId::TextPanelLineOffsets));
+				Index = IntMath::Add(Index, 1))
 			{
 				const GameValue LineOffsets = Runtime.Field(Self, FieldId::TextPanelLineOffsets);
 				Runtime.SetAt(
 					LineOffsets, Index, IntMath::ShiftLeft(Runtime.Field(Self, FieldId::TextPanelRevealTicks), 24));
-				Index = IntMath::Add(Index, 1);
 			}
 
 			return;
 		}
-
-		const GameValue MovementTargetA = Runtime.Field(Self, FieldId::TextPanelMovementTarget);
-		MovementTargetLogic::CreateMapObject2(
-			Runtime, MovementTargetA, Runtime.Field(Self, FieldId::TextPanelTextWidth));
-		SceneLogic::DrawInitialFrame(Runtime, Runtime.Field(Self, FieldId::TextPanelMovementTarget));
-		Runtime.SetField(Self, FieldId::TextPanelDisplayMode, 1);
-		return;
-	}
-	case 1:
-	{
-		Runtime.SetField(Self,
-			FieldId::TextPanelRevealTicks,
-			std::max<GameValue>(0, IntMath::Subtract(Runtime.Field(Self, FieldId::TextPanelRevealTicks), 32)));
-
-		if (Runtime.Field(Self, FieldId::TextPanelRevealTicks) <= 0)
+		default:
 		{
-			Behavior::PanelClose(Runtime, Self);
 			return;
 		}
-
-		for (GameValue Index = 0; Index < Runtime.Length(Runtime.Field(Self, FieldId::TextPanelLineOffsets));
-			Index = IntMath::Add(Index, 1))
-		{
-			const GameValue LineOffsets = Runtime.Field(Self, FieldId::TextPanelLineOffsets);
-			Runtime.SetAt(
-				LineOffsets, Index, IntMath::ShiftLeft(Runtime.Field(Self, FieldId::TextPanelRevealTicks), 24));
-		}
-
-		return;
-	}
-	default:
-		return;
 	}
 }
 

@@ -28,27 +28,31 @@ void ChoiceActionLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 
 	switch (int(Runtime.Field(Self, FieldId::ChoiceActionChoiceIndex)))
 	{
-	case 0:
-	{
-		Runtime.DrawKey(Context,
-			Runtime.Hint(GameMessages::ChoiceConfirm),
-			PanelLogic::GetWidth(Runtime, Self) / 2,
-			PanelLogic::GetHeight(Runtime, Self) - 12);
-		return;
-	}
-	case 1:
-	{
-		const GameValue ConfirmButton =
-			Runtime.Field(InterfaceSkinLogic::GetInstance(Runtime), FieldId::InterfaceSkinConfirmButton);
-		DrawingContextLogic::DrawImage(Runtime, Context, ConfirmButton, 0, PanelLogic::GetHeight(Runtime, Self), 36);
-		const GameValue BackButton =
-			Runtime.Field(InterfaceSkinLogic::GetInstance(Runtime), FieldId::InterfaceSkinBackButton);
-		const GameValue Width2 = PanelLogic::GetWidth(Runtime, Self);
-		DrawingContextLogic::DrawImage(Runtime, Context, BackButton, Width2, PanelLogic::GetHeight(Runtime, Self), 40);
-		return;
-	}
-	default:
-		return;
+		case 0:
+		{
+			Runtime.DrawKey(Context,
+				Runtime.Hint(GameMessages::ChoiceConfirm),
+				PanelLogic::GetWidth(Runtime, Self) / 2,
+				PanelLogic::GetHeight(Runtime, Self) - 12);
+			return;
+		}
+		case 1:
+		{
+			const GameValue ConfirmButton =
+				Runtime.Field(InterfaceSkinLogic::GetInstance(Runtime), FieldId::InterfaceSkinConfirmButton);
+			DrawingContextLogic::DrawImage(
+				Runtime, Context, ConfirmButton, 0, PanelLogic::GetHeight(Runtime, Self), 36);
+			const GameValue BackButton =
+				Runtime.Field(InterfaceSkinLogic::GetInstance(Runtime), FieldId::InterfaceSkinBackButton);
+			const GameValue Width2 = PanelLogic::GetWidth(Runtime, Self);
+			DrawingContextLogic::DrawImage(
+				Runtime, Context, BackButton, Width2, PanelLogic::GetHeight(Runtime, Self), 40);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -126,10 +130,10 @@ bool OptionPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Button))
+	const int ButtonCode = int(Button);
+
+	if (ButtonCode == 1 || ButtonCode == 1024)
 	{
-	case 1:
-	case 1024:
 		if (Runtime.Field(Self, FieldId::OptionPanelSelection) > 0)
 		{
 			Runtime.SetField(Self,
@@ -138,8 +142,8 @@ bool OptionPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 		}
 
 		return true;
-	case 2:
-	case 65536:
+	}
+	else if (ButtonCode == 2 || ButtonCode == 65536)
 	{
 		const GameValue Selection = Runtime.Field(Self, FieldId::OptionPanelSelection);
 
@@ -152,15 +156,18 @@ bool OptionPanelLogic::HandleKey(Engine& Runtime, GameValue Self, GameValue Butt
 
 		return true;
 	}
-	case 16:
-	case 32:
-	case 8192:
+	else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 8192)
+	{
 		Behavior::OptionPanelActivateChoice(Runtime, Self);
 		return true;
-	case 64:
+	}
+	else if (ButtonCode == 64)
+	{
 		Behavior::PanelClose(Runtime, Self);
 		return true;
-	default:
+	}
+	else
+	{
 		return true;
 	}
 }

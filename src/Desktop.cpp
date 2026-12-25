@@ -82,31 +82,44 @@ static Path StorageDirectory(const Path& Folder)
 	return L"\\\\?\\" + Normal;
 }
 
-Desktop::Desktop(bool Automated) : Test(Automated)
+static Path DataDirectory(bool Automated)
+{
+	if (Automated)
+	{
+		const Wide Name = Wide(Game.Project) + L"-Test-" + std::to_wstring(GetCurrentProcessId()) + L"-" +
+			std::to_wstring(GetTickCount64());
+		return StorageDirectory(std::filesystem::current_path() / Name);
+	}
+
+	// A shortcut can supply an unrelated working directory. Resolve the running image itself.
+	Wide Image(MAX_PATH, L'\0');
+
+	while (true)
+	{
+		const DWORD Length = GetModuleFileNameW(nullptr, Image.data(), DWORD(Image.size()));
+
+		if (!Length)
+		{
+			throw std::runtime_error(Diagnostics::ExecutablePathUnavailable);
+		}
+
+		if (Length < Image.size())
+		{
+			Image.resize(Length);
+			return StorageDirectory(Path(Image).parent_path());
+		}
+
+		Image.resize(Image.size() * 2);
+	}
+}
+
+Desktop::Desktop(bool Automated) : Test(Automated), Directory(DataDirectory(Automated))
 {
 	if (Test)
 	{
-		Directory = std::filesystem::current_path() /
-			(Wide(Game.Project) + L"-Test-" + std::to_wstring(GetCurrentProcessId()) + L"-" +
-				std::to_wstring(GetTickCount64()));
-	}
-	else
-	{
-		const DWORD Capacity = GetEnvironmentVariableW(L"LOCALAPPDATA", nullptr, 0);
-		Wide Local(Capacity, L'\0');
-		const DWORD Count = GetEnvironmentVariableW(L"LOCALAPPDATA", Local.data(), Capacity);
-
-		if (!Count || Count >= Capacity)
-		{
-			throw std::runtime_error(Diagnostics::LocalappdataUnavailable);
-		}
-
-		Local.resize(Count);
-		Directory = Path(Local) / L"MidletPorts" / Game.Project;
+		std::filesystem::create_directories(Directory);
 	}
 
-	Directory = StorageDirectory(Directory);
-	std::filesystem::create_directories(Directory);
 	Trace.open(Directory / L"Runtime.log", std::ios::binary | std::ios::trunc);
 	Gdiplus::GdiplusStartupInput Options;
 
@@ -234,6 +247,20 @@ int Desktop::Run(const Wide& Command)
 
 		if (Command == L"--test")
 		{
+			// Check the image path independently without opening player files or truncating long names.
+			const Path Portable = DataDirectory(false);
+			Wide Program(Portable.native().size() + MAX_PATH, L'\0');
+			DWORD Length = DWORD(Program.size());
+
+			if (!QueryFullProcessImageNameW(GetCurrentProcess(), 0, Program.data(), &Length) ||
+				!std::filesystem::equivalent(Portable, StorageDirectory(Path(Program.c_str()).parent_path())) ||
+				std::filesystem::equivalent(Directory, Portable) ||
+				!std::filesystem::equivalent(Directory.parent_path(), std::filesystem::current_path()))
+			{
+				throw std::runtime_error(Diagnostics::UnexpectedStorageDirectory);
+			}
+
+			Log(L"PASS executable directory and isolated test storage");
 			Session.Exercise();
 			OpenWindow(false);
 			TestControls();
@@ -581,49 +608,8 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 		return DefWindowProcW(Handle, Event, W, L);
 	}
 
-	switch (Event)
+	if (Event == WM_SYSKEYDOWN || Event == WM_SYSKEYUP)
 	{
-	case WM_SETCURSOR:
-		if (LOWORD(L) == HTCLIENT)
-		{
-			SetCursor(nullptr);
-			return TRUE;
-		}
-
-		return DefWindowProcW(Handle, Event, W, L);
-	case WM_GETMINMAXINFO:
-		reinterpret_cast<MINMAXINFO*>(L)->ptMinTrackSize = {256, 360};
-		return 0;
-	case WM_CLOSE:
-		Owner->Closed = true;
-		return 0;
-	case WM_SIZE:
-		Owner->Layout();
-		return 0;
-	case WM_ERASEBKGND:
-		return 1;
-	case WM_PAINT:
-	{
-		PAINTSTRUCT State{};
-		HDC Context = BeginPaint(Handle, &State);
-		Owner->Draw(Context);
-		EndPaint(Handle, &State);
-		return 0;
-	}
-	case WM_KILLFOCUS:
-		Owner->BackButton = {};
-		Owner->Trigger = {};
-		Owner->Pressed.clear();
-		Owner->Pulses.clear();
-
-		if (!Owner->Paused)
-		{
-			Owner->TogglePause();
-		}
-
-		return 0;
-	case WM_SYSKEYDOWN:
-	case WM_SYSKEYUP:
 		if (W != VK_F10 || (L & (1LL << 29)))
 		{
 			return DefWindowProcW(Handle, Event, W, L);
@@ -631,8 +617,9 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 
 		Owner->Route(int(W), Event == WM_SYSKEYDOWN);
 		return 0;
-	case WM_KEYDOWN:
-	case WM_KEYUP:
+	}
+	else if (Event == WM_KEYDOWN || Event == WM_KEYUP)
+	{
 		if (Event == WM_KEYDOWN && (L & (1LL << 30)))
 		{
 			return 0;
@@ -640,13 +627,15 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 
 		Owner->Route(int(W), Event == WM_KEYDOWN);
 		return 0;
-	case WM_LBUTTONDOWN:
-	case WM_RBUTTONDOWN:
+	}
+	else if (Event == WM_LBUTTONDOWN || Event == WM_RBUTTONDOWN)
+	{
 		SetCapture(Handle);
 		Owner->Queue(Event == WM_LBUTTONDOWN ? 300 : 301, Event == WM_LBUTTONDOWN ? Confirm : Back, true);
 		return 0;
-	case WM_LBUTTONUP:
-	case WM_RBUTTONUP:
+	}
+	else if (Event == WM_LBUTTONUP || Event == WM_RBUTTONUP)
+	{
 		Owner->Queue(Event == WM_LBUTTONUP ? 300 : 301, 0, false);
 
 		if (!Owner->Pressed.contains(300) && !Owner->Pressed.contains(301) && GetCapture() == Handle)
@@ -655,12 +644,71 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 		}
 
 		return 0;
-	case WM_CAPTURECHANGED:
-		Owner->Queue(300, 0, false);
-		Owner->Queue(301, 0, false);
-		return 0;
-	default:
-		return DefWindowProcW(Handle, Event, W, L);
+	}
+
+	switch (Event)
+	{
+		case WM_SETCURSOR:
+		{
+			if (LOWORD(L) == HTCLIENT)
+			{
+				SetCursor(nullptr);
+				return TRUE;
+			}
+
+			return DefWindowProcW(Handle, Event, W, L);
+		}
+		case WM_GETMINMAXINFO:
+		{
+			reinterpret_cast<MINMAXINFO*>(L)->ptMinTrackSize = {256, 360};
+			return 0;
+		}
+		case WM_CLOSE:
+		{
+			Owner->Closed = true;
+			return 0;
+		}
+		case WM_SIZE:
+		{
+			Owner->Layout();
+			return 0;
+		}
+		case WM_ERASEBKGND:
+		{
+			return 1;
+		}
+		case WM_PAINT:
+		{
+			PAINTSTRUCT State{};
+			HDC Context = BeginPaint(Handle, &State);
+			Owner->Draw(Context);
+			EndPaint(Handle, &State);
+			return 0;
+		}
+		case WM_KILLFOCUS:
+		{
+			Owner->BackButton = {};
+			Owner->Trigger = {};
+			Owner->Pressed.clear();
+			Owner->Pulses.clear();
+
+			if (!Owner->Paused)
+			{
+				Owner->TogglePause();
+			}
+
+			return 0;
+		}
+		case WM_CAPTURECHANGED:
+		{
+			Owner->Queue(300, 0, false);
+			Owner->Queue(301, 0, false);
+			return 0;
+		}
+		default:
+		{
+			return DefWindowProcW(Handle, Event, W, L);
+		}
 	}
 }
 

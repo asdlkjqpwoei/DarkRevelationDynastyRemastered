@@ -137,12 +137,18 @@ GameValue CampaignLogic::RoomParameter(Engine& Runtime, GameValue Self, GameValu
 	switch (int(Runtime.At(Instance,
 		Runtime.Field(MovementTargetLogic::GetRoomsAt(Runtime, Self, ParameterIndex), FieldId::RoomLayoutRoomIndex))))
 	{
-	case 1:
-		return 2;
-	case 2:
-		return 1;
-	default:
-		return MovementTargetLogic::RoomParameter(Runtime, Self, ParameterIndex);
+		case 1:
+		{
+			return 2;
+		}
+		case 2:
+		{
+			return 1;
+		}
+		default:
+		{
+			return MovementTargetLogic::RoomParameter(Runtime, Self, ParameterIndex);
+		}
 	}
 }
 
@@ -237,66 +243,77 @@ GameValue MapLayerLogic::CreateBounds(Engine& Runtime, GameValue Self, GameValue
 	const GameValue Bounds = Runtime.New(Kind::Bounds);
 	BoundsLogic::InitializeBoundsDefaults(Runtime, Bounds);
 
-	switch (int(Runtime.At(Runtime.At(Runtime.Field(Self, FieldId::MapLayerCollisionMap), Index2), Index)))
+	const int CollisionType =
+		int(Runtime.At(Runtime.At(Runtime.Field(Self, FieldId::MapLayerCollisionMap), Index2), Index));
+
+	if (CollisionType == 1 || CollisionType == 6 || CollisionType == 7 || CollisionType == 8 || CollisionType == 9)
 	{
-	case 1:
-	case 6:
-	case 7:
-	case 8:
-	case 9:
 		Runtime.SetField(
 			Bounds, FieldId::BoundsX, IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth)));
 		Runtime.SetField(
 			Bounds, FieldId::BoundsY, IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight)));
 		Runtime.SetField(Bounds, FieldId::BoundsWidth, Runtime.Field(Self, FieldId::MapLayerWidth));
 		Runtime.SetField(Bounds, FieldId::BoundsHeight, Runtime.Field(Self, FieldId::MapLayerHeight));
-		break;
-	case 2:
-		Runtime.SetField(
-			Bounds, FieldId::BoundsX, IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth)));
-		Runtime.SetField(
-			Bounds, FieldId::BoundsY, IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight)));
-		Runtime.SetField(Bounds, FieldId::BoundsWidth, Runtime.Field(Self, FieldId::MapLayerWidth));
-		Runtime.SetField(
-			Bounds, FieldId::BoundsHeight, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerHeight), 1));
-		break;
-	case 3:
-	{
-		Runtime.SetField(
-			Bounds, FieldId::BoundsX, IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth)));
-		const GameValue ScaledIndex = IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight));
-		Runtime.SetField(Bounds,
-			FieldId::BoundsY,
-			IntMath::Add(ScaledIndex, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerHeight), 1)));
-		Runtime.SetField(Bounds, FieldId::BoundsWidth, Runtime.Field(Self, FieldId::MapLayerWidth));
-		Runtime.SetField(
-			Bounds, FieldId::BoundsHeight, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerHeight), 1));
-		break;
 	}
-	case 4:
-		Runtime.SetField(
-			Bounds, FieldId::BoundsX, IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth)));
-		Runtime.SetField(
-			Bounds, FieldId::BoundsY, IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight)));
-		Runtime.SetField(
-			Bounds, FieldId::BoundsWidth, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerWidth), 1));
-		Runtime.SetField(Bounds, FieldId::BoundsHeight, Runtime.Field(Self, FieldId::MapLayerHeight));
-		break;
-	case 5:
+	else
 	{
-		const GameValue ScaledIndex = IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth));
-		Runtime.SetField(Bounds,
-			FieldId::BoundsX,
-			IntMath::Add(ScaledIndex, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerWidth), 1)));
-		Runtime.SetField(
-			Bounds, FieldId::BoundsY, IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight)));
-		Runtime.SetField(
-			Bounds, FieldId::BoundsWidth, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerWidth), 1));
-		Runtime.SetField(Bounds, FieldId::BoundsHeight, Runtime.Field(Self, FieldId::MapLayerHeight));
-		break;
-	}
-	default:
-		break;
+		switch (CollisionType)
+		{
+			case 2:
+			{
+				Runtime.SetField(
+					Bounds, FieldId::BoundsX, IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth)));
+				Runtime.SetField(
+					Bounds, FieldId::BoundsY, IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight)));
+				Runtime.SetField(Bounds, FieldId::BoundsWidth, Runtime.Field(Self, FieldId::MapLayerWidth));
+				Runtime.SetField(Bounds,
+					FieldId::BoundsHeight,
+					IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerHeight), 1));
+				break;
+			}
+			case 3:
+			{
+				Runtime.SetField(
+					Bounds, FieldId::BoundsX, IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth)));
+				const GameValue ScaledIndex = IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight));
+				Runtime.SetField(Bounds,
+					FieldId::BoundsY,
+					IntMath::Add(ScaledIndex, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerHeight), 1)));
+				Runtime.SetField(Bounds, FieldId::BoundsWidth, Runtime.Field(Self, FieldId::MapLayerWidth));
+				Runtime.SetField(Bounds,
+					FieldId::BoundsHeight,
+					IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerHeight), 1));
+				break;
+			}
+			case 4:
+			{
+				Runtime.SetField(
+					Bounds, FieldId::BoundsX, IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth)));
+				Runtime.SetField(
+					Bounds, FieldId::BoundsY, IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight)));
+				Runtime.SetField(
+					Bounds, FieldId::BoundsWidth, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerWidth), 1));
+				Runtime.SetField(Bounds, FieldId::BoundsHeight, Runtime.Field(Self, FieldId::MapLayerHeight));
+				break;
+			}
+			case 5:
+			{
+				const GameValue ScaledIndex = IntMath::Multiply(Index, Runtime.Field(Self, FieldId::MapLayerWidth));
+				Runtime.SetField(Bounds,
+					FieldId::BoundsX,
+					IntMath::Add(ScaledIndex, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerWidth), 1)));
+				Runtime.SetField(
+					Bounds, FieldId::BoundsY, IntMath::Multiply(Index2, Runtime.Field(Self, FieldId::MapLayerHeight)));
+				Runtime.SetField(
+					Bounds, FieldId::BoundsWidth, IntMath::ShiftRight(Runtime.Field(Self, FieldId::MapLayerWidth), 1));
+				Runtime.SetField(Bounds, FieldId::BoundsHeight, Runtime.Field(Self, FieldId::MapLayerHeight));
+				break;
+			}
+			default:
+			{
+				break;
+			}
+		}
 	}
 
 	return Bounds;
@@ -1021,197 +1038,204 @@ GameValue MapLayerLogic::QueryTile(Engine& Runtime,
 
 	switch (int(OffsetY))
 	{
-	case 0:
-	{
-		Index = IntMath::Add(TileX, OffsetX);
-		Total = TileX;
-
-		if (Index > IntMath::Subtract(MapLayerLogic::PixelWidth(Runtime, Self), Width))
-		{
-			Index = IntMath::Subtract(MapLayerLogic::PixelWidth(Runtime, Self), Width);
-		}
-
-		if (TileX > IntMath::Subtract(MapLayerLogic::PixelWidth(Runtime, Self), Width))
-		{
-			Total = IntMath::Subtract(MapLayerLogic::PixelWidth(Runtime, Self), Width);
-		}
-
-		break;
-	}
-	case 1:
-	{
-		Index = IntMath::Add(TileY, OffsetX);
-		Total = TileY;
-
-		if (Index > IntMath::Subtract(MapLayerLogic::PixelHeight(Runtime, Self), Height))
-		{
-			Index = IntMath::Subtract(MapLayerLogic::PixelHeight(Runtime, Self), Height);
-		}
-
-		if (TileY > IntMath::Subtract(MapLayerLogic::PixelHeight(Runtime, Self), Height))
-		{
-			Total = IntMath::Subtract(MapLayerLogic::PixelHeight(Runtime, Self), Height);
-		}
-
-		break;
-	}
-	case 2:
-	{
-		Index = IntMath::Subtract(TileX, OffsetX);
-		Total = TileX;
-
-		if (Index < 0)
-		{
-			Index = 0;
-		}
-
-		if (TileX < 0)
-		{
-			Total = 0;
-		}
-
-		break;
-	}
-	case 3:
-	{
-		Index = IntMath::Subtract(TileY, OffsetX);
-		Total = TileY;
-
-		if (Index < 0)
-		{
-			Index = 0;
-		}
-
-		if (TileY < 0)
-		{
-			Total = 0;
-		}
-
-		break;
-	}
-	default:
-		break;
-	}
-
-	while (Index != Total)
-	{
-		switch (int(OffsetY))
-		{
 		case 0:
 		{
-			Total = TextLayoutLogic::Minimum(
-				Runtime, IntMath::Add(Total, Runtime.Field(Self, FieldId::MapLayerWidth)), Index);
-			GameValue Index2 = Runtime.Divide(TileY, Runtime.Field(Self, FieldId::MapLayerHeight));
-			const GameValue AdjustedTileY = IntMath::Subtract(IntMath::Add(TileY, Height), 1);
-			const GameValue Height2 = Runtime.Divide(AdjustedTileY, Runtime.Field(Self, FieldId::MapLayerHeight));
-			const GameValue DeltaTotal = IntMath::Subtract(IntMath::Add(Total, Width), 1);
-			const GameValue ScaledDifference = Runtime.Divide(DeltaTotal, Runtime.Field(Self, FieldId::MapLayerWidth));
+			Index = IntMath::Add(TileX, OffsetX);
+			Total = TileX;
 
-			while (Index2 <= Height2)
+			if (Index > IntMath::Subtract(MapLayerLogic::PixelWidth(Runtime, Self), Width))
 			{
-				if (Index2 >= 0 && Index2 < Runtime.Field(Self, FieldId::MapLayerTileHeight))
-				{
-					const GameValue Bounds = MapLayerLogic::CreateBounds(Runtime, Self, ScaledDifference, Index2);
+				Index = IntMath::Subtract(MapLayerLogic::PixelWidth(Runtime, Self), Width);
+			}
 
-					if (BoundsLogic::ContainsPoint(Runtime, Bounds, Total, TileY, Width, Height) != 0)
-					{
-						Index = TextLayoutLogic::Minimum(
-							Runtime, Index, IntMath::Subtract(Runtime.Field(Bounds, FieldId::BoundsX), Width));
-					}
-				}
-
-				Index2 = IntMath::Add(Index2, 1);
+			if (TileX > IntMath::Subtract(MapLayerLogic::PixelWidth(Runtime, Self), Width))
+			{
+				Total = IntMath::Subtract(MapLayerLogic::PixelWidth(Runtime, Self), Width);
 			}
 
 			break;
 		}
 		case 1:
 		{
-			Total = TextLayoutLogic::Minimum(
-				Runtime, IntMath::Add(Total, Runtime.Field(Self, FieldId::MapLayerHeight)), Index);
-			GameValue Index2 = Runtime.Divide(TileX, Runtime.Field(Self, FieldId::MapLayerWidth));
-			const GameValue DeltaTotal = IntMath::Subtract(IntMath::Add(TileX, Width), 1);
-			const GameValue ScaledDifference = Runtime.Divide(DeltaTotal, Runtime.Field(Self, FieldId::MapLayerWidth));
-			const GameValue DeltaTotal2 = IntMath::Subtract(IntMath::Add(Total, Height), 1);
-			const GameValue ScaledDifference2 =
-				Runtime.Divide(DeltaTotal2, Runtime.Field(Self, FieldId::MapLayerHeight));
+			Index = IntMath::Add(TileY, OffsetX);
+			Total = TileY;
 
-			while (Index2 <= ScaledDifference)
+			if (Index > IntMath::Subtract(MapLayerLogic::PixelHeight(Runtime, Self), Height))
 			{
-				if (Index2 >= 0 && Index2 < Runtime.Field(Self, FieldId::MapLayerTileWidth))
-				{
-					const GameValue Bounds = MapLayerLogic::CreateBounds(Runtime, Self, Index2, ScaledDifference2);
+				Index = IntMath::Subtract(MapLayerLogic::PixelHeight(Runtime, Self), Height);
+			}
 
-					if (BoundsLogic::ContainsPoint(Runtime, Bounds, TileX, Total, Width, Height) != 0)
-					{
-						Index = TextLayoutLogic::Minimum(
-							Runtime, Index, IntMath::Subtract(Runtime.Field(Bounds, FieldId::BoundsY), Height));
-					}
-				}
-
-				Index2 = IntMath::Add(Index2, 1);
+			if (TileY > IntMath::Subtract(MapLayerLogic::PixelHeight(Runtime, Self), Height))
+			{
+				Total = IntMath::Subtract(MapLayerLogic::PixelHeight(Runtime, Self), Height);
 			}
 
 			break;
 		}
 		case 2:
 		{
-			Total = TextLayoutLogic::Maximum(
-				Runtime, IntMath::Subtract(Total, Runtime.Field(Self, FieldId::MapLayerWidth)), Index);
-			GameValue Index2 = Runtime.Divide(TileY, Runtime.Field(Self, FieldId::MapLayerHeight));
-			const GameValue AdjustedTileY = IntMath::Subtract(IntMath::Add(TileY, Height), 1);
-			const GameValue Height2 = Runtime.Divide(AdjustedTileY, Runtime.Field(Self, FieldId::MapLayerHeight));
-			const GameValue Width2 = Runtime.Divide(Total, Runtime.Field(Self, FieldId::MapLayerWidth));
+			Index = IntMath::Subtract(TileX, OffsetX);
+			Total = TileX;
 
-			while (Index2 <= Height2)
+			if (Index < 0)
 			{
-				if (Index2 >= 0 && Index2 < Runtime.Field(Self, FieldId::MapLayerTileHeight))
-				{
-					const GameValue Bounds = MapLayerLogic::CreateBounds(Runtime, Self, Width2, Index2);
+				Index = 0;
+			}
 
-					if (BoundsLogic::ContainsPoint(Runtime, Bounds, Total, TileY, Width, Height) != 0)
-					{
-						const GameValue X = Runtime.Field(Bounds, FieldId::BoundsX);
-						Index = TextLayoutLogic::Maximum(
-							Runtime, Index, IntMath::Add(X, Runtime.Field(Bounds, FieldId::BoundsWidth)));
-					}
-				}
-
-				Index2 = IntMath::Add(Index2, 1);
+			if (TileX < 0)
+			{
+				Total = 0;
 			}
 
 			break;
 		}
 		case 3:
 		{
-			Total = TextLayoutLogic::Maximum(
-				Runtime, IntMath::Subtract(Total, Runtime.Field(Self, FieldId::MapLayerHeight)), Index);
-			GameValue Index2 = Runtime.Divide(TileX, Runtime.Field(Self, FieldId::MapLayerWidth));
-			const GameValue DeltaTotal = IntMath::Subtract(IntMath::Add(TileX, Width), 1);
-			const GameValue ScaledDifference = Runtime.Divide(DeltaTotal, Runtime.Field(Self, FieldId::MapLayerWidth));
-			const GameValue Width2 = Runtime.Divide(Total, Runtime.Field(Self, FieldId::MapLayerHeight));
+			Index = IntMath::Subtract(TileY, OffsetX);
+			Total = TileY;
 
-			while (Index2 <= ScaledDifference)
+			if (Index < 0)
 			{
-				if (Index2 >= 0 && Index2 < Runtime.Field(Self, FieldId::MapLayerTileWidth))
-				{
-					const GameValue Bounds = MapLayerLogic::CreateBounds(Runtime, Self, Index2, Width2);
+				Index = 0;
+			}
 
-					if (BoundsLogic::ContainsPoint(Runtime, Bounds, TileX, Total, Width, Height) != 0)
-					{
-						const GameValue Y = Runtime.Field(Bounds, FieldId::BoundsY);
-						Index = TextLayoutLogic::Maximum(
-							Runtime, Index, IntMath::Add(Y, Runtime.Field(Bounds, FieldId::BoundsHeight)));
-					}
-				}
-
-				Index2 = IntMath::Add(Index2, 1);
+			if (TileY < 0)
+			{
+				Total = 0;
 			}
 
 			break;
 		}
 		default:
+		{
 			break;
+		}
+	}
+
+	while (Index != Total)
+	{
+		switch (int(OffsetY))
+		{
+			case 0:
+			{
+				Total = TextLayoutLogic::Minimum(
+					Runtime, IntMath::Add(Total, Runtime.Field(Self, FieldId::MapLayerWidth)), Index);
+				GameValue Index2 = Runtime.Divide(TileY, Runtime.Field(Self, FieldId::MapLayerHeight));
+				const GameValue AdjustedTileY = IntMath::Subtract(IntMath::Add(TileY, Height), 1);
+				const GameValue Height2 = Runtime.Divide(AdjustedTileY, Runtime.Field(Self, FieldId::MapLayerHeight));
+				const GameValue DeltaTotal = IntMath::Subtract(IntMath::Add(Total, Width), 1);
+				const GameValue ScaledDifference =
+					Runtime.Divide(DeltaTotal, Runtime.Field(Self, FieldId::MapLayerWidth));
+
+				while (Index2 <= Height2)
+				{
+					if (Index2 >= 0 && Index2 < Runtime.Field(Self, FieldId::MapLayerTileHeight))
+					{
+						const GameValue Bounds = MapLayerLogic::CreateBounds(Runtime, Self, ScaledDifference, Index2);
+
+						if (BoundsLogic::ContainsPoint(Runtime, Bounds, Total, TileY, Width, Height) != 0)
+						{
+							Index = TextLayoutLogic::Minimum(
+								Runtime, Index, IntMath::Subtract(Runtime.Field(Bounds, FieldId::BoundsX), Width));
+						}
+					}
+
+					Index2 = IntMath::Add(Index2, 1);
+				}
+
+				break;
+			}
+			case 1:
+			{
+				Total = TextLayoutLogic::Minimum(
+					Runtime, IntMath::Add(Total, Runtime.Field(Self, FieldId::MapLayerHeight)), Index);
+				GameValue Index2 = Runtime.Divide(TileX, Runtime.Field(Self, FieldId::MapLayerWidth));
+				const GameValue DeltaTotal = IntMath::Subtract(IntMath::Add(TileX, Width), 1);
+				const GameValue ScaledDifference =
+					Runtime.Divide(DeltaTotal, Runtime.Field(Self, FieldId::MapLayerWidth));
+				const GameValue DeltaTotal2 = IntMath::Subtract(IntMath::Add(Total, Height), 1);
+				const GameValue ScaledDifference2 =
+					Runtime.Divide(DeltaTotal2, Runtime.Field(Self, FieldId::MapLayerHeight));
+
+				while (Index2 <= ScaledDifference)
+				{
+					if (Index2 >= 0 && Index2 < Runtime.Field(Self, FieldId::MapLayerTileWidth))
+					{
+						const GameValue Bounds = MapLayerLogic::CreateBounds(Runtime, Self, Index2, ScaledDifference2);
+
+						if (BoundsLogic::ContainsPoint(Runtime, Bounds, TileX, Total, Width, Height) != 0)
+						{
+							Index = TextLayoutLogic::Minimum(
+								Runtime, Index, IntMath::Subtract(Runtime.Field(Bounds, FieldId::BoundsY), Height));
+						}
+					}
+
+					Index2 = IntMath::Add(Index2, 1);
+				}
+
+				break;
+			}
+			case 2:
+			{
+				Total = TextLayoutLogic::Maximum(
+					Runtime, IntMath::Subtract(Total, Runtime.Field(Self, FieldId::MapLayerWidth)), Index);
+				GameValue Index2 = Runtime.Divide(TileY, Runtime.Field(Self, FieldId::MapLayerHeight));
+				const GameValue AdjustedTileY = IntMath::Subtract(IntMath::Add(TileY, Height), 1);
+				const GameValue Height2 = Runtime.Divide(AdjustedTileY, Runtime.Field(Self, FieldId::MapLayerHeight));
+				const GameValue Width2 = Runtime.Divide(Total, Runtime.Field(Self, FieldId::MapLayerWidth));
+
+				while (Index2 <= Height2)
+				{
+					if (Index2 >= 0 && Index2 < Runtime.Field(Self, FieldId::MapLayerTileHeight))
+					{
+						const GameValue Bounds = MapLayerLogic::CreateBounds(Runtime, Self, Width2, Index2);
+
+						if (BoundsLogic::ContainsPoint(Runtime, Bounds, Total, TileY, Width, Height) != 0)
+						{
+							const GameValue X = Runtime.Field(Bounds, FieldId::BoundsX);
+							Index = TextLayoutLogic::Maximum(
+								Runtime, Index, IntMath::Add(X, Runtime.Field(Bounds, FieldId::BoundsWidth)));
+						}
+					}
+
+					Index2 = IntMath::Add(Index2, 1);
+				}
+
+				break;
+			}
+			case 3:
+			{
+				Total = TextLayoutLogic::Maximum(
+					Runtime, IntMath::Subtract(Total, Runtime.Field(Self, FieldId::MapLayerHeight)), Index);
+				GameValue Index2 = Runtime.Divide(TileX, Runtime.Field(Self, FieldId::MapLayerWidth));
+				const GameValue DeltaTotal = IntMath::Subtract(IntMath::Add(TileX, Width), 1);
+				const GameValue ScaledDifference =
+					Runtime.Divide(DeltaTotal, Runtime.Field(Self, FieldId::MapLayerWidth));
+				const GameValue Width2 = Runtime.Divide(Total, Runtime.Field(Self, FieldId::MapLayerHeight));
+
+				while (Index2 <= ScaledDifference)
+				{
+					if (Index2 >= 0 && Index2 < Runtime.Field(Self, FieldId::MapLayerTileWidth))
+					{
+						const GameValue Bounds = MapLayerLogic::CreateBounds(Runtime, Self, Index2, Width2);
+
+						if (BoundsLogic::ContainsPoint(Runtime, Bounds, TileX, Total, Width, Height) != 0)
+						{
+							const GameValue Y = Runtime.Field(Bounds, FieldId::BoundsY);
+							Index = TextLayoutLogic::Maximum(
+								Runtime, Index, IntMath::Add(Y, Runtime.Field(Bounds, FieldId::BoundsHeight)));
+						}
+					}
+
+					Index2 = IntMath::Add(Index2, 1);
+				}
+
+				break;
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 

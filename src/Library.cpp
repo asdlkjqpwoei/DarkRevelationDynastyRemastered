@@ -26,11 +26,6 @@ GameValue Engine::AbsoluteInt(GameValue Number)
 	return Number < 0 ? int32_t(-Number) : Number;
 }
 
-GameValue Engine::ActiveCanvas(GameValue Display)
-{
-	return Canvas;
-}
-
 GameValue Engine::AppendCharacter(GameValue Builder, GameValue Character)
 {
 	Resolve(Builder).String += wchar_t(Character);
@@ -187,11 +182,6 @@ void Engine::DecodeString(GameValue Line, GameValue Source, GameValue Offset, Ga
 	}
 }
 
-GameValue Engine::DisplayDevice(GameValue Application)
-{
-	return Device;
-}
-
 GameValue Engine::EncodeString(GameValue Line)
 {
 	const Wide& Content = Resolve(Line).String;
@@ -244,18 +234,30 @@ GameValue Engine::GameAction(GameValue InputCanvas, GameValue KeyCode)
 {
 	switch (KeyCode)
 	{
-	case -1:
-		return 1;
-	case -2:
-		return 6;
-	case -3:
-		return 2;
-	case -4:
-		return 5;
-	case -5:
-		return 8;
-	default:
-		return 0;
+		case -1:
+		{
+			return 1;
+		}
+		case -2:
+		{
+			return 6;
+		}
+		case -3:
+		{
+			return 2;
+		}
+		case -4:
+		{
+			return 5;
+		}
+		case -5:
+		{
+			return 8;
+		}
+		default:
+		{
+			return 0;
+		}
 	}
 }
 
@@ -435,6 +437,10 @@ GameValue Engine::OpenRecordStore(GameValue StoreName, GameValue CreateIfMissing
 					throw std::runtime_error(Diagnostics::TruncatedSave);
 				}
 			}
+		}
+		else if (std::filesystem::exists(Destination))
+		{
+			throw std::runtime_error(Diagnostics::CouldNotReadSave);
 		}
 		else if (!CreateIfMissing)
 		{
@@ -868,9 +874,15 @@ GameValue Engine::WrittenBytes(GameValue Stream)
 
 void Engine::Store(const Wide& Name, const RecordFile& File)
 {
-	Path Destination = Host.Folder() / Name;
-	Path Temporary = Destination.wstring() + L".new";
+	const Path Destination = Host.Folder() / Name;
+	const Path Temporary = Destination.wstring() + L"." + std::to_wstring(GetCurrentProcessId()) + L".new";
 	std::ofstream Stream(Temporary, std::ios::binary | std::ios::trunc);
+
+	if (!Stream)
+	{
+		throw std::runtime_error(Diagnostics::CouldNotCommitSave);
+	}
+
 	int Count = int(File.Rows.size());
 	Stream.write(reinterpret_cast<const char*>(&File.Next), 4);
 	Stream.write(reinterpret_cast<const char*>(&Count), 4);
@@ -888,6 +900,7 @@ void Engine::Store(const Wide& Name, const RecordFile& File)
 	if (!Stream ||
 		!MoveFileExW(Temporary.c_str(), Destination.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
 	{
+		DeleteFileW(Temporary.c_str());
 		throw std::runtime_error(Diagnostics::CouldNotCommitSave);
 	}
 }
