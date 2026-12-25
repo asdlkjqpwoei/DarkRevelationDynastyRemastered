@@ -120,6 +120,9 @@ Desktop::Desktop(bool Automated) : Test(Automated)
 		Log(DesktopMessages::DesktopNotice);
 	}
 
+	PauseHints = {Bindings.Expand(DesktopMessages::PauseShortcuts, false),
+		Bindings.Expand(DesktopMessages::PauseShortcuts, true)};
+
 	if (!Test)
 	{
 		ReadDisplay();
@@ -194,7 +197,7 @@ void Desktop::Present(Engine& Session, int Frame)
 
 	if (Test)
 	{
-		if (Preview || CheckPixels || VerifyDisplay)
+		if (Preview || VerifyDisplay)
 		{
 			MeasureDisplay(Frame);
 		}
@@ -215,12 +218,6 @@ void Desktop::Present(Engine& Session, int Frame)
 	}
 
 	Pump();
-
-	if (Mode == ViewMode::Classic)
-	{
-		InvalidateRect(Window, nullptr, FALSE);
-		UpdateWindow(Window);
-	}
 }
 
 int Desktop::Run(const Wide& Command)
@@ -254,8 +251,7 @@ int Desktop::Run(const Wide& Command)
 			Preview = Action == L"--preview" || Action == L"--preview4";
 			RenderScale = Action == L"--pace4" || Action == L"--preview4" ? 4 : 2;
 			VerifyDisplay = Action == L"--display";
-			CheckPixels = Action == L"--pixels";
-			const bool Replay = Preview || CheckPixels || Action == L"--probe";
+			const bool Replay = Preview || Action == L"--probe";
 
 			if (Replay || Timing)
 			{
@@ -285,16 +281,6 @@ int Desktop::Run(const Wide& Command)
 				Command != L"--menus" && Command != L"--adventure" && Command != L"--profile")
 			{
 				return 2;
-			}
-
-			if (CheckPixels)
-			{
-				Mode = ViewMode::Pixel;
-			}
-
-			if (Preview || VerifyDisplay || Timing)
-			{
-				Mode = ViewMode::Detailed;
 			}
 
 			if (VerifyDisplay)
@@ -335,11 +321,7 @@ int Desktop::Run(const Wide& Command)
 			AdventureTest = Action == L"--adventure";
 			MenuTest = Action == L"--menus";
 
-			if (MenuTest)
-			{
-				Mode = ViewMode::Detailed;
-			}
-			else if (IntroTest)
+			if (IntroTest)
 			{
 				MaxFrames = 860;
 				Steps = {{10, VK_RETURN},
@@ -381,7 +363,7 @@ int Desktop::Run(const Wide& Command)
 					}
 				}
 			}
-			else
+			else if (!MenuTest)
 			{
 				Steps = {{10, -6},
 					{40, -6},
@@ -454,6 +436,11 @@ int Desktop::Run(const Wide& Command)
 					std::to_wstring(IntermediateFrames) + L" pose frames " + std::to_wstring(PoseFrames));
 			}
 
+			if (VerifyDisplay && (!IntermediateFrames || !PoseFrames))
+			{
+				throw std::runtime_error(Diagnostics::MissingMotionFrames);
+			}
+
 			if (Timing && DisplayFrames < 100)
 			{
 				throw std::runtime_error(Diagnostics::InsufficientPresentationSamples);
@@ -519,7 +506,7 @@ void Desktop::Wait(int Delay)
 	Tick += Interval;
 
 	// Refresh deadlines are independent of the native logic step and the story speed multiplier.
-	while (Mode != ViewMode::Classic && Refresh < Tick)
+	while (Refresh < Tick)
 	{
 		Music.WaitUntil(Refresh);
 
@@ -734,6 +721,7 @@ void Desktop::Capture(const Bitmap& CapturedFrame, int Number)
 void Desktop::CaptureWindow()
 {
 	Layout();
+	Video.Compose(1.0);
 	const int Width = CanvasSize::Width * RenderScale;
 	const int Height = CanvasSize::Height * RenderScale;
 	HDC Buffer = CreateCompatibleDC(nullptr);
@@ -765,22 +753,6 @@ void Desktop::CaptureWindow()
 	DeleteObject(Full);
 	DeleteDC(Buffer);
 	Capture(Image, 0);
-}
-
-void Desktop::CycleDisplay()
-{
-	Mode = Mode == ViewMode::Detailed ? ViewMode::Pixel
-		: Mode == ViewMode::Pixel     ? ViewMode::Classic
-									  : ViewMode::Detailed;
-	Video.Reset();
-	RestartClock = true;
-
-	if (!Test)
-	{
-		SaveDisplay();
-	}
-
-	UpdateTitle();
 }
 
 void Desktop::CycleSpeed()
@@ -993,40 +965,6 @@ void Desktop::MeasureDisplay(int Frame)
 		throw std::runtime_error(Diagnostics::MissingRecordedCanvas);
 	}
 
-	if (CheckPixels || (VerifyDisplay && Mode == ViewMode::Pixel))
-	{
-		Video.Compose(1.0);
-		const Bitmap& CapturedFrame = Video.FrameImage();
-		const Bitmap& Screen = Active->Screen();
-
-		for (int Y = 0; Y < CapturedFrame.Height; ++Y)
-		{
-			for (int X = 0; X < CapturedFrame.Width; ++X)
-			{
-				const uint32_t Expected = Screen.Pixels[size_t(Y / 2) * Screen.Width + X / 2];
-				const uint32_t Found = CapturedFrame.Pixels[size_t(Y) * CapturedFrame.Width + X];
-
-				if ((Expected ^ Found) & 0xffffff)
-				{
-					throw std::runtime_error(Diagnostics::IncorrectPixelAtFrame + std::to_string(Frame) + " (" +
-						std::to_string(X) + "," + std::to_string(Y) + ")");
-				}
-			}
-		}
-
-		if (VerifyDisplay)
-		{
-			Mode = ViewMode::Detailed;
-		}
-
-		return;
-	}
-
-	if (VerifyDisplay && Frame % 100 == 0)
-	{
-		Mode = ViewMode::Pixel;
-	}
-
 	if (Video.HasMotion())
 	{
 		++MotionFrames;
@@ -1052,6 +990,12 @@ void Desktop::MeasureDisplay(int Frame)
 	else
 	{
 		Video.Compose(1.0);
+	}
+
+	if (Video.FrameImage().Width != CanvasSize::Width * RenderScale ||
+		Video.FrameImage().Height != CanvasSize::Height * RenderScale)
+	{
+		throw std::runtime_error(Diagnostics::IncorrectFrameSize);
 	}
 
 	if (Preview && (Frame == 1 || Frame % 100 == 0 || Frame == MaxFrames || Steps.contains(Frame)))
@@ -1153,8 +1097,6 @@ void Desktop::Pump()
 
 void Desktop::ReadDisplay()
 {
-	// A new installation starts in detailed mode. Saved preferences must form a valid pair.
-	Mode = ViewMode::Detailed;
 	SpeedIndex = 0;
 	const Path Settings = Directory / L"Display.yaml";
 	std::ifstream InputFile(Settings);
@@ -1164,8 +1106,8 @@ void Desktop::ReadDisplay()
 		return;
 	}
 
-	int Selection = -1;
 	int Percent = 0;
+	bool HasSpeed = false;
 	std::string Row;
 
 	while (std::getline(InputFile, Row))
@@ -1173,7 +1115,8 @@ void Desktop::ReadDisplay()
 		std::istringstream Entry(Row.substr(0, Row.find('#')));
 		std::string Key;
 
-		if (!(Entry >> Key))
+		// A legacy Mode entry has no effect on the saved speed.
+		if (!(Entry >> Key) || Key == "Mode:")
 		{
 			continue;
 		}
@@ -1187,30 +1130,24 @@ void Desktop::ReadDisplay()
 			return;
 		}
 
-		if (Key == "Mode:" && Selection == -1)
-		{
-			Selection = ParsedSetting;
-		}
-		else if (Key == "Speed:" && !Percent)
-		{
-			Percent = ParsedSetting;
-		}
-		else
+		if (Key != "Speed:" || HasSpeed)
 		{
 			Log(DesktopMessages::DesktopNotice5);
 			return;
 		}
+
+		Percent = ParsedSetting;
+		HasSpeed = true;
 	}
 
 	const int Index = int(std::find(SpeedPercent.begin(), SpeedPercent.end(), Percent) - SpeedPercent.begin());
 
-	if (Selection < 0 || Selection > int(ViewMode::Classic) || Index == int(SpeedPercent.size()))
+	if (Index == int(SpeedPercent.size()))
 	{
 		Log(DesktopMessages::DesktopNotice6);
 		return;
 	}
 
-	Mode = ViewMode(Selection);
 	SpeedIndex = Index;
 }
 
@@ -1241,17 +1178,21 @@ void Desktop::Render(HDC Context, int Width, int Height)
 {
 	constexpr COLORREF Dark = RGB(12, 13, 16);
 
+	if (!Video.IsReady() || Video.FrameImage().Pixels.empty())
+	{
+		PanelFill(Context, {0, 0, Width, Height}, Dark);
+		return;
+	}
+
 	if (Area.left || Area.top || Area.right != Width || Area.bottom != Height)
 	{
 		PanelFill(Context, {0, 0, Width, Height}, Dark);
 	}
 
-	const Bitmap& CapturedFrame =
-		Video.IsReady() && !Video.FrameImage().Pixels.empty() ? Video.FrameImage() : Active->Screen();
+	const Bitmap& CapturedFrame = Video.FrameImage();
 	BITMAPINFO Info{};
 	Info.bmiHeader = {sizeof(BITMAPINFOHEADER), CapturedFrame.Width, -CapturedFrame.Height, 1, 32, BI_RGB};
-	const bool Filter = Mode == ViewMode::Detailed &&
-		(Area.right - Area.left != CapturedFrame.Width || Area.bottom - Area.top != CapturedFrame.Height);
+	const bool Filter = Area.right - Area.left != CapturedFrame.Width || Area.bottom - Area.top != CapturedFrame.Height;
 	SetStretchBltMode(Context, Filter ? HALFTONE : COLORONCOLOR);
 
 	if (Filter)
@@ -1285,24 +1226,11 @@ void Desktop::Render(HDC Context, int Width, int Height)
 		constexpr COLORREF Paper = RGB(241, 238, 229);
 		SetBkMode(Context, TRANSPARENT);
 		int Center = (Area.top + Area.bottom) / 2;
-		const bool ShowKeys = Bindings.Lookup(VK_F2, Story) == DisplayMode &&
-			Bindings.Lookup(VK_F3, Story) == GameSpeed && Bindings.Lookup(VK_F11, Story) == Fullscreen &&
-			Area.right - Area.left >= 300;
-		PanelFill(Context, {Area.left, Center - 44, Area.right, Center + (ShowKeys ? 72 : 44)}, Dark);
+		const Wide& Shortcuts = PauseHints[ControllerHints];
+		PanelFill(Context, {Area.left, Center - 44, Area.right, Center + 72}, Dark);
 		PanelText(Context, {Area.left, Center - 34, Area.right, Center}, DesktopMessages::PauseTitle, Heading, Gold);
 		PanelText(Context, {Area.left, Center, Area.right, Center + 34}, DesktopMessages::ResumeHint, Normal, Paper);
-
-		if (ShowKeys)
-		{
-			Wide Shortcuts = DesktopMessages::PauseShortcuts;
-
-			if (Area.right - Area.left >= 378)
-			{
-				Shortcuts += L"    " + Bindings.Hint(EditValues, ControllerHints) + DesktopMessages::EditorShortcut;
-			}
-
-			PanelText(Context, {Area.left, Center + 32, Area.right, Center + 61}, Shortcuts.c_str(), Normal, Gold);
-		}
+		PanelText(Context, {Area.left, Center + 32, Area.right, Center + 61}, Shortcuts.c_str(), Normal, Gold);
 	}
 }
 
@@ -1377,23 +1305,10 @@ void Desktop::Queue(int Source, int Code, bool IsDown)
 		return;
 	}
 
-	if (Code == DisplayMode || Code == GameSpeed || Code == Fullscreen)
+	if (Code == GameSpeed)
 	{
 		Pressed.emplace(Source, 0);
-
-		if (Code == DisplayMode)
-		{
-			CycleDisplay();
-		}
-		else if (Code == GameSpeed)
-		{
-			CycleSpeed();
-		}
-		else
-		{
-			ToggleFullscreen();
-		}
-
+		CycleSpeed();
 		return;
 	}
 
@@ -1443,6 +1358,7 @@ void Desktop::SampleFrame(Engine& Session, int Number)
 {
 	using Clock = std::chrono::steady_clock;
 	Clock::time_point Painted = Clock::now();
+	Video.Compose(1.0);
 	HDC Context = GetDC(Window);
 
 	if (!Context)
@@ -1464,7 +1380,7 @@ void Desktop::SaveDisplay()
 	const Path File = Directory / L"Display.yaml";
 	const Path Temporary = Directory / (L"Display-" + std::to_wstring(GetCurrentProcessId()) + L".tmp");
 	std::ofstream Data(Temporary);
-	Data << "Mode: " << int(Mode) << "\nSpeed: " << SpeedPercent[SpeedIndex] << '\n';
+	Data << "Speed: " << SpeedPercent[SpeedIndex] << '\n';
 	Data.close();
 
 	if (!Data || !MoveFileExW(Temporary.c_str(), File.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
@@ -1537,7 +1453,7 @@ void Desktop::Script(Engine& Session, int Frame)
 			CaptureWindow();
 		}
 
-		Session.Validate(!Dump && !Timing && !CheckPixels);
+		Session.Validate(!Dump && !Timing);
 
 		if (AdventureTest)
 		{
@@ -1614,7 +1530,7 @@ void Desktop::TestControls()
 	if (Pulses != std::set<int>{Attack, Confirm, Back, Digit1, Digit3, Digit7, Digit9, Digit0, Star, Hash} || Muted ||
 		Bindings.Lookup('K', false) != Digit1 || Bindings.Lookup('M', false) != Digit3 ||
 		Bindings.Lookup('1', false) != GameSpeed || Bindings.Lookup('2', false) != EditValues ||
-		Bindings.Lookup(VK_F9, false) != EditValues || Bindings.Lookup('3', false) ||
+		Bindings.Lookup(VK_NUMPAD2, false) != Digit2 || Bindings.Lookup('3', false) ||
 		Bindings.Lookup('N', false) != Digit7 || Bindings.Lookup('7', false) || Bindings.Lookup(VK_NUMPAD7, false) ||
 		Bindings.Lookup(VK_NUMPAD1, false) || Bindings.Lookup(VK_NUMPAD3, false) || Paused || !Pressed.empty() ||
 		Bindings.Lookup('J', true) != FastForward || Bindings.Lookup('L', true) != Skip ||
@@ -1763,17 +1679,11 @@ void Desktop::TestControls()
 
 void Desktop::TestDisplay()
 {
-	Mode = ViewMode::Classic;
 	SpeedIndex = 1;
 	ReadDisplay();
 
-	if (Mode != ViewMode::Detailed || SpeedIndex)
-	{
-		throw std::runtime_error("A new display profile should start in detailed mode at normal speed");
-	}
-
-	if (Bindings.Lookup(VK_F2, false) != DisplayMode || Bindings.Lookup(VK_F3, false) != GameSpeed ||
-		Bindings.Lookup(VK_F11, false) != Fullscreen)
+	if (SpeedIndex || Bindings.Lookup('1', true) != GameSpeed || Bindings.Lookup('2', true) != EditValues ||
+		Bindings.Expand(L"{GameSpeed} {EditValues}", false) != L"1 2")
 	{
 		throw std::runtime_error(Diagnostics::MissingPresentationBindings);
 	}
@@ -1783,79 +1693,105 @@ void Desktop::TestDisplay()
 	std::ostringstream Contents;
 	Contents << Defaults.rdbuf();
 	const std::string Document = Contents.str();
-	const std::string Existing = Document.substr(0, Document.find("DisplayMode:"));
+	std::string Existing = Document.substr(0, Document.find("GameSpeed:"));
+	Existing.insert(Existing.find("Num2"), "2, ");
+	Existing.insert(Existing.find("J, PadLB"), "1, ");
+	Existing.replace(Existing.find("J, PadRT"), 1, "Z");
 	Legacy.Parse(Existing);
 
-	if (Legacy.Lookup(VK_F2, false) != DisplayMode || Legacy.Lookup(VK_F11, true) != Fullscreen ||
-		Legacy.Lookup(VK_F9, false) != EditValues)
+	if (Legacy.Lookup('1', true) != GameSpeed || Legacy.Lookup('2', false) != EditValues ||
+		Legacy.Lookup(VK_NUMPAD2, false) != Digit2 || Legacy.Hint(Digit2, false) != L"Num2" ||
+		Legacy.Lookup('Z', false) != Attack || Legacy.Lookup('J', true) != FastForward)
 	{
 		throw std::runtime_error(Diagnostics::LegacyControlProfileLostDefaults);
 	}
 
-	Legacy.Parse(Existing + "DisplayMode: []\nGameSpeed: [F2]\n");
+	Legacy.Parse(Existing + "DisplayMode: [F2]\nGameSpeed: [1, F3]\nFullscreen: [F11]\nEditValues: [2, F9]\n");
 
-	if (Legacy.Lookup(VK_F3, false) || Legacy.Lookup(VK_F2, false) != GameSpeed)
+	if (Legacy.Lookup('1', false) != GameSpeed || Legacy.Lookup('2', true) != EditValues ||
+		Legacy.Lookup('Z', false) != Attack)
 	{
 		throw std::runtime_error(Diagnostics::OverwroteCustomPresentationBinding);
-	}
-
-	Route(VK_F2, true);
-	Route(VK_F2, true);
-	Route(VK_F2, false);
-	Route(VK_F3, true);
-	Route(VK_F3, false);
-	SaveDisplay();
-	Mode = ViewMode::Classic;
-	SpeedIndex = 0;
-	ReadDisplay();
-
-	if (Mode != ViewMode::Pixel || SpeedIndex != 1 || !Pulses.empty() || !Pressed.empty())
-	{
-		throw std::runtime_error(Diagnostics::PresentationPreferencesOrKeyLatch);
-	}
-
-	CycleDisplay();
-	CycleDisplay();
-
-	for (int Index = 1; Index < int(SpeedPercent.size()); ++Index)
-	{
-		CycleSpeed();
-	}
-
-	if (Mode != ViewMode::Detailed || SpeedIndex)
-	{
-		throw std::runtime_error(Diagnostics::PresentationModeCycle);
 	}
 
 	OpenWindow(false);
 	RECT Bounds{};
 	GetWindowRect(Window, &Bounds);
-	Route(VK_F11, true);
-	Route(VK_F11, false);
 
-	if (!Borderless || IsWindowVisible(Window) || !(GetWindowLongPtrW(Window, GWL_STYLE) & WS_POPUP))
+	for (int Key : {VK_F2, VK_F3, VK_F9, VK_F11})
 	{
-		throw std::runtime_error(Diagnostics::BorderlessWindowState);
+		if (Bindings.Lookup(Key, false) || Legacy.Lookup(Key, true))
+		{
+			throw std::runtime_error(Diagnostics::RetiredShortcutActive);
+		}
+
+		SendMessageW(Window, WM_KEYDOWN, Key, 0);
+		SendMessageW(Window, WM_KEYUP, Key, 0);
 	}
 
-	Route(VK_F11, true);
-	Route(VK_F11, false);
-	RECT Restored{};
-	GetWindowRect(Window, &Restored);
+	RECT Current{};
+	GetWindowRect(Window, &Current);
+	wchar_t Title[256]{};
+	GetWindowTextW(Window, Title, int(std::size(Title)));
 
-	if (Borderless || IsWindowVisible(Window) || !EqualRect(&Bounds, &Restored))
+	if (!EqualRect(&Bounds, &Current) || IsWindowVisible(Window) || (GetWindowLongPtrW(Window, GWL_STYLE) & WS_POPUP) ||
+		std::wstring_view(Title).find(DesktopMessages::EnhancedMode) == std::wstring_view::npos || SpeedIndex ||
+		Editing || Paused)
 	{
-		throw std::runtime_error(Diagnostics::WindowPlacementWasNotRestored);
+		throw std::runtime_error(Diagnostics::RetiredShortcutActive);
+	}
+
+	const Path Settings = Directory / L"Display.yaml";
+
+	for (int PreviousMode : {1, 2})
+	{
+		std::ofstream LegacySettings(Settings);
+		LegacySettings << "Mode: " << PreviousMode << "\nSpeed: " << SpeedPercent[2] << '\n';
+		LegacySettings.close();
+		SpeedIndex = 0;
+		ReadDisplay();
+
+		if (SpeedIndex != 2)
+		{
+			throw std::runtime_error(Diagnostics::PresentationPreferencesOrKeyLatch);
+		}
+	}
+
+	SpeedIndex = 0;
+
+	for (int Index = 1; Index <= int(SpeedPercent.size()); ++Index)
+	{
+		SendMessageW(Window, WM_KEYDOWN, '1', 0);
+		SendMessageW(Window, WM_KEYDOWN, '1', 0);
+		SendMessageW(Window, WM_KEYUP, '1', 0);
+
+		if (SpeedIndex != Index % int(SpeedPercent.size()) || !Pulses.empty() || !Pressed.empty())
+		{
+			throw std::runtime_error(Diagnostics::SpeedCycle);
+		}
+
+		SaveDisplay();
+		std::ifstream Saved(Settings);
+		std::ostringstream Written;
+		Written << Saved.rdbuf();
+		SpeedIndex = 0;
+		ReadDisplay();
+
+		if (SpeedIndex != Index % int(SpeedPercent.size()) ||
+			Written.str() != "Speed: " + std::to_string(SpeedPercent[SpeedIndex]) + "\n")
+		{
+			throw std::runtime_error(Diagnostics::PresentationPreferencesOrKeyLatch);
+		}
 	}
 
 	Presentation Sample;
 	Bitmap Canvas{240, 320, std::vector<uint32_t>(240 * 320, 0xff050506)};
 	const std::array<uint32_t, 4> Sheet = {0xffff4400, 0xffff4400, 0xff227733, 0};
-	Sample.Begin(Canvas, ViewMode::Detailed);
+	Sample.Begin(Canvas);
 	Sample.Track({5, 2, 1, 10, 10});
 	Sample.DrawSpriteRegion(10, 10, 2, 2, Sheet);
 	Sample.End(Canvas);
-	Sample.Begin(Canvas, ViewMode::Detailed);
+	Sample.Begin(Canvas);
 	Sample.Track({5, 2, 1, 14, 10});
 	Sample.DrawSpriteRegion(14, 10, 2, 2, Sheet);
 	Sample.Track({});
@@ -1870,7 +1806,7 @@ void Desktop::TestDisplay()
 		throw std::runtime_error(Diagnostics::IncorrectSpritePositionOrOverlayOrdering);
 	}
 
-	Sample.Begin(Canvas, ViewMode::Pixel);
+	Sample.Begin(Canvas);
 	Sample.Track({5, 3, 1, 16, 10});
 	Sample.DrawSpriteRegion(16, 10, 2, 2, Sheet);
 	Sample.End(Canvas);
@@ -1881,7 +1817,7 @@ void Desktop::TestDisplay()
 	}
 
 	Sample.Forget(5);
-	Sample.Begin(Canvas, ViewMode::Pixel);
+	Sample.Begin(Canvas);
 	Sample.Track({5, 3, 1, 18, 10});
 	Sample.DrawSpriteRegion(18, 10, 2, 2, Sheet);
 	Sample.End(Canvas);
@@ -1896,7 +1832,7 @@ void Desktop::TestDisplay()
 
 	for (int X : {10, 14})
 	{
-		Sample.Begin(Canvas, ViewMode::Detailed);
+		Sample.Begin(Canvas);
 		Sample.Track({5, 3, 1, 8, 8});
 		Sample.DrawSpriteRegion(X, 10, 2, 2, Sheet, Sleeve);
 		Sample.End(Canvas);
@@ -1909,7 +1845,7 @@ void Desktop::TestDisplay()
 		throw std::runtime_error(Diagnostics::StationaryActorLostMovingPart);
 	}
 
-	Sample.Begin(Canvas, ViewMode::Detailed);
+	Sample.Begin(Canvas);
 	Sample.Track({5, 3, 1, 8, 8});
 	Sample.DrawSpriteRegion(16, 10, 2, 2, Sheet, {30, 2, 8, 2, 2, 2});
 	Sample.End(Canvas);
@@ -1919,7 +1855,7 @@ void Desktop::TestDisplay()
 		throw std::runtime_error(Diagnostics::NewSpriteTransformInheritedMotion);
 	}
 
-	Log(L"PASS controls, preferences, borderless restore, layers, poses, action cuts and recycled actors");
+	Log(L"PASS 1 speed, 2 offline editor, legacy profiles, HD window, layers, poses, action cuts and recycled actors");
 }
 
 void Desktop::TestIntro(Engine& Session, int Frame)
@@ -1966,49 +1902,6 @@ void Desktop::TestIntro(Engine& Session, int Frame)
 	}
 }
 
-void Desktop::ToggleFullscreen()
-{
-	const LONG_PTR Visibility = GetWindowLongPtrW(Window, GWL_STYLE) & WS_VISIBLE;
-
-	if (!Borderless)
-	{
-		MONITORINFO Monitor{sizeof(MONITORINFO)};
-
-		if (!GetWindowPlacement(Window, &Placement) ||
-			!GetMonitorInfoW(MonitorFromWindow(Window, MONITOR_DEFAULTTONEAREST), &Monitor))
-		{
-			return;
-		}
-
-		const RECT& Bounds = Monitor.rcMonitor;
-		SetWindowLongPtrW(Window, GWL_STYLE, WS_POPUP | Visibility);
-		SetWindowPos(Window,
-			HWND_TOP,
-			Bounds.left,
-			Bounds.top,
-			Bounds.right - Bounds.left,
-			Bounds.bottom - Bounds.top,
-			SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_NOZORDER);
-	}
-	else
-	{
-		SetWindowLongPtrW(Window, GWL_STYLE, WS_OVERLAPPEDWINDOW | Visibility);
-
-		if (!Visibility)
-		{
-			Placement.showCmd = SW_HIDE;
-		}
-
-		SetWindowPlacement(Window, &Placement);
-		SetWindowPos(
-			Window, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-	}
-
-	Borderless = !Borderless;
-	RestartClock = true;
-	Layout();
-}
-
 void Desktop::ToggleMute()
 {
 	Muted = !Muted;
@@ -2033,9 +1926,7 @@ void Desktop::UpdateTitle()
 	}
 
 	Wide Title = Game.Title;
-	Title += Mode == ViewMode::Detailed ? DesktopMessages::EnhancedMode
-		: Mode == ViewMode::Pixel       ? DesktopMessages::PixelMode
-										: DesktopMessages::OriginalMode;
+	Title += DesktopMessages::EnhancedMode;
 	Title += L"  ·  " + std::to_wstring(SpeedPercent[SpeedIndex]) + L"%";
 
 	if (Muted)

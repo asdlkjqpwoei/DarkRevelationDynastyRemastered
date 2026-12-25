@@ -98,6 +98,7 @@ class Desktop
 		std::set<int> Pulses;
 		RECT Area{};
 		Controls Bindings;
+		std::array<Wide, 2> PauseHints;
 		bool Story = false;
 		bool ControllerHints = false;
 		bool Connected = false;

@@ -10,7 +10,8 @@ UnableToWritePresentationTiming,Unable to write presentation timing
 UnableToWriteFrameSamples,Unable to write frame samples
 InsufficientPresentationSamples,Insufficient presentation samples
 MissingRecordedCanvas,Missing recorded canvas
-IncorrectPixelAtFrame,Incorrect pixel at frame 
+IncorrectFrameSize,Unexpected HD frame size
+MissingMotionFrames,Missing interpolated motion or pose frames
 WindowCreationFailed,Window creation failed
 ProfilingDrawFailed,Profiling draw failed
 UnexpectedOldPauseBinding,Unexpected old pause binding
@@ -37,9 +38,8 @@ MissingPresentationBindings,Missing presentation bindings
 LegacyControlProfileLostDefaults,Legacy control profile lost defaults
 OverwroteCustomPresentationBinding,Overwrote custom presentation binding
 PresentationPreferencesOrKeyLatch,Presentation preferences or key latch
-PresentationModeCycle,Presentation mode cycle
-BorderlessWindowState,Borderless window state
-WindowPlacementWasNotRestored,Window placement was not restored
+SpeedCycle,Speed shortcut did not advance exactly one step
+RetiredShortcutActive,A retired shortcut changed the HD window or input state
 IncorrectSpritePositionOrOverlayOrdering,Incorrect sprite position or overlay ordering
 ChangedActionMustResetMotion,Changed action must reset motion
 RecycledActorInheritedMotion,Recycled actor inherited motion

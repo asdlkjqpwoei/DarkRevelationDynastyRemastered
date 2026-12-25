@@ -107,8 +107,7 @@ static void Blit(Presentation& Video,
 	}
 
 	const BrushState Sample = Display ? Display->SampleBounds() : Clip;
-	const bool Cached =
-		Display && Source.Immutable && W > 0 && H > 0 && int64_t(W) * H <= 512 * 512;
+	const bool Cached = Display && Source.Immutable && W > 0 && H > 0 && int64_t(W) * H <= 512 * 512;
 	const BrushState& Read = Cached ? Clip : Sample;
 	const int Top = std::max(Y, Read.Y), Left = std::max(X, Read.X);
 	const int Right = std::min(X + DW, Read.Right), Bottom = std::min(Y + DH, Read.Bottom);
@@ -470,12 +469,7 @@ void Engine::DrawTextLine(
 
 					if (Coverage)
 					{
-						Put(nullptr,
-							Target,
-							State,
-							X + Col,
-							Y + Row,
-							State.Color | (uint32_t(Coverage) << 24));
+						Put(nullptr, Target, State, X + Col, Y + Row, State.Color | (uint32_t(Coverage) << 24));
 					}
 				}
 			}

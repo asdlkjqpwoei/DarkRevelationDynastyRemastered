@@ -48,13 +48,15 @@ void Desktop::TestAdventure(Engine& Session)
 
 	const GameValue Balance = SaveGameLogic::Gold(Session);
 
-	for (int Source : {VK_F9, int('3'), int('2'), int('1'), VK_ESCAPE})
+	const int OriginalSpeed = SpeedIndex;
+
+	for (int Source : {int('2'), int('3'), int('2'), int('1'), VK_ESCAPE})
 	{
 		Route(Source, true);
 		Route(Source, false);
 	}
 
-	if (SaveGameLogic::Gold(Session) != Balance || Paused || Editing || !Pulses.empty())
+	if (SaveGameLogic::Gold(Session) != Balance || SpeedIndex != OriginalSpeed || Paused || Editing || !Pulses.empty())
 	{
 		throw std::runtime_error("Editor cancellation leaked a change or input");
 	}
