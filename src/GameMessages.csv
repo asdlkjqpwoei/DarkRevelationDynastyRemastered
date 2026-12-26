@@ -4,7 +4,7 @@ HeroActorDrawContentLabel,{Attack}
 HeroActorTakeDamageLabel,使用了生命药剂
 MovementTargetSetupAnimatedObjectLabel,CJ_men
 MovementTargetSetupAnimatedObjectLabel2,door_arrow
-MovementTargetDrawLabel,按 {Star} 打开小地图
+MovementTargetDrawLabel,按 {OpenMap} 打开小地图
 MovementTargetSelectRoomLabel,|cff0000注意！||r前方是领主房间!|r当前关卡剩余 |cff0000
 MovementTargetSelectRoomLabel2,| 只精英怪物，它们会出现在领主身边协助领主。|r是否继续前进？
 GameLoopSetupDiagnosticsLabel,
@@ -36,7 +36,7 @@ CombatTutorialSetupLabel7,向下移动   按住 {Down}
 CombatTutorialSetupLabel8,向左移动   按住 {Left}
 CombatTutorialSetupLabel9,向右移动   按住 {Right}
 CombatTutorialSetupLabel10,攻击   按住 {Attack}
-CombatTutorialSetupLabel11,施放技能   按 {Digit0}
+CombatTutorialSetupLabel11,施放技能   按 {SkillSlot1}
 CombatTutorialSetupLabel12,消灭怪物
 CombatTutorialSetupLabel13,战斗就要开始了，先熟悉一下基本操作吧。
 CombatTutorialSetupMapLabel,SL_1
@@ -77,7 +77,7 @@ GameMenuHandleActionLabel11,保存记录完成
 GameMenuHandleActionLabel12,Boss Rush
 GameMenuHandleActionLabel13,选择BOSS
 GameMenuHandleActionLabel14,系统菜单
-HelpPanelInitializeLabel,移动  {Up} / {Down} / {Left} / {Right}|r攻击  {Attack}|r技能  {Digit0} / {Hash} / {Digit9} / {Digit3}|r地图  {Star}|r血瓶  {Digit7}|r确认  {Confirm}|r返回或菜单  {Back}|r剧情快进  {FastForward}|r跳过  {Skip}|r暂停  {Pause}|r倍速  {GameSpeed}|r离线调整  {EditValues}
+HelpPanelInitializeLabel,移动  {Up} / {Down} / {Left} / {Right}|r攻击  {Attack}|r技能  {SkillSlot1} / {SkillSlot2} / {SkillSlot3} / {SkillSlot4}|r地图  {OpenMap}|r血瓶  {UsePotion}|r确认  {Confirm}|r返回或菜单  {Back}|r剧情快进  {FastForward}|r跳过  {Skip}|r暂停  {Pause}|r倍速  {GameSpeed}|r离线调整  {EditValues}
 HelpPanelInitializeLabel2,属性点数可根据自己的喜好分配到力量、敏捷、智力、耐力四项属性中。属性加成对各职业有所不同，可在人物属性界面中查看
 HelpPanelInitializeLabel3,装备品质：装备会有白色、绿色、蓝色、紫色、黄色和红色6种品质。
 HelpPanelInitializeLabel4,装备等级：装备分为普通、噩梦、地狱3个等级。随着等级的提高，装备能力值会大幅增强。

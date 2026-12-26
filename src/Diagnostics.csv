@@ -25,7 +25,7 @@ ControllerMapping,Controller mapping
 TriggerChordLeakedAFaceButton,Trigger chord leaked a face button
 MultipleActionsOnOneTriggerHold,Multiple actions on one trigger hold
 CutsceneBindingsLeakedIntoGameplay,Cutscene bindings leaked into gameplay
-LeftShoulderDidNotReturnToDigit7AfterTheCutscene,Left shoulder did not return to digit 7 after the cutscene
+LeftShoulderDidNotReturnToMapAfterTheCutscene,Left shoulder did not return to map after the cutscene
 ControllerChord,Controller chord
 JPadrt,"[J, PadRT]"
 ZPadrt,"[Z, PadRT]"

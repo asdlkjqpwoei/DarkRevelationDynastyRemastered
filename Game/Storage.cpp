@@ -1330,6 +1330,7 @@ void HeroStatsLogic::RecalculateEquipmentStats(Engine& Runtime, GameValue Self)
 	}
 
 	Runtime.SetField(Self, FieldId::HeroStatsBaseStatFive, Index20);
+	Runtime.ApplyHeroBase(Self);
 	HeroStatsLogic::RefreshShortcutSkills(Runtime, Self);
 	const GameValue BaseAttack = Runtime.Field(Self, FieldId::HeroStatsBaseAttack);
 	Runtime.SetField(Self,
@@ -1356,7 +1357,7 @@ void HeroStatsLogic::RecalculateEquipmentStats(Engine& Runtime, GameValue Self)
 	const GameValue Instance3 =
 		Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextClassHealth);
 	const GameValue ClassIndexEntry3 =
-		IntMath::Add(Runtime.At(Instance3, Runtime.Field(Self, FieldId::HeroStatsClassIndex)), AdjustedBaseHealth);
+		IntMath::Add(Runtime.ClassHealthBonus(ClassIndex, Runtime.At(Instance3, ClassIndex)), AdjustedBaseHealth);
 	Runtime.SetField(Self,
 		FieldId::HeroStatsMaxHealth,
 		IntMath::Add(ClassIndexEntry3,
@@ -1409,7 +1410,7 @@ void HeroStatsLogic::RecalculateEquipmentStats(Engine& Runtime, GameValue Self)
 		}
 	}
 
-	Runtime.SetField(Self, FieldId::HeroStatsSkillPoints, IntMath::Subtract(IntMath::Add(Index24, 1), Index25));
+	Runtime.SetField(Self, FieldId::HeroStatsSkillPoints, std::max<GameValue>(0, Index24 + 1 - Index25));
 }
 
 void HeroStatsLogic::RefreshShortcutSkills(Engine& Runtime, GameValue Self)

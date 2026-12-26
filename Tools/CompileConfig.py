@@ -9,16 +9,16 @@ import sys
 
 MessageKeys = {
     "HeroActorDrawContentLabel": "Attack",
-    "MovementTargetDrawLabel": "Star",
+    "MovementTargetDrawLabel": "OpenMap",
     "CombatTutorialSetupLabel6": "Up",
     "CombatTutorialSetupLabel7": "Down",
     "CombatTutorialSetupLabel8": "Left",
     "CombatTutorialSetupLabel9": "Right",
     "CombatTutorialSetupLabel10": "Attack",
-    "CombatTutorialSetupLabel11": "Digit0",
+    "CombatTutorialSetupLabel11": "SkillSlot1",
     "CombatTutorialDrawLabel2": "Back",
     "HelpPanelInitializeLabel": (
-        "Up Down Left Right Attack Digit0 Hash Digit9 Digit3 Star Digit7 Confirm "
+        "Up Down Left Right Attack SkillSlot1 SkillSlot2 SkillSlot3 SkillSlot4 OpenMap UsePotion Confirm "
         "Back FastForward Skip Pause GameSpeed EditValues"),
     "StorySceneDraw2Label": "Skip",
     "LogoSequenceRenderLabel2": "Confirm",
@@ -27,10 +27,10 @@ MessageKeys = {
 }
 
 TableKeys = {
-    "SkillDefinitionSkillNamesRow0": "Digit0",
-    "SkillDefinitionSkillNamesRow1": "Hash",
-    "SkillDefinitionSkillNamesRow2": "Digit9",
-    "SkillDefinitionSkillNamesRow3": "Digit3",
+    "SkillDefinitionSkillNamesRow0": "SkillSlot1",
+    "SkillDefinitionSkillNamesRow1": "SkillSlot2",
+    "SkillDefinitionSkillNamesRow2": "SkillSlot3",
+    "SkillDefinitionSkillNamesRow3": "SkillSlot4",
 }
 
 

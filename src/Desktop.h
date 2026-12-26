@@ -1,7 +1,7 @@
 #pragma once
 #include "Controls.h"
 #include "MidiPlayer.h"
-#include "OfflineEditor.h"
+#include "TrainerWindow.h"
 #include "Presentation.h"
 #include <windows.h>
 #include <set>
@@ -34,10 +34,10 @@ class Desktop
 
 		void ApplyController(const XINPUT_GAMEPAD& Pad);
 		void Capture(const Bitmap& CapturedFrame, int Number);
-		void CaptureWindow();
+		void CaptureWindow(int Number = 0);
+		void CloseEditor();
 		void CycleSpeed();
 		void Draw(HDC Context);
-		void DrawEditor(HDC Context);
 		void HandleModifier(PadModifier& State, int Source, bool Held, bool FaceDown);
 		void Input(Engine& Session);
 		void Layout();
@@ -60,6 +60,7 @@ class Desktop
 		void TestDisplay();
 		void TestIntro(Engine& Session, int Frame);
 		void TestMenus(Engine& Session, int Frame);
+		void TestTrainer(Engine& Session);
 		void ToggleMute();
 		void TogglePause();
 		void UpdateTitle();
@@ -102,8 +103,7 @@ class Desktop
 		bool Story = false;
 		bool ControllerHints = false;
 		bool Connected = false;
-		OfflineEditor Editor;
-		bool Editing = false;
+		TrainerWindow Editor;
 		bool WasPaused = false;
 		bool Paused = false;
 		bool Closed = false;

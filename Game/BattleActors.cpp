@@ -1872,6 +1872,14 @@ void BattleObjectLogic::Draw4(Engine& Runtime, GameValue Self, GameValue Context
 	const GameValue AdjustedAdjustedAdjustedSelf =
 		IntMath::Subtract(AdjustedAdjustedSelf, IntMath::ShiftRight(LifeState, 1));
 	const GameValue AdjustedAdjustedSelf2 = IntMath::Subtract(0, AdjustedSelf2);
+	// Track the ground separately from the elevated body. Use the same motion cuts as Draw2.
+	Scope.SetAnchor({Self,
+						Runtime.Field(Self, FieldId::AnimatedObjectAction),
+						Runtime.Field(Self, FieldId::AnimatedObjectFacing),
+						Runtime.Field(Context, FieldId::DrawingContextOffsetX) + AdjustedAdjustedSelf,
+						Runtime.Field(Context, FieldId::DrawingContextOffsetY) + AdjustedAdjustedSelf2,
+						true},
+		Runtime.Is(Self, Kind::BattleUnit) ? SpriteMotion::Rigid : SpriteMotion::Effect);
 	DrawingContextLogic::FillArc(Runtime,
 		Context,
 		AdjustedAdjustedAdjustedSelf,
@@ -2369,7 +2377,7 @@ void BattleObjectLogic::Tick(Engine& Runtime, GameValue Self)
 	}
 	else
 	{
-		AnimatedObjectLogic::Tick(Runtime, Self);
+		Runtime.AdvanceBattleAnimation(Self);
 		Behavior::BattleObjectOnTick(Runtime, Self);
 	}
 
@@ -3008,8 +3016,10 @@ void BattleUnitLogic::Move(Engine& Runtime, GameValue Self, GameValue MoveCode)
 	BattleUnitLogic::TranslateFacing(Runtime,
 		Self,
 		MoveCode,
-		BattleUnitEffectiveHorizontalValue,
-		BattleUnitLogic::EffectiveVerticalValue(Runtime, Self),
+		MoveCode % 2 == 0 ? Runtime.MovementDistance(Self, MoveCode, BattleUnitEffectiveHorizontalValue) : 0,
+		MoveCode % 2 == 1
+			? Runtime.MovementDistance(Self, MoveCode, BattleUnitLogic::EffectiveVerticalValue(Runtime, Self))
+			: 0,
 		1);
 
 	if (AnimatedObjectLogic::GetAction(Runtime, Self) == 1)

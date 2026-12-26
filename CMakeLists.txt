@@ -37,8 +37,9 @@ add_executable(${PROJECT_NAME} WIN32
   src/Engine.h src/IntegerMath.h src/Engine.cpp src/Playback.cpp src/Library.cpp src/Graphics.cpp
   src/Presentation.h src/Presentation.cpp src/SpriteRaster.h src/SpriteRaster.cpp
   src/Desktop.cpp src/Desktop.h src/OfflineEditor.h src/OfflineEditor.cpp
+  src/TrainerRules.h src/TrainerRules.cpp src/TrainerWindow.h src/TrainerWindow.cpp src/TrainerIds.h src/Trainer.rc
   src/MidiPlayer.h src/MidiPlayer.cpp src/Controls.cpp src/Controls.h src/Controls.rc src/Controls.yaml
-  src/AdventureRegression.cpp src/MenuRegression.cpp src/RenderingRegression.cpp
+  src/AdventureRegression.cpp src/TrainerRegression.cpp src/MenuRegression.cpp src/RenderingRegression.cpp
   ${Logic} ${GameConfig} ${GeneratedSources} "${Generated}/Media.rc")
 target_include_directories(${PROJECT_NAME} PRIVATE src Game "${Generated}")
 target_compile_definitions(${PROJECT_NAME} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)

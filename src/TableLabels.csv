@@ -49,10 +49,10 @@ SkillActionsLabelsRow1Row0,详细
 SkillActionsLabelsRow1Row1,学习
 SkillActionsLabelsRow1Row2,快捷键
 SkillActionsLabelsRow1Row3,返回
-SkillDefinitionSkillNamesRow0,{Digit0}
-SkillDefinitionSkillNamesRow1,{Hash}
-SkillDefinitionSkillNamesRow2,{Digit9}
-SkillDefinitionSkillNamesRow3,{Digit3}
+SkillDefinitionSkillNamesRow0,{SkillSlot1}
+SkillDefinitionSkillNamesRow1,{SkillSlot2}
+SkillDefinitionSkillNamesRow2,{SkillSlot3}
+SkillDefinitionSkillNamesRow3,{SkillSlot4}
 SkillPanelDescriptionsRow0Row0,剑术
 SkillPanelDescriptionsRow0Row1,战技
 SkillPanelDescriptionsRow0Row2,圣光

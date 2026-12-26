@@ -1,8 +1,10 @@
 #include "Behavior.h"
 #include "Desktop.h"
+#include "TrainerIds.h"
 
 void Desktop::TestAdventure(Engine& Session)
 {
+	OpenWindow(false);
 	const GameValue Scene = GameLoopLogic::CurrentScene(Session);
 	const GameValue Stack = SceneLogic::GetPanels(Session, Scene);
 	const GameValue Previous = PanelStackLogic::SizeChildren(Session, Stack);
@@ -50,24 +52,30 @@ void Desktop::TestAdventure(Engine& Session)
 
 	const int OriginalSpeed = SpeedIndex;
 
-	for (int Source : {int('2'), int('3'), int('2'), int('1'), VK_ESCAPE})
-	{
-		Route(Source, true);
-		Route(Source, false);
-	}
+	Route('2', true);
+	Route('2', false);
+	SetDlgItemTextW(GetDlgItem(Window, TrainerDialog), GoldEdit, L"321");
+	Route(VK_ESCAPE, true);
+	Route(VK_ESCAPE, false);
 
-	if (SaveGameLogic::Gold(Session) != Balance || SpeedIndex != OriginalSpeed || Paused || Editing || !Pulses.empty())
+	if (SaveGameLogic::Gold(Session) != Balance || SpeedIndex != OriginalSpeed || Paused || Editor.Open() ||
+		!Pulses.empty())
 	{
 		throw std::runtime_error("Editor cancellation leaked a change or input");
 	}
 
-	for (int Source : {int('2'), int('8'), int('2'), int('5'), VK_BACK, int('6')})
+	Route('2', true);
+	Route('2', false);
+	const HWND Dialog = GetDlgItem(Window, TrainerDialog);
+	const HWND GoldInput = GetDlgItem(Dialog, GoldEdit);
+	SendMessageW(GoldInput, EM_SETSEL, 0, -1);
+
+	for (int Source : {int('8'), int('2'), int('5'), VK_BACK, int('6')})
 	{
-		Route(Source, true);
-		Route(Source, false);
+		SendMessageW(GoldInput, WM_CHAR, Source, 0);
 	}
 
-	if (!Editing || !Paused || !Editor.Available() || Editor.Rows().front().Value != 826)
+	if (!Editor.Open() || !Paused || !GoldInput || GetDlgItemInt(Dialog, GoldEdit, nullptr, FALSE) != 826)
 	{
 		throw std::runtime_error("Editor did not accept a numeric value");
 	}
@@ -76,12 +84,13 @@ void Desktop::TestAdventure(Engine& Session)
 	Route(VK_RETURN, true);
 	Route(VK_RETURN, false);
 
-	if (SaveGameLogic::Gold(Session) != 826 || Paused || Editing || !Pulses.empty())
+	if (SaveGameLogic::Gold(Session) != 826 || Paused || Editor.Open() || !Pulses.empty())
 	{
 		throw std::runtime_error("Editor confirmation failed");
 	}
 
 	SaveGameLogic::AddGold(Session, Balance - 826);
+	TestTrainer(Session);
 	const GameValue State = Session.New(Kind::CombatState);
 	Session.SetField(State, FieldId::CombatStateStateIndex, 31);
 	const GameValue Gold = Session.New(Kind::GoldPickup);
@@ -218,5 +227,6 @@ void Desktop::TestAdventure(Engine& Session)
 		}
 	}
 
+	Session.ExerciseAttachments();
 	Log(L"PASS menu stack, editor, gold, bag, consumables, projectile range and piercing");
 }

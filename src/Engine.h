@@ -1,5 +1,6 @@
 #pragma once
 #include "Symbols.h"
+#include "TrainerRules.h"
 #include "Config.h"
 #include "Tables.h"
 #include <tuple>
@@ -197,6 +198,7 @@ class Engine
 		void Boot();
 		void CaptureBackdrop(GameValue BitmapHandle);
 		void Exercise();
+		void ExerciseAttachments();
 		void ExerciseRendering();
 		bool FinishedIntro();
 		bool InStory();
@@ -205,6 +207,12 @@ class Engine
 		void Reward(int Action);
 		void Validate(bool Strict);
 		void WaitForTick(GameValue Started, GameValue Interval);
+
+		void AdvanceBattleAnimation(GameValue Actor);
+		void ApplyHeroBase(GameValue Hero);
+		GameValue ClassHealthBonus(GameValue Profession, GameValue Original) const;
+		void LoadTrainerRules();
+		GameValue MovementDistance(GameValue Actor, GameValue Direction, GameValue Distance);
 
 		bool Revive(GameValue Actor);
 		void UpgradeMenu(GameValue Menus, GameValue Choice);
@@ -427,6 +435,10 @@ class Engine
 		Presentation* TrackDraw(Bitmap& Target, const BrushState& State);
 
 	protected:
+		void ApplyTrainerRules(const TrainerRules& Rules);
+		bool CommitTrainerRules(const TrainerRules& Rules);
+		void SetCombatSpeeds(const CombatSpeeds& Values);
+
 		GameValue AllocateRows(Kind::Index ElementType, std::span<const GameValue> Shape);
 		Object& CheckedArray(GameValue Ref, GameValue Offset);
 		GameValue ReadTable(std::span<const TableNode>& Nodes);
@@ -455,6 +467,13 @@ class Engine
 
 	private:
 		friend class Frame;
+		friend class OfflineEditor;
+		TrainerRules OriginalRules;
+		TrainerRules CurrentRules;
+		CombatSpeeds Speeds;
+		std::array<int, 3> AnimationRemainders{};
+		std::array<int, 2> MovementRemainders{};
+		bool TrainerFileValid = true;
 		Desktop& Host;
 		Frame* Top = nullptr;
 

@@ -55,7 +55,7 @@ DynastyAppStartupMessages,String,0,DynastyAppStartupMessagesRow0
 DynastyAppStartupMessages,String,0,DynastyAppStartupMessagesRow1
 KeyMapCheckEncodingRow,Byte,11,KeyMapCheckEncodingRow
 KeyMapCheckTextSupportRow,Byte,17,KeyMapCheckTextSupportRow
-KeyMapDispatchOrder,Int,19,KeyMapDispatchOrder
+KeyMapDispatchOrder,Int,13,KeyMapDispatchOrder
 PursuitActorAnimationOrder,Byte,4,PursuitActorAnimationOrder
 EquipmentPreviewHitRegions,Object,5,
 EquipmentPreviewHitRegions,Short,2,EquipmentPreviewHitRegionsRow0

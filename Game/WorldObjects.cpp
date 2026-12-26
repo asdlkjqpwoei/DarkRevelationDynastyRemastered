@@ -316,7 +316,18 @@ void InteractiveObjectLogic::DrawContent(Engine& Runtime, GameValue Self, GameVa
 	const GameValue CaptureClip = DrawingContextLogic::CaptureClip(Runtime, Context);
 	const GameValue Width = RangeMathLogic::GetWidth(Runtime, RangeMath);
 	DrawingContextLogic::SetClip(Runtime, Context, 0, 0, Width, RangeMathLogic::GetHeight(Runtime, RangeMath));
-	Behavior::WorldObjectDraw(Runtime, Runtime.Field(Self, FieldId::InteractiveObjectMapLayer), Context, RangeMath);
+	const GameValue Layer = Runtime.Field(Self, FieldId::InteractiveObjectMapLayer);
+	Behavior::WorldObjectDraw(Runtime, Layer, Context, RangeMath);
+
+	// World-space prompts, bubbles and text share the map track unless a sprite supplies its own.
+	Scope.SetAnchor(
+		{Layer,
+			0,
+			0,
+			Runtime.Field(Context, FieldId::DrawingContextOffsetX) - RangeMathLogic::GetX(Runtime, RangeMath),
+			Runtime.Field(Context, FieldId::DrawingContextOffsetY) - RangeMathLogic::GetY(Runtime, RangeMath),
+			true},
+		SpriteMotion::Rigid);
 
 	for (GameValue DrawContentPart = 0;
 		DrawContentPart < Runtime.Length(Runtime.Field(Self, FieldId::InteractiveObjectActorGroups));

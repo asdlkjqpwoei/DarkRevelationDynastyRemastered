@@ -535,21 +535,34 @@ void Engine::FillEllipse(GameValue ContextId,
 	Presentation* Display = TrackDraw(Target, State);
 	const uint32_t Color = State.Color | 0xff000000;
 	const int X = int(OriginX), Y = int(OriginY), Width = int(BoxWidth), Height = int(BoxHeight);
-	int Left = std::max(X, State.X), Right = std::min(X + Width, State.Right);
+	// Keep the entering and leaving edges of a moving shadow until the interpolated frame is clipped.
+	const BrushState Sample = Display ? Display->SampleBounds() : State;
+	const int Left = std::max(X, Sample.X);
+	const int Right = std::min(X + Width, Sample.Right);
 
 	if (Left >= Right)
 	{
 		return;
 	}
 
-	for (int Row = std::max(State.Y, Y); Row < std::min(State.Bottom, Y + Height); ++Row)
+	for (int Row = std::max(Sample.Y, Y); Row < std::min(Sample.Bottom, Y + Height); ++Row)
 	{
-		double Delta = (2.0 * (Row - Y) + 1) / Height - 1;
-		int Border = int((1 - std::sqrt(std::max(0., 1 - Delta * Delta))) * Width * 0.5);
+		const double Delta = (2.0 * (Row - Y) + 1) / Height - 1;
+		const int Border = int((1 - std::sqrt(std::max(0., 1 - Delta * Delta))) * Width * 0.5);
+		const int Start = std::max(Left, X + Border);
+		const int End = std::min(Right, X + Width - Border);
 
-		for (int Col = std::max(Left, X + Border); Col < std::min(Right, X + Width - Border); ++Col)
+		if (Display)
 		{
-			Put(Display, Target, State, Col, Row, Color);
+			Display->Solid(Start, Row, End - Start, 1, Color);
+		}
+
+		const int First = std::max(State.X, Start);
+		const int Last = std::min(State.Right, End);
+
+		if (Row >= State.Y && Row < State.Bottom && First < Last)
+		{
+			std::fill_n(Target.Pixels.data() + size_t(Row) * Target.Width + First, Last - First, Color);
 		}
 	}
 }

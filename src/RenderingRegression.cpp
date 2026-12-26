@@ -220,6 +220,108 @@ static void VerifyComposition(Presentation& Video, const Bitmap& Canvas, int Sca
 	}
 }
 
+static int FirstInk(const Bitmap& Frame, int Top, int Bottom, int Scale)
+{
+	int Left = Frame.Width;
+
+	for (int Row = Top * Scale; Row < Bottom * Scale; ++Row)
+	{
+		for (int Column = 0; Column < Left; ++Column)
+		{
+			if (Frame.Pixels[size_t(Row) * Frame.Width + Column] != 0xff010203)
+			{
+				Left = Column;
+				break;
+			}
+		}
+	}
+
+	if (Left == Frame.Width)
+	{
+		throw std::runtime_error("Missing attachment in interpolated frame");
+	}
+
+	return Left;
+}
+
+void Engine::ExerciseAttachments()
+{
+	const GameValue Context = New(Kind::DrawingContext);
+	DrawingContextLogic::InitializeDrawingContext(*this, Context, Output);
+	const GameValue View = New(Kind::Bounds);
+	SetField(View, FieldId::BoundsWidth, CanvasSize::Width);
+	SetField(View, FieldId::BoundsHeight, CanvasSize::Height);
+	const GameValue Camera = New(Kind::RangeMath);
+	SetField(Camera, FieldId::RangeMathBounds, View);
+	const GameValue World = New(Kind::InteractiveObject);
+	const GameValue Layer = New(Kind::MapLayer);
+	const GameValue Group = New(Kind::ActorGroup);
+	ActorGroupLogic::InitializeActorGroup(*this, Group);
+	WorldObjectLogic::SetActive(*this, Group, 1);
+	SetField(World, FieldId::InteractiveObjectScriptResource, New(Kind::ScriptResource));
+	SetField(World, FieldId::InteractiveObjectMapLayer, Layer);
+	SetField(World, FieldId::InteractiveObjectActorGroups, Array(Kind::ArrayOfObject, 0));
+	SetField(World, FieldId::InteractiveObjectActorGroup, Group);
+
+	const GameValue Marker = New(Kind::QuestMarker);
+	WorldObjectLogic::SetActive(*this, Marker, 1);
+	WorldObjectLogic::SetPosition(*this, Marker, 140, 0, 160);
+	SetField(Marker, FieldId::QuestMarkerTriggered, 1);
+	SetField(Marker, FieldId::AnimatedObjectRoomIndex, 98);
+	AppendElement(Field(Group, FieldId::ActorGroupObjects), Marker);
+	const GameValue Enemy = New(Kind::EnemyActor);
+	BattleObjectLogic::SetHitExtents(*this, Enemy, 24, 48, 12);
+	BattleObjectLogic::EnableSpecialRendering(*this, Enemy, 1);
+	const GameValue Leaving = New(Kind::EnemyActor);
+	BattleObjectLogic::SetHitExtents(*this, Leaving, 24, 48, 12);
+	BattleObjectLogic::EnableSpecialRendering(*this, Leaving, 1);
+	Presentation& Video = Host.Video;
+	Resolve(Output).Brush = {0, 0, CanvasSize::Width, CanvasSize::Height, 0, DefaultFont};
+
+	for (int Scale : {2, 4})
+	{
+		Video.Reset();
+		int Shadow = 0;
+		int Bubble = 0;
+		int Edge = 0;
+
+		for (int Step = 0; Step <= 1; ++Step)
+		{
+			std::fill(Surface->Pixels.begin(), Surface->Pixels.end(), 0xff010203);
+			Video.Begin(*Surface, Scale);
+			SetField(View, FieldId::BoundsX, 8 * Step);
+			WorldObjectLogic::SetPosition(*this, Enemy, 80 + 20 * Step, -4 * Step, 200);
+			BattleObjectLogic::Draw4(*this, Enemy, Context, Camera);
+			WorldObjectLogic::SetPosition(*this, Leaving, 17 - 4 * Step, 0, 254);
+			BattleObjectLogic::Draw4(*this, Leaving, Context, Camera);
+			InteractiveObjectLogic::DrawContent(*this, World, Context, Camera);
+			Video.End(*Surface);
+
+			for (int Quarter = 0; Quarter <= 4; ++Quarter)
+			{
+				Video.Compose(Quarter / 4.0);
+				const int GroundX = FirstInk(Video.FrameImage(), 180, 220, Scale);
+				const int ChatX = FirstInk(Video.FrameImage(), 78, 115, Scale);
+				const int EdgeX = FirstInk(Video.FrameImage(), 235, 280, Scale);
+
+				if (!Step)
+				{
+					Shadow = GroundX;
+					Bubble = ChatX;
+					Edge = EdgeX;
+				}
+				else if (GroundX != Shadow + 3 * Quarter * Scale || ChatX != Bubble - 2 * Quarter * Scale ||
+					EdgeX != std::max(0, Edge - 3 * Quarter * Scale))
+				{
+					throw std::runtime_error("Enemy shadow or chat bubble desynchronized from camera");
+				}
+			}
+		}
+	}
+
+	Host.Log(L"PASS 2x/4x enemy ground shadow and NPC chat icon across camera motion");
+}
+
 void Engine::ExerciseRendering()
 {
 	VerifyAtlas();

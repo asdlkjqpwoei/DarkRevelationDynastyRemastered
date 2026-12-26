@@ -29,14 +29,6 @@ DirectionNames,上下左右
 BindingMissing,未绑定
 LeftBracket,[
 RightBracket,]
-EditorTitle,离线调整
-EditorGold,金币
-EditorHealth,生命
-EditorMana,魔法
-EditorRevive,自动复活
-EditorOn,开
-EditorOff,关
-EditorHint,上下选择   左右调整或输入数字
+EditorFileError,TableEdits.yaml 无法读取或格式有误。已使用内置表并保留原文件。
+EditorWindowError,无法打开离线调整窗口。
 EditorUnavailable,进入城镇或战斗后可用
-EditorApply, 应用
-EditorCancel, 取消

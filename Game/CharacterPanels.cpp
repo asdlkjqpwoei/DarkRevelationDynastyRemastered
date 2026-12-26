@@ -1122,38 +1122,26 @@ GameValue SkillDefinitionLogic::CurrentEffect(Engine& Runtime, GameValue Self, G
 GameValue SkillDefinitionLogic::CurrentLevel(Engine& Runtime, GameValue Self)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
+	const GameValue Skill = Runtime.Field(Self, FieldId::SkillDefinitionSkillIndex);
+	const GameValue Level = SaveGameLogic::SkillLevel(Runtime, Skill);
+	const GameValue Hero = SaveGameLogic::CurrentHero(Runtime);
+	const bool CasterBonus = Runtime.Field(Self, FieldId::SkillDefinitionHeroClass) == 2 && (Skill == 2 || Skill == 5);
 
-	if (Runtime.Field(Self, FieldId::SkillDefinitionHeroClass) == 2)
-	{
-		if (Runtime.Field(Self, FieldId::SkillDefinitionSkillIndex) == 2)
-		{
-			const GameValue SkillIndex =
-				SaveGameLogic::SkillLevel(Runtime, Runtime.Field(Self, FieldId::SkillDefinitionSkillIndex));
-			const GameValue AdjustedSaveGameValue = IntMath::Add(
-				SkillIndex, HeroStatsLogic::GetSkillLevelBonus(Runtime, SaveGameLogic::CurrentHero(Runtime)));
-			return IntMath::Add(AdjustedSaveGameValue,
-				HeroStatsLogic::GetSecondSkillLevelBonus(Runtime, SaveGameLogic::CurrentHero(Runtime)));
-		}
-
-		if (Runtime.Field(Self, FieldId::SkillDefinitionSkillIndex) == 5)
-		{
-			const GameValue SkillIndex =
-				SaveGameLogic::SkillLevel(Runtime, Runtime.Field(Self, FieldId::SkillDefinitionSkillIndex));
-			const GameValue AdjustedSaveGameValue = IntMath::Add(
-				SkillIndex, HeroStatsLogic::GetSkillLevelBonus(Runtime, SaveGameLogic::CurrentHero(Runtime)));
-			return IntMath::Add(AdjustedSaveGameValue,
-				HeroStatsLogic::GetFirstSkillLevelBonus(Runtime, SaveGameLogic::CurrentHero(Runtime)));
-		}
-	}
-
-	if (SaveGameLogic::SkillLevel(Runtime, Runtime.Field(Self, FieldId::SkillDefinitionSkillIndex)) <= 0)
+	if (!Level && !CasterBonus)
 	{
 		return 0;
 	}
 
-	const GameValue SkillLevel =
-		SaveGameLogic::SkillLevel(Runtime, Runtime.Field(Self, FieldId::SkillDefinitionSkillIndex));
-	return IntMath::Add(SkillLevel, HeroStatsLogic::GetSkillLevelBonus(Runtime, SaveGameLogic::CurrentHero(Runtime)));
+	GameValue Total = Level + HeroStatsLogic::GetSkillLevelBonus(Runtime, Hero);
+
+	if (CasterBonus)
+	{
+		Total += Skill == 2 ? HeroStatsLogic::GetSecondSkillLevelBonus(Runtime, Hero)
+							: HeroStatsLogic::GetFirstSkillLevelBonus(Runtime, Hero);
+	}
+
+	// All learned levels and gear bonuses share the same 23-row curves.
+	return std::min<GameValue>(Total, EffectCurve{}.size());
 }
 
 GameValue SkillDefinitionLogic::CurrentName(Engine& Runtime, GameValue Self)
@@ -1267,7 +1255,7 @@ GameValue SkillDefinitionLogic::EffectAtLevel(Engine& Runtime, GameValue Self, G
 	const GameValue Instance =
 		Runtime.Field(Runtime.Static(Kind::GameText, Shared::GameTextInstance), FieldId::GameTextSkillEffects);
 	const GameValue RequirementAt = Runtime.At(Instance, SkillDefinitionLogic::RequirementAt(Runtime, Self, Level));
-	return Runtime.At(RequirementAt, IntMath::Subtract(EffectIndex, 1));
+	return Runtime.At(RequirementAt, std::min(EffectIndex, Runtime.Length(RequirementAt)) - 1);
 }
 
 GameValue SkillDefinitionLogic::FormatEffect(Engine& Runtime, GameValue Self, GameValue Text, GameValue EffectIndex)

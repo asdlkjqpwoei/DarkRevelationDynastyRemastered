@@ -130,6 +130,7 @@ void DynastyAppLogic::OnStart(Engine& Runtime, GameValue Self)
 		const GameValue Instance = Runtime.Static(Kind::GameText, Shared::GameTextInstance);
 		GameTextLogic::ReadResource(Runtime, Instance, Runtime.Intern(ResourceNames::PathResAccessDat));
 		GameTextLogic::InitializeTables(Runtime, Runtime.Static(Kind::GameText, Shared::GameTextInstance));
+		Runtime.LoadTrainerRules();
 		ResourceCacheLogic::LoadTiles(Runtime);
 		ResourceCacheLogic::LoadSprites(Runtime);
 		ResourceCacheLogic::LoadScripts(Runtime);

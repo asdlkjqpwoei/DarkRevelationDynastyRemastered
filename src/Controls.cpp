@@ -112,18 +112,12 @@ void Controls::Parse(const std::string& Document)
 		{"Down", Down},
 		{"Left", Left},
 		{"Right", Right},
-		{"Digit0", Digit0},
-		{"Digit1", Digit1},
-		{"Digit2", Digit2},
-		{"Digit3", Digit3},
-		{"Digit4", Digit4},
-		{"Digit5", Digit5},
-		{"Digit6", Digit6},
-		{"Digit7", Digit7},
-		{"Digit8", Digit8},
-		{"Digit9", Digit9},
-		{"Star", Star},
-		{"Hash", Hash},
+		{"SkillSlot1", SkillSlot1},
+		{"SkillSlot2", SkillSlot2},
+		{"SkillSlot3", SkillSlot3},
+		{"SkillSlot4", SkillSlot4},
+		{"OpenMap", OpenMap},
+		{"UsePotion", UsePotion},
 		{"Reward1", Reward1},
 		{"Reward2", Reward2},
 		{"Reward3", Reward3},
@@ -132,6 +126,13 @@ void Controls::Parse(const std::string& Document)
 		{"Mute", Mute},
 		{"GameSpeed", GameSpeed},
 		{"EditValues", EditValues}};
+	// Import desktop bindings from the previous profile by physical shortcut, discarding phone-only rows.
+	static const std::map<Text, Text> PreviousNames = {{"Digit9", "SkillSlot1"},
+		{"Digit0", "SkillSlot2"},
+		{"Star", "SkillSlot3"},
+		{"Hash", "SkillSlot4"},
+		{"Digit7", "OpenMap"},
+		{"Digit3", "UsePotion"}};
 	// Reserve the top row before older profiles can assign these keys to movement or story actions.
 	Controls Parsed;
 	Parsed.Normal.emplace('1', GameSpeed);
@@ -154,7 +155,16 @@ void Controls::Parse(const std::string& Document)
 		size_t Break = Row.find(':');
 		Text Name = Trim(Row.substr(0, Break));
 
-		if (Break != Text::npos && (Name == "DisplayMode" || Name == "Fullscreen"))
+		const bool Previous = PreviousNames.contains(Name);
+
+		if (Previous)
+		{
+			Name = PreviousNames.at(Name);
+		}
+
+		if (Break != Text::npos &&
+			(Name == "DisplayMode" || Name == "Fullscreen" || Name == "Digit1" || Name == "Digit2" ||
+				Name == "Digit4" || Name == "Digit5" || Name == "Digit6" || Name == "Digit8"))
 		{
 			continue;
 		}
@@ -182,7 +192,9 @@ void Controls::Parse(const std::string& Document)
 			const int Source = SourceId(Key);
 			List = Comma == Text::npos ? Text{} : Trim(List.substr(Comma + 1));
 
-			if (Source == '1' || Source == '2' || (Action == GameSpeed && Source == VK_F3) ||
+			const bool PhoneKey = (Source >= '0' && Source <= '9') || (Source >= VK_NUMPAD0 && Source <= VK_NUMPAD9);
+
+			if ((Previous && PhoneKey) || Source == '1' || Source == '2' || (Action == GameSpeed && Source == VK_F3) ||
 				(Action == EditValues && Source == VK_F9))
 			{
 				continue;

@@ -1,4 +1,5 @@
 #include "Desktop.h"
+#include "TrainerIds.h"
 #include <objidl.h>
 #include <gdiplus.h>
 #include <xinput.h>
@@ -147,6 +148,7 @@ Desktop::Desktop(bool Automated) : Test(Automated), Directory(DataDirectory(Auto
 
 Desktop::~Desktop()
 {
+	Editor.Close();
 	Audio(nullptr, 0);
 	ReleaseBuffer();
 
@@ -652,7 +654,7 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 		{
 			if (LOWORD(L) == HTCLIENT)
 			{
-				SetCursor(nullptr);
+				SetCursor(Owner->Editor.Open() ? LoadCursorW(nullptr, IDC_ARROW) : nullptr);
 				return TRUE;
 			}
 
@@ -687,6 +689,11 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 		}
 		case WM_KILLFOCUS:
 		{
+			if (Owner->Editor.Open() && IsChild(Handle, reinterpret_cast<HWND>(W)))
+			{
+				return 0;
+			}
+
 			Owner->BackButton = {};
 			Owner->Trigger = {};
 			Owner->Pressed.clear();
@@ -766,7 +773,7 @@ void Desktop::Capture(const Bitmap& CapturedFrame, int Number)
 	File.write(reinterpret_cast<const char*>(CapturedFrame.Pixels.data()), CapturedFrame.Pixels.size() * 4);
 }
 
-void Desktop::CaptureWindow()
+void Desktop::CaptureWindow(int Number)
 {
 	Layout();
 	Video.Compose(1.0);
@@ -793,6 +800,17 @@ void Desktop::CaptureWindow()
 
 	HGDIOBJ Original = SelectObject(Buffer, Full);
 	Render(Buffer, Width, Height);
+
+	if (Editor.Open())
+	{
+		const HWND Panel = GetDlgItem(Window, TrainerDialog);
+		RECT Position{};
+		GetWindowRect(Panel, &Position);
+		MapWindowPoints(nullptr, Window, reinterpret_cast<POINT*>(&Position), 2);
+		SetViewportOrgEx(Buffer, Position.left, Position.top, nullptr);
+		SendMessageW(Panel, WM_PRINT, reinterpret_cast<WPARAM>(Buffer), PRF_CLIENT | PRF_CHILDREN | PRF_ERASEBKGND);
+	}
+
 	GdiFlush();
 
 	const uint32_t* Start = static_cast<const uint32_t*>(Data);
@@ -800,7 +818,29 @@ void Desktop::CaptureWindow()
 	SelectObject(Buffer, Original);
 	DeleteObject(Full);
 	DeleteDC(Buffer);
-	Capture(Image, 0);
+	Capture(Image, Number);
+}
+
+void Desktop::CloseEditor()
+{
+	Editor.Close();
+	Layout();
+	UpdateTitle();
+
+	if (Test || GetForegroundWindow() == Window)
+	{
+		if (!Test)
+		{
+			SetFocus(Window);
+		}
+
+		if (!WasPaused && Paused)
+		{
+			TogglePause();
+		}
+	}
+
+	InvalidateRect(Window, nullptr, FALSE);
 }
 
 void Desktop::CycleSpeed()
@@ -852,70 +892,6 @@ void Desktop::Draw(HDC Context)
 
 	Render(BufferContext, Client.right, Client.bottom);
 	BitBlt(Context, 0, 0, Client.right, Client.bottom, BufferContext, 0, 0, SRCCOPY);
-}
-
-void Desktop::DrawEditor(HDC Context)
-{
-	constexpr COLORREF Gold = RGB(254, 214, 119);
-	constexpr COLORREF Paper = RGB(242, 231, 213);
-	constexpr COLORREF Border = RGB(153, 109, 57);
-	constexpr COLORREF Backdrop = RGB(24, 13, 14);
-	constexpr COLORREF Highlight = RGB(97, 44, 22);
-	const int Width = std::min<int>(376, Area.right - Area.left - 14);
-	const int RowHeight = std::clamp<int>((Area.bottom - Area.top - 124) / 7, 20, 38);
-	const int Height = Editor.Available() ? RowHeight * 7 + 110 : 122;
-	const int X = (Area.left + Area.right - Width) / 2;
-	const int Y = (Area.top + Area.bottom - Height) / 2;
-	const int Bottom = Y + Height;
-	const int Edge = X + Width;
-	SetBkMode(Context, TRANSPARENT);
-	PanelFill(Context, {X, Y, Edge, Bottom}, Border);
-	PanelFill(Context, {X + 1, Y + 1, Edge - 1, Bottom - 1}, Backdrop);
-	PanelText(Context, {X, Y + 3, Edge, Y + 38}, DesktopMessages::EditorTitle, Heading, Gold);
-	PanelFill(Context, {X + 12, Y + 38, Edge - 12, Y + 39}, Border);
-	const Wide Cancel = Bindings.Hint(Back, ControllerHints) + DesktopMessages::EditorCancel;
-
-	if (!Editor.Available())
-	{
-		PanelText(Context, {X, Y + 43, Edge, Bottom - 38}, DesktopMessages::EditorUnavailable, Normal, Paper);
-		PanelText(Context, {X, Bottom - 38, Edge, Bottom - 7}, Cancel.c_str(), Normal, Gold);
-		return;
-	}
-
-	int Top = Y + 45;
-
-	for (size_t Index = 0; Index < Editor.Rows().size(); ++Index)
-	{
-		const EditorRow& Row = Editor.Rows()[Index];
-		const bool Selected = Index == Editor.Selection();
-		const COLORREF Color = Selected ? Gold : Paper;
-
-		if (Selected)
-		{
-			PanelFill(Context, {X + 8, Top, Edge - 8, Top + RowHeight}, Highlight);
-			PanelFill(Context, {X + 8, Top, X + 11, Top + RowHeight}, Gold);
-		}
-
-		Wide Value = std::to_wstring(Row.Value);
-
-		if (Index == Editor.Rows().size() - 1)
-		{
-			Value = Row.Value ? DesktopMessages::EditorOn : DesktopMessages::EditorOff;
-		}
-		else if (Index != 0)
-		{
-			Value += L" / " + std::to_wstring(Row.Limit);
-		}
-
-		PanelText(Context, {X + 19, Top, Edge - 18, Top + RowHeight}, Row.Name.c_str(), Normal, Color, DT_LEFT);
-		PanelText(Context, {X + 19, Top, Edge - 18, Top + RowHeight}, Value.c_str(), Normal, Color, DT_RIGHT);
-		Top += RowHeight;
-	}
-
-	const Wide Keys = Bindings.Hint(Confirm, ControllerHints) + DesktopMessages::EditorApply + L"      " + Cancel;
-	PanelFill(Context, {X + 12, Top + 6, Edge - 12, Top + 7}, Border);
-	PanelText(Context, {X, Top + 10, Edge, Top + 34}, DesktopMessages::EditorHint, Normal, Paper);
-	PanelText(Context, {X, Top + 34, Edge, Bottom - 3}, Keys.c_str(), Normal, Gold);
 }
 
 void Desktop::HandleModifier(PadModifier& State, int Source, bool Held, bool FaceDown)
@@ -987,6 +963,8 @@ void Desktop::Layout()
 	{
 		GetClientRect(Window, &Client);
 	}
+
+	Client.right = Editor.Layout(Client.right, Client.bottom);
 
 	// Fit the entire 3:4 canvas. Leave equal bars on opposite sides when resized.
 	int Unit = std::min(int(Client.right) / 3, int(Client.bottom) / 4);
@@ -1065,7 +1043,7 @@ void Desktop::OpenWindow(bool Visible)
 	AdjustWindowRect(&Size, WS_OVERLAPPEDWINDOW, FALSE);
 	Window = CreateWindowW(Class.lpszClassName,
 		Game.Title,
-		WS_OVERLAPPEDWINDOW,
+		WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
 		CW_USEDEFAULT,
 		CW_USEDEFAULT,
 		Size.right - Size.left,
@@ -1117,8 +1095,22 @@ void Desktop::Pump()
 
 		while (PeekMessageW(&Message, nullptr, 0, 0, PM_REMOVE))
 		{
-			TranslateMessage(&Message);
-			DispatchMessageW(&Message);
+			// Key-up can arrive at a child edit control after the shortcut changed keyboard focus.
+			if (Editor.Open() && (Message.message == WM_KEYUP || Message.message == WM_SYSKEYUP))
+			{
+				Pressed.erase(int(Message.wParam));
+			}
+
+			if (!Editor.Handle(Message, Bindings))
+			{
+				TranslateMessage(&Message);
+				DispatchMessageW(&Message);
+			}
+
+			if (Editor.WantsClose())
+			{
+				CloseEditor();
+			}
 		}
 
 		if (Closed)
@@ -1262,13 +1254,7 @@ void Desktop::Render(HDC Context, int Width, int Height)
 		DIB_RGB_COLORS,
 		SRCCOPY);
 
-	if (Editing)
-	{
-		DrawEditor(Context);
-		return;
-	}
-
-	if (Paused)
+	if (Paused && !Editor.Open())
 	{
 		constexpr COLORREF Gold = RGB(252, 197, 116);
 		constexpr COLORREF Paper = RGB(241, 238, 229);
@@ -1298,36 +1284,25 @@ void Desktop::Queue(int Source, int Code, bool IsDown)
 	}
 
 	// Latch until release. A held bumper must never fire a shortcut when a cutscene ends.
-	if ((!Code && !Editing) || Pressed.contains(Source))
+	if (!Code || Pressed.contains(Source))
 	{
 		return;
 	}
 
 	ControllerHints = Source >= 400;
 
-	if (Editing)
+	if (Editor.Open())
 	{
 		Pressed.emplace(Source, 0);
-		const bool Number = (Source >= '0' && Source <= '9') || (Source >= VK_NUMPAD0 && Source <= VK_NUMPAD9);
 
-		if (Code == Confirm || Code == Back || Code == Pause || (Code == EditValues && !Number))
+		if (Source != 300)
 		{
-			if (Code == Confirm && Active)
-			{
-				Editor.Apply(*Active);
-				UpdateTitle();
-			}
-
-			Editing = false;
-
-			if (!WasPaused)
-			{
-				TogglePause();
-			}
+			Editor.Trigger(Code);
 		}
-		else
+
+		if (Editor.WantsClose())
 		{
-			Editor.Edit(Source, Code);
+			CloseEditor();
 		}
 
 		return;
@@ -1337,8 +1312,6 @@ void Desktop::Queue(int Source, int Code, bool IsDown)
 	{
 		Pressed.emplace(Source, 0);
 		WasPaused = Paused;
-		Editor.Begin(*Active);
-		Editing = true;
 
 		for (std::pair<const int, int>& Key : Pressed)
 		{
@@ -1350,6 +1323,13 @@ void Desktop::Queue(int Source, int Code, bool IsDown)
 			TogglePause();
 		}
 
+		if (!Editor.Start(Window, *Active))
+		{
+			Log(DesktopMessages::EditorWindowError);
+			CloseEditor();
+		}
+
+		Layout();
 		return;
 	}
 
@@ -1575,14 +1555,15 @@ void Desktop::TestControls()
 		SendMessageW(Window, WM_KEYUP, Key, 0);
 	}
 
-	if (Pulses != std::set<int>{Attack, Confirm, Back, Digit1, Digit3, Digit7, Digit9, Digit0, Star, Hash} || Muted ||
-		Bindings.Lookup('K', false) != Digit1 || Bindings.Lookup('M', false) != Digit3 ||
+	if (Pulses !=
+			std::set<int>{Attack, Confirm, Back, UsePotion, OpenMap, SkillSlot1, SkillSlot2, SkillSlot3, SkillSlot4} ||
+		Muted || Bindings.Lookup('K', false) || Bindings.Lookup('M', false) != UsePotion ||
 		Bindings.Lookup('1', false) != GameSpeed || Bindings.Lookup('2', false) != EditValues ||
-		Bindings.Lookup(VK_NUMPAD2, false) != Digit2 || Bindings.Lookup('3', false) ||
-		Bindings.Lookup('N', false) != Digit7 || Bindings.Lookup('7', false) || Bindings.Lookup(VK_NUMPAD7, false) ||
-		Bindings.Lookup(VK_NUMPAD1, false) || Bindings.Lookup(VK_NUMPAD3, false) || Paused || !Pressed.empty() ||
-		Bindings.Lookup('J', true) != FastForward || Bindings.Lookup('L', true) != Skip ||
-		Bindings.Lookup('L', false) != Back || Bindings.Lookup(VK_ESCAPE, false) != Back)
+		Bindings.Lookup(VK_NUMPAD2, false) || Bindings.Lookup('3', false) || Bindings.Lookup('N', false) != OpenMap ||
+		Bindings.Lookup('7', false) || Bindings.Lookup(VK_NUMPAD7, false) || Bindings.Lookup(VK_NUMPAD1, false) ||
+		Bindings.Lookup(VK_NUMPAD3, false) || Paused || !Pressed.empty() || Bindings.Lookup('J', true) != FastForward ||
+		Bindings.Lookup('L', true) != Skip || Bindings.Lookup('L', false) != Back ||
+		Bindings.Lookup(VK_ESCAPE, false) != Back)
 	{
 		throw std::runtime_error(Diagnostics::KeyboardMapping);
 	}
@@ -1596,14 +1577,24 @@ void Desktop::TestControls()
 	ApplyController(Pad);
 	ApplyController({});
 
-	if (Pulses != std::set<int>{Attack, Confirm, Back, Digit1, Digit3, Digit7} || !Pressed.empty())
+	if (Pulses != std::set<int>{Attack, Confirm, Back, UsePotion, OpenMap} || !Pressed.empty())
 	{
 		throw std::runtime_error(Diagnostics::ControllerMapping);
 	}
 
 	Pulses.clear();
 	constexpr WORD Faces[] = {XINPUT_GAMEPAD_X, XINPUT_GAMEPAD_Y, XINPUT_GAMEPAD_A, XINPUT_GAMEPAD_B};
-	constexpr int Actions[] = {Digit9, Digit0, Star, Hash};
+
+	for (int Digit = 0; Digit <= 9; ++Digit)
+	{
+		if (Bindings.Lookup(VK_NUMPAD0 + Digit, false) ||
+			((Digit == 0 || Digit > 2) && Bindings.Lookup('0' + Digit, false)))
+		{
+			throw std::runtime_error(Diagnostics::KeyboardMapping);
+		}
+	}
+
+	constexpr int Actions[] = {SkillSlot1, SkillSlot2, SkillSlot3, SkillSlot4};
 
 	for (int Index = 0; Index < 4; ++Index)
 	{
@@ -1634,7 +1625,7 @@ void Desktop::TestControls()
 	ApplyController(Pad);
 	ApplyController({});
 
-	if (Pulses != std::set<int>{Star, Hash} || !Pressed.empty())
+	if (Pulses != std::set<int>{SkillSlot3, SkillSlot4} || !Pressed.empty())
 	{
 		throw std::runtime_error(Diagnostics::MultipleActionsOnOneTriggerHold);
 	}
@@ -1661,9 +1652,9 @@ void Desktop::TestControls()
 	ApplyController(Pad);
 	ApplyController({});
 
-	if (Pulses != std::set<int>{Digit7} || Bindings.Lookup(405, false) || !Pressed.empty())
+	if (Pulses != std::set<int>{OpenMap} || Bindings.Lookup(405, false) || !Pressed.empty())
 	{
-		throw std::runtime_error(Diagnostics::LeftShoulderDidNotReturnToDigit7AfterTheCutscene);
+		throw std::runtime_error(Diagnostics::LeftShoulderDidNotReturnToMapAfterTheCutscene);
 	}
 
 	Pulses.clear();
@@ -1689,7 +1680,7 @@ void Desktop::TestControls()
 
 	if (Custom.Lookup('Z', false) != Attack || Custom.Lookup('J', false) || Custom.Lookup('J', true) != FastForward ||
 		Custom.Expand(L"{Attack}", false) != L"Z" || Custom.Expand(L"{Attack}", true) != L"RT" ||
-		Custom.Hint(Digit0, true) != L"LT+Y" || Custom.Expand(L"{Digit0} {Skip}", false) != L"I L")
+		Custom.Hint(SkillSlot2, true) != L"LT+Y" || Custom.Expand(L"{SkillSlot2} {Skip}", false) != L"I L")
 	{
 		throw std::runtime_error(Diagnostics::CustomProfile);
 	}
@@ -1742,13 +1733,19 @@ void Desktop::TestDisplay()
 	Contents << Defaults.rdbuf();
 	const std::string Document = Contents.str();
 	std::string Existing = Document.substr(0, Document.find("GameSpeed:"));
-	Existing.insert(Existing.find("Num2"), "2, ");
+	Existing.replace(Existing.find("SkillSlot1:"),
+		Existing.find("Reward1:") - Existing.find("SkillSlot1:"),
+		"Digit1: [K, PadX]\nDigit2: [2, Num2, PadRightUp]\nDigit3: [M, PadY]\nDigit4: [4, Num4, PadRightLeft]\n"
+		"Digit5: [5, Num5, PadLS]\nDigit6: [6, Num6, PadRightRight]\nDigit7: [N, PadLB]\nDigit8: [8, Num8, PadRightDown]\n"
+		"Digit9: [U, Num9, PadLT+X]\nDigit0: [I, PadLT+Y]\nStar: [O, PadLT+A]\nHash: [P, PadLT+B]\n");
 	Existing.insert(Existing.find("J, PadLB"), "1, ");
 	Existing.replace(Existing.find("J, PadRT"), 1, "Z");
 	Legacy.Parse(Existing);
 
 	if (Legacy.Lookup('1', true) != GameSpeed || Legacy.Lookup('2', false) != EditValues ||
-		Legacy.Lookup(VK_NUMPAD2, false) != Digit2 || Legacy.Hint(Digit2, false) != L"Num2" ||
+		Legacy.Lookup(VK_NUMPAD2, false) || Legacy.Lookup(VK_NUMPAD9, false) || Legacy.Lookup('5', false) ||
+		Legacy.Lookup(431, false) || Legacy.Lookup('K', false) ||
+		Legacy.Expand(L"{SkillSlot1}{SkillSlot2}{SkillSlot3}{SkillSlot4}{OpenMap}{UsePotion}", false) != L"UIOPNM" ||
 		Legacy.Lookup('Z', false) != Attack || Legacy.Lookup('J', true) != FastForward)
 	{
 		throw std::runtime_error(Diagnostics::LegacyControlProfileLostDefaults);
@@ -1784,7 +1781,7 @@ void Desktop::TestDisplay()
 
 	if (!EqualRect(&Bounds, &Current) || IsWindowVisible(Window) || (GetWindowLongPtrW(Window, GWL_STYLE) & WS_POPUP) ||
 		std::wstring_view(Title).find(DesktopMessages::EnhancedMode) == std::wstring_view::npos || SpeedIndex ||
-		Editing || Paused)
+		Editor.Open() || Paused)
 	{
 		throw std::runtime_error(Diagnostics::RetiredShortcutActive);
 	}

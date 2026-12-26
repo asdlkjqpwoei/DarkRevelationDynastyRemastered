@@ -1,4 +1,5 @@
 #include "Behavior.h"
+#include "Controls.h"
 #include "Symbols.h"
 #include "IntegerMath.h"
 
@@ -117,53 +118,29 @@ GameValue GameCanvasLogic::KeyMask(Engine& Runtime, GameValue Self, GameValue Ke
 		{
 			switch (int(KeyCode))
 			{
-				case 35:
-				{
-					return 524288;
-				}
-				case 42:
-				{
-					return 1048576;
-				}
-				case 48:
+				case SkillSlot1:
 				{
 					return 262144;
 				}
-				case 49:
+				case SkillSlot2:
 				{
-					return 512;
+					return 524288;
 				}
-				case 50:
+				case SkillSlot3:
 				{
-					return 1024;
+					return 131072;
 				}
-				case 51:
+				case SkillSlot4:
 				{
 					return 2048;
 				}
-				case 52:
+				case OpenMap:
 				{
-					return 4096;
+					return 1048576;
 				}
-				case 53:
-				{
-					return 8192;
-				}
-				case 54:
-				{
-					return 16384;
-				}
-				case 55:
+				case UsePotion:
 				{
 					return 32768;
-				}
-				case 56:
-				{
-					return 65536;
-				}
-				case 57:
-				{
-					return 131072;
 				}
 				default:
 				{
